@@ -1,7 +1,7 @@
 {
  "songs": {
   "andromeda_no_fear_phonk": 4,
-  "glxxmstrider_dont_stop_slowed": 3,
+  "glxxmstrider_dont_stop_slowed": 4,
   "andromeda_montagem_coma": 4,
   "mvsterious_slava_funk": 3,
   "lonown_avangard_phonk": 4,
@@ -103,7 +103,8 @@
   "jujutsu-kaisen:S3E11": 1,
   "demon-slayer-kimetsu-no-yaiba:S4E04": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E14": 1,
-  "jujutsu-kaisen:S1E12": 1
+  "jujutsu-kaisen:S1E12": 1,
+  "demon-slayer-kimetsu-no-yaiba:S1E20": 1
  },
  "shots": [
   {
@@ -10993,6 +10994,50 @@
   {
    "ep": "jujutsu-kaisen:S1E12",
    "s": 1145.05
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "s": 206.374
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "s": 199.667
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "s": 214.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "s": 225.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "s": 269.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "s": 205.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "s": 273.265
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "s": 214.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "s": 198.707
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "s": 227.875
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "s": 300.983
   }
  ],
  "runs": [
@@ -11737,6 +11782,16 @@
    "song": "trashxrl_deus_do_olimpo",
    "episodes": [
     "jujutsu-kaisen:S1E12"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-11-29 13:31 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "glxxmstrider_dont_stop_slowed",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S1E20"
    ],
    "file": "_amv_part.mp4"
   }
@@ -12735,11 +12790,23 @@
     1312.0,
     1409.0
    ]
+  ],
+  "demon-slayer-kimetsu-no-yaiba:S1E20": [
+   [
+    1297.0,
+    1372.0
+   ]
+  ],
+  "demon-slayer-kimetsu-no-yaiba:S1E21": [
+   [
+    1296.0,
+    1371.0
+   ]
   ]
  },
  "series": {
   "jujutsu-kaisen": 32,
-  "demon-slayer-kimetsu-no-yaiba": 31
+  "demon-slayer-kimetsu-no-yaiba": 32
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -13356,6 +13423,15 @@
    "question": "Why does Yuji always sacrifice himself?",
    "file": "Jujutsu_Kaisen_convo_trashxrl_deus_do_olimpo.mp4",
    "time": "2026-11-29 07:11 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "s": 245.73333333333332,
+   "e": 263.8666666666667,
+   "topic": "giyu",
+   "question": "Can anyone stop this?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_glxxmstrider_dont_stop_slowed.mp4",
+   "time": "2026-11-29 13:31 UTC"
   }
  ],
  "styles": [
@@ -13496,6 +13572,12 @@
    "ep": "jujutsu-kaisen:S1E12",
    "file": "Jujutsu_Kaisen_convo_trashxrl_deus_do_olimpo.mp4",
    "time": "2026-11-29 07:11 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_glxxmstrider_dont_stop_slowed.mp4",
+   "time": "2026-11-29 13:31 UTC"
   }
  ],
  "narr_chars": {
