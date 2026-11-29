@@ -5,7 +5,7 @@
   "andromeda_montagem_coma": 4,
   "mvsterious_slava_funk": 3,
   "lonown_avangard_phonk": 4,
-  "trashxrl_deus_do_olimpo": 3,
+  "trashxrl_deus_do_olimpo": 4,
   "montagem_zora": 4,
   "rayelo_ultraslowed": 4,
   "rubikdice_montagem_pegadora_slowed": 4,
@@ -102,7 +102,8 @@
   "jujutsu-kaisen:S2E22": 1,
   "jujutsu-kaisen:S3E11": 1,
   "demon-slayer-kimetsu-no-yaiba:S4E04": 1,
-  "demon-slayer-kimetsu-no-yaiba:S1E14": 1
+  "demon-slayer-kimetsu-no-yaiba:S1E14": 1,
+  "jujutsu-kaisen:S1E12": 1
  },
  "shots": [
   {
@@ -10932,6 +10933,66 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E14",
    "s": 244.9
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1163.774
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1109.842
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1126.756
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1135.58
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1148.216
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1166.384
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1170.925
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1223.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1124.873
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1129.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1165.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1147.873
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1224.55
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1107.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1145.05
   }
  ],
  "runs": [
@@ -11666,6 +11727,16 @@
    "song": "atlxs_passo_bem_solto_slowed",
    "episodes": [
     "demon-slayer-kimetsu-no-yaiba:S1E14"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-11-29 07:10 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "trashxrl_deus_do_olimpo",
+   "episodes": [
+    "jujutsu-kaisen:S1E12"
    ],
    "file": "_amv_part.mp4"
   }
@@ -12654,10 +12725,20 @@
     1287.0,
     1385.0
    ]
+  ],
+  "jujutsu-kaisen:S2E19": [
+   [
+    58.0,
+    155.0
+   ],
+   [
+    1312.0,
+    1409.0
+   ]
   ]
  },
  "series": {
-  "jujutsu-kaisen": 31,
+  "jujutsu-kaisen": 32,
   "demon-slayer-kimetsu-no-yaiba": 31
  },
  "known": [
@@ -13266,6 +13347,15 @@
    "question": "Who\u2019s stronger: Inosuke or Tanjiro?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_atlxs_passo_bem_solto_slowed.mp4",
    "time": "2026-11-28 07:12 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E12",
+   "s": 1181.1333333333334,
+   "e": 1201.5666666666668,
+   "topic": "yuji",
+   "question": "Why does Yuji always sacrifice himself?",
+   "file": "Jujutsu_Kaisen_convo_trashxrl_deus_do_olimpo.mp4",
+   "time": "2026-11-29 07:11 UTC"
   }
  ],
  "styles": [
@@ -13400,6 +13490,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E14",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_atlxs_passo_bem_solto_slowed.mp4",
    "time": "2026-11-28 07:12 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S1E12",
+   "file": "Jujutsu_Kaisen_convo_trashxrl_deus_do_olimpo.mp4",
+   "time": "2026-11-29 07:11 UTC"
   }
  ],
  "narr_chars": {
