@@ -17,7 +17,7 @@
   "poker_face": 4,
   "atlxs_passo_bem_solto_slowed": 4,
   "ashreveal_manasha_phonk": 4,
-  "dygo_funk_infernal": 3
+  "dygo_funk_infernal": 4
  },
  "episodes": {
   "demon-slayer-kimetsu-no-yaiba:S1E19": 1,
@@ -104,7 +104,8 @@
   "demon-slayer-kimetsu-no-yaiba:S4E04": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E14": 1,
   "jujutsu-kaisen:S1E12": 1,
-  "demon-slayer-kimetsu-no-yaiba:S1E20": 1
+  "demon-slayer-kimetsu-no-yaiba:S1E20": 1,
+  "demon-slayer-kimetsu-no-yaiba:S1E08": 1
  },
  "shots": [
   {
@@ -11038,6 +11039,78 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
    "s": 300.983
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 275.705
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 257.342
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 268.859
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 281.455
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 286.716
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 291.758
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 295.788
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 299.15
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 368.008
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 272.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 293.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 280.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 298.623
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 283.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 291.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 256.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 266.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 263.467
   }
  ],
  "runs": [
@@ -11792,6 +11865,16 @@
    "song": "glxxmstrider_dont_stop_slowed",
    "episodes": [
     "demon-slayer-kimetsu-no-yaiba:S1E20"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-11-29 16:57 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "dygo_funk_infernal",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S1E08"
    ],
    "file": "_amv_part.mp4"
   }
@@ -12806,7 +12889,7 @@
  },
  "series": {
   "jujutsu-kaisen": 32,
-  "demon-slayer-kimetsu-no-yaiba": 32
+  "demon-slayer-kimetsu-no-yaiba": 33
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -13432,6 +13515,15 @@
    "question": "Can anyone stop this?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_glxxmstrider_dont_stop_slowed.mp4",
    "time": "2026-11-29 13:31 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 311.8,
+   "e": 329.0,
+   "topic": "tanjiro",
+   "question": "Can anyone stop this?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_dygo_funk_infernal.mp4",
+   "time": "2026-11-29 16:58 UTC"
   }
  ],
  "styles": [
@@ -13578,6 +13670,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E20",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_glxxmstrider_dont_stop_slowed.mp4",
    "time": "2026-11-29 13:31 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_dygo_funk_infernal.mp4",
+   "time": "2026-11-29 16:58 UTC"
   }
  ],
  "narr_chars": {
