@@ -3,7 +3,7 @@
   "andromeda_no_fear_phonk": 4,
   "glxxmstrider_dont_stop_slowed": 4,
   "andromeda_montagem_coma": 4,
-  "mvsterious_slava_funk": 3,
+  "mvsterious_slava_funk": 4,
   "lonown_avangard_phonk": 4,
   "trashxrl_deus_do_olimpo": 4,
   "montagem_zora": 4,
@@ -105,7 +105,8 @@
   "demon-slayer-kimetsu-no-yaiba:S1E14": 1,
   "jujutsu-kaisen:S1E12": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E20": 1,
-  "demon-slayer-kimetsu-no-yaiba:S1E08": 1
+  "demon-slayer-kimetsu-no-yaiba:S1E08": 1,
+  "jujutsu-kaisen:S2E15": 1
  },
  "shots": [
   {
@@ -11111,6 +11112,70 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
    "s": 263.467
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 586.707
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 572.117
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 619.692
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 581.618
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 584.292
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 593.067
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 596.334
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 598.209
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 604.207
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 605.207
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 606.584
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 612.442
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 678.667
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 580.234
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 703.708
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 588.475
   }
  ],
  "runs": [
@@ -11875,6 +11940,16 @@
    "song": "dygo_funk_infernal",
    "episodes": [
     "demon-slayer-kimetsu-no-yaiba:S1E08"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-11-30 17:14 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "mvsterious_slava_funk",
+   "episodes": [
+    "jujutsu-kaisen:S2E15"
    ],
    "file": "_amv_part.mp4"
   }
@@ -12885,10 +12960,44 @@
     1296.0,
     1371.0
    ]
+  ],
+  "jujutsu-kaisen:S1E03": [
+   [
+    -4.0,
+    46.0
+   ],
+   [
+    190.0,
+    285.0
+   ],
+   [
+    1272.0,
+    1367.0
+   ]
+  ],
+  "jujutsu-kaisen:S2E06": [
+   [
+    303.0,
+    400.0
+   ],
+   [
+    1349.0,
+    1430.0
+   ]
+  ],
+  "jujutsu-kaisen:S2E15": [
+   [
+    268.0,
+    365.0
+   ],
+   [
+    1342.0,
+    1423.0
+   ]
   ]
  },
  "series": {
-  "jujutsu-kaisen": 32,
+  "jujutsu-kaisen": 33,
   "demon-slayer-kimetsu-no-yaiba": 33
  },
  "known": [
@@ -13524,6 +13633,15 @@
    "question": "Can anyone stop this?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_dygo_funk_infernal.mp4",
    "time": "2026-11-29 16:58 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E15",
+   "s": 625.4666666666667,
+   "e": 649.6,
+   "topic": "megumi",
+   "question": "Who\u2019s stronger: Megumi or Jogo?",
+   "file": "Jujutsu_Kaisen_convo_mvsterious_slava_funk.mp4",
+   "time": "2026-11-30 17:14 UTC"
   }
  ],
  "styles": [
@@ -13676,6 +13794,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_dygo_funk_infernal.mp4",
    "time": "2026-11-29 16:58 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S2E15",
+   "file": "Jujutsu_Kaisen_convo_mvsterious_slava_funk.mp4",
+   "time": "2026-11-30 17:14 UTC"
   }
  ],
  "narr_chars": {
