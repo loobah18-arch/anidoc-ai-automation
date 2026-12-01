@@ -6,7 +6,7 @@
   "mvsterious_slava_funk": 4,
   "lonown_avangard_phonk": 4,
   "trashxrl_deus_do_olimpo": 4,
-  "montagem_zora": 4,
+  "montagem_zora": 5,
   "rayelo_ultraslowed": 4,
   "rubikdice_montagem_pegadora_slowed": 4,
   "ncts_next_phonk": 5,
@@ -112,7 +112,8 @@
   "jujutsu-kaisen:S2E20": 1,
   "demon-slayer-kimetsu-no-yaiba:S5E02": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E06": 1,
-  "jujutsu-kaisen:S1E08": 1
+  "jujutsu-kaisen:S1E08": 1,
+  "jujutsu-kaisen:S3E04": 1
  },
  "shots": [
   {
@@ -11690,6 +11691,74 @@
   {
    "ep": "jujutsu-kaisen:S1E08",
    "s": 601.36
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1343.123
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1246.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1373.927
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1261.094
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1271.81
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1277.67
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1282.393
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1288.476
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1289.707
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1290.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1292.873
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1295.981
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1338.481
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1255.143
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1367.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1357.087
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1267.81
   }
  ],
  "runs": [
@@ -12524,6 +12593,16 @@
    "song": "dygo_funk_infernal",
    "episodes": [
     "jujutsu-kaisen:S1E08"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-01 09:41 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "montagem_zora",
+   "episodes": [
+    "jujutsu-kaisen:S3E04"
    ],
    "file": "_amv_part.mp4"
   }
@@ -13598,10 +13677,20 @@
     1216.0,
     1311.0
    ]
+  ],
+  "jujutsu-kaisen:S3E04": [
+   [
+    -4.0,
+    94.0
+   ],
+   [
+    1583.0,
+    1674.0
+   ]
   ]
  },
  "series": {
-  "jujutsu-kaisen": 36,
+  "jujutsu-kaisen": 37,
   "demon-slayer-kimetsu-no-yaiba": 36
  },
  "known": [
@@ -14300,6 +14389,15 @@
    "question": "Why does Sukuna hold back?",
    "file": "Jujutsu_Kaisen_convo_dygo_funk_infernal.mp4",
    "time": "2026-12-01 08:07 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E04",
+   "s": 1304.5333333333333,
+   "e": 1323.3666666666666,
+   "topic": "naoya",
+   "question": "Can anyone stop this?",
+   "file": "Jujutsu_Kaisen_convo_montagem_zora.mp4",
+   "time": "2026-12-01 09:41 UTC"
   }
  ],
  "styles": [
@@ -14494,6 +14592,12 @@
    "ep": "jujutsu-kaisen:S1E08",
    "file": "Jujutsu_Kaisen_convo_dygo_funk_infernal.mp4",
    "time": "2026-12-01 08:07 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S3E04",
+   "file": "Jujutsu_Kaisen_convo_montagem_zora.mp4",
+   "time": "2026-12-01 09:41 UTC"
   }
  ],
  "narr_chars": {
