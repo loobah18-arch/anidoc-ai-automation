@@ -9,7 +9,7 @@
   "montagem_zora": 4,
   "rayelo_ultraslowed": 4,
   "rubikdice_montagem_pegadora_slowed": 4,
-  "ncts_next_phonk": 4,
+  "ncts_next_phonk": 5,
   "nxxkz_loucura_letal_funk_slowed": 4,
   "montagem_vozes_profundas": 4,
   "cotneus_stereo_love_funk": 4,
@@ -110,7 +110,8 @@
   "jujutsu-kaisen:S3E02": 1,
   "demon-slayer-kimetsu-no-yaiba:S3E05": 1,
   "jujutsu-kaisen:S2E20": 1,
-  "demon-slayer-kimetsu-no-yaiba:S5E02": 1
+  "demon-slayer-kimetsu-no-yaiba:S5E02": 1,
+  "demon-slayer-kimetsu-no-yaiba:S1E06": 1
  },
  "shots": [
   {
@@ -11484,6 +11485,94 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
    "s": 972.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1162.107
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1005.36
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1016.86
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1032.623
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1230.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1041.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1080.69
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1240.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1103.444
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1263.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1133.694
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1142.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1153.694
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1156.36
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1158.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1159.19
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1164.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1034.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1236.643
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1084.11
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1105.444
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1009.253
   }
  ],
  "runs": [
@@ -12298,6 +12387,16 @@
    "song": "atlxs_passo_bem_solto_slowed",
    "episodes": [
     "demon-slayer-kimetsu-no-yaiba:S5E02"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-01 07:48 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "ncts_next_phonk",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S1E06"
    ],
    "file": "_amv_part.mp4"
   }
@@ -13366,7 +13465,7 @@
  },
  "series": {
   "jujutsu-kaisen": 35,
-  "demon-slayer-kimetsu-no-yaiba": 35
+  "demon-slayer-kimetsu-no-yaiba": 36
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -14046,6 +14145,15 @@
    "question": "Who would win: Rengoku or Muzan?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_atlxs_passo_bem_solto_slowed.mp4",
    "time": "2026-12-01 07:16 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "s": 1172.9666666666667,
+   "e": 1187.8666666666668,
+   "topic": "nezuko",
+   "question": "Who wins this fight?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_ncts_next_phonk.mp4",
+   "time": "2026-12-01 07:48 UTC"
   }
  ],
  "styles": [
@@ -14228,6 +14336,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_atlxs_passo_bem_solto_slowed.mp4",
    "time": "2026-12-01 07:16 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_ncts_next_phonk.mp4",
+   "time": "2026-12-01 07:48 UTC"
   }
  ],
  "narr_chars": {
