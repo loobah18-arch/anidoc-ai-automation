@@ -21,6 +21,12 @@ os.chdir(HERE); sys.path.insert(0, HERE)
 from drive_index import library
 
 W, H, FPS = 1080, int(os.environ.get("OUT_H", 1920)), 30          # 9:16 full-screen Short (OUT_H=1440 for the old 3:4)
+# FRAME_MODE=fit (default): nothing is cropped away. The whole 16:9 anime frame (W x CH) sits in the middle of the 9:16
+# Short over a blurred, darkened copy of itself; the question sits in the top band, captions in the bottom band.
+# FRAME_MODE=fill: the old behaviour, a 9:16 crop that fills the screen (zoomed in, the sides are lost).
+FIT = os.environ.get('FRAME_MODE', 'fit') == 'fit' and H > W
+CH = (int(round(W / float(os.environ.get('FIT_ASPECT', 16 / 9)) / 2)) * 2) if FIT else H   # picture height: 608 for 16:9
+CAP_Y = int(((H + CH) / 2 + int(os.environ.get('CAP_GAP', 190))) if FIT else H * 0.53)   # captions under the picture
 TOTAL = float(os.environ.get('TOTAL_SECONDS', 42))                   # sweet spot: ~20 s talk with full context + ~22 s edit (was 59)
 MAXGAP = float(os.environ.get('CONV_MAXGAP', 6))
 TIGHT_GAP = float(os.environ.get('TALK_TIGHT_GAP', 1.3))           # a silence longer than this inside the talk is trimmed to
@@ -901,9 +907,9 @@ for li, ln in enumerate(lines):
                 parts.append(' ')
         txt = ''.join(parts).replace(' \\N', '\\N')
         pop = '{\\fscx106\\fscy106\\t(0,90,\\fscx100\\fscy100)}' if k == 0 else ''
-        glow = f'{{\\pos({W // 2},{int(H * 0.53)}){fs_tag}\\bord18\\blur16\\3c{ass_col(col)}\\3a&H60&\\shad0\\1a&HFF&}}'
-        main = f'{{\\pos({W // 2},{int(H * 0.53)}){fs_tag}\\bord4\\blur3\\3c{ass_col(col)}\\shad3}}'
-        plate = f'{{\\pos({W // 2},{int(H * 0.53)}){fs_tag}\\bord9\\blur3\\3c&H000000&\\3a&H10&\\shad0\\1a&HFF&}}'
+        glow = f'{{\\pos({W // 2},{CAP_Y}){fs_tag}\\bord18\\blur16\\3c{ass_col(col)}\\3a&H60&\\shad0\\1a&HFF&}}'
+        main = f'{{\\pos({W // 2},{CAP_Y}){fs_tag}\\bord4\\blur3\\3c{ass_col(col)}\\shad3}}'
+        plate = f'{{\\pos({W // 2},{CAP_Y}){fs_tag}\\bord9\\blur3\\3c&H000000&\\3a&H10&\\shad0\\1a&HFF&}}'
         ass.append(f'Dialogue: 0,{ts(a)},{ts(b)},Cap,,0,0,0,,{glow}{pop}{txt}')
         ass.append(f'Dialogue: 1,{ts(a)},{ts(b)},Cap,,0,0,0,,{plate}{pop}{txt}')   # dark ring: readable on bright walls/sky
         ass.append(f'Dialogue: 2,{ts(a)},{ts(b)},Cap,,0,0,0,,{main}{pop}{txt}')
@@ -933,7 +939,7 @@ try:
     casc = cv2.CascadeClassifier('lbpcascade_animeface.xml')
 except Exception:
     casc = None
-crop_w = ih * W / H                                                    # 9:16 window in source pixels
+crop_w = min(iw, ih * W / CH)                                          # crop window in source pixels (full width in fit mode)
 
 
 def face_x(t0_, t1_):
@@ -1012,7 +1018,7 @@ for k, s_ in enumerate(SHOTS):
     cw_, ch_ = crop_w / s_['zoom'], ih / s_['zoom']
     left = min(max(s_['x'] * iw - cw_ / 2, 0), iw - cw_)
     top = (ih - ch_) * 0.35
-    vf = (f'crop={int(cw_) // 2 * 2}:{int(ch_) // 2 * 2}:{int(left)}:{int(top)},scale={W}:{H}:flags=lanczos,setsar=1,'
+    vf = (f'crop={int(cw_) // 2 * 2}:{int(ch_) // 2 * 2}:{int(left)}:{int(top)},scale={W}:{CH}:flags=lanczos,setsar=1,'
           f'eq=contrast=1.06:saturation=1.12,fps={FPS}')
     out = f'work/convo/seg/{k:03d}.mp4'
     sh(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{s_['ss']:.3f}", '-i', src, '-an', '-vf', vf, '-frames:v', str(nf),
@@ -1503,7 +1509,7 @@ env = dict(os.environ,
            FORCE_EPS=','.join(amv_eps),
            INCLUDE=f'{conv_ep}|{fight_a:.1f}|{fight_b:.1f}' if SAME_FIGHT else '',
            INCLUDE_NEED=os.environ.get('SAME_FIGHT_SHOTS', '36'), INCLUDE_MAXPAD=os.environ.get('SAME_FIGHT_MAXPAD', '60'),   # run 45773246175: 180 s of padding pulled in Gojo, Panda, Maki scenes
-           START_BEAT='17', MAX_SECONDS=f'{amv_len:.2f}', W=str(W), H=str(H),
+           START_BEAT='17', MAX_SECONDS=f'{amv_len:.2f}', W=str(W), H=str(CH),
            AMV_STYLE='drop',                                        # the edit opens ON the drop (beat 17), one cut per beat
            MIN_SONG_START=f'{CONV + 0.6:.2f}',                      # room before the drop for the song bed under the talk
            EXCLUDE=f'{conv_ep}|{c0}|{c1}', OUT_NAME='_amv_part', PICK=PICK,
@@ -1545,13 +1551,25 @@ _hook = (
     f"[0:v]trim={hook_at:.3f}:{hook_at + HOOK:.3f},setpts=PTS-STARTPTS,fps={FPS}[hv];"
     f"[0:a]atrim={hook_at:.3f}:{hook_at + HOOK:.3f},asetpts=PTS-STARTPTS,afade=t=out:st={HOOK - 0.25}:d=0.25,volume=0.8[ha];"
 ) if HOOK > 0 else ''
+def _canvas(lbl_in, lbl_out):
+    """W x CH picture -> W x H Short: blurred, darkened copy of the same frame behind, the sharp frame centred"""
+    if not FIT:
+        return f"[{lbl_in}]null[{lbl_out}];"
+    return (f"[{lbl_in}]split[{lbl_out}f][{lbl_out}b];[{lbl_out}b]scale=-2:{H},crop={W}:{H},boxblur=28:2,"
+            f"eq=brightness=-0.22:saturation=0.85[{lbl_out}g];[{lbl_out}g][{lbl_out}f]overlay=0:{(H - CH) // 2},setsar=1[{lbl_out}];")
+
+
+if FIT:
+    _hook = _hook.replace('[hv];', '[hv0];') + (_canvas('hv0', 'hv') if HOOK > 0 else '')
 fc = (
     _hook +
-    f"[1:v]setpts=PTS-STARTPTS,fps={FPS},ass=work/convo/captions_shift.ass[cv];"
+    (f"[1:v]setpts=PTS-STARTPTS,fps={FPS}[cv0];" + _canvas('cv0', 'cv1') + "[cv1]ass=work/convo/captions_shift.ass[cv];" if FIT else
+     f"[1:v]setpts=PTS-STARTPTS,fps={FPS},ass=work/convo/captions_shift.ass[cv];") +
     f"[2:a]asetpts=PTS-STARTPTS,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[dl];"
     f"[3:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={BED_VOL},afade=t=in:d=1.0[bd];"
-    f"[dl][bd]amix=inputs=2:duration=first:normalize=0[ca];"
-    f"[0:v]setpts=PTS-STARTPTS,fps={FPS}[av];[0:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
+    f"[dl][bd]amix=inputs=2:duration=first:normalize=0[ca];" +
+    (f"[0:v]setpts=PTS-STARTPTS,fps={FPS}[av0];" + _canvas('av0', 'av') if FIT else f"[0:v]setpts=PTS-STARTPTS,fps={FPS}[av];") +
+    f"[0:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
     f"loudnorm=I={os.environ.get('EDIT_LUFS', '-12')}:TP=-2:LRA=9,aresample=48000[aa];"   # run 67: raw song = -8.7 LUFS, +0.5 dBTP
     + (f"[hv][ha][cv][ca][av][aa]concat=n=3:v=1:a=1[v][a0];" if HOOK > 0 else f"[cv][ca][av][aa]concat=n=2:v=1:a=1[v][a0];")
     + "[a0]alimiter=limit=0.82:attack=3:release=60:level=false,aresample=48000[a]"   # nothing above about -1.7 dBFS
