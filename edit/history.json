@@ -12,7 +12,7 @@
   "ncts_next_phonk": 4,
   "nxxkz_loucura_letal_funk_slowed": 4,
   "montagem_vozes_profundas": 4,
-  "cotneus_stereo_love_funk": 3,
+  "cotneus_stereo_love_funk": 4,
   "zxvren_montagem_delirio_slowed": 3,
   "poker_face": 4,
   "atlxs_passo_bem_solto_slowed": 4,
@@ -107,7 +107,8 @@
   "demon-slayer-kimetsu-no-yaiba:S1E20": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E08": 1,
   "jujutsu-kaisen:S2E15": 1,
-  "jujutsu-kaisen:S3E02": 1
+  "jujutsu-kaisen:S3E02": 1,
+  "demon-slayer-kimetsu-no-yaiba:S3E05": 1
  },
  "shots": [
   {
@@ -11217,6 +11218,70 @@
   {
    "ep": "jujutsu-kaisen:S3E02",
    "s": 412.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 710.538
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 707.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 844.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 849.06
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 855.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 864.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 895.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 910.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 911.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 709.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 911.707
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 865.26
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 844.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 846.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 894.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 898.56
   }
  ],
  "runs": [
@@ -12001,6 +12066,16 @@
    "song": "nxxkz_loucura_letal_funk_slowed",
    "episodes": [
     "jujutsu-kaisen:S3E02"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-01 06:43 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "cotneus_stereo_love_funk",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S3E05"
    ],
    "file": "_amv_part.mp4"
   }
@@ -13069,7 +13144,7 @@
  },
  "series": {
   "jujutsu-kaisen": 34,
-  "demon-slayer-kimetsu-no-yaiba": 33
+  "demon-slayer-kimetsu-no-yaiba": 34
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -13722,6 +13797,15 @@
    "question": "Why does Sukuna trust Death Paintings?",
    "file": "Jujutsu_Kaisen_convo_nxxkz_loucura_letal_funk_slowed.mp4",
    "time": "2026-12-01 06:33 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "s": 796.0,
+   "e": 839.6333333333333,
+   "topic": "inosuke",
+   "question": "Why is Inosuke so obsessed with Mimizu?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_cotneus_stereo_love_funk.mp4",
+   "time": "2026-12-01 06:43 UTC"
   }
  ],
  "styles": [
@@ -13886,6 +13970,12 @@
    "ep": "jujutsu-kaisen:S3E02",
    "file": "Jujutsu_Kaisen_convo_nxxkz_loucura_letal_funk_slowed.mp4",
    "time": "2026-12-01 06:33 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_cotneus_stereo_love_funk.mp4",
+   "time": "2026-12-01 06:43 UTC"
   }
  ],
  "narr_chars": {
