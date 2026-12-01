@@ -40,6 +40,11 @@ DROP_STYLE = os.environ.get('AMV_STYLE', '') == 'drop'
 # 9:16 window on the action, speed-ramp into the big hits, hard cuts by default with effects only on musical accents
 # (drop, phrase starts, the loudest hits), shot flow (no two look-alike shots back to back) and a loopable ending.
 PRO_CUT = os.environ.get('PRO_CUT', '1') == '1'
+# REF_STYLE=animex (default with PRO_CUT): modelled on top AMV Shorts (ANIMEX1I, studied 2026-12-01): fast cuts up front
+# (~0.4-0.9 s) that slow into longer holds (1-2 s) and a final image held ~2 s that blows out to white; hard cuts only
+# (no whips or zoom-throughs), white flashes on the big hits instead of added shake, slow push-ins on the holds, a
+# bloom/halation grade with deep blacks and rich colour, no grain. REF_STYLE=off keeps the v1 pro cut.
+REF = PRO_CUT and os.environ.get('REF_STYLE', 'animex') == 'animex'
 # shots the drop edit really needs: ~0.8 cuts per beat at ~140 BPM (bar-grouped cuts), not a fixed 60
 DROP_NEED = int(os.environ.get('DROP_MIN_SHOTS', 60))                # main's count: many distinct scenes
 IMPACT_PCT = float(os.environ.get('IMPACT_PCT', 85))
@@ -920,7 +925,22 @@ if DROP_STYLE:                                                        # fast sec
                for j, _ in tmpl}
         _med = float(np.median(list(_st.values())))
         cuts_, last_ = [], None
+        _j0, _jn = max(START_BEAT, DROP_BEAT), max_beats
+        _tail = int(np.ceil(float(os.environ.get('REF_END_HOLD', 2.0)) / P)) if REF else 0
         for j, _ in tmpl:
+            if REF:                                                   # fast up front, slower holds later, the last image held
+                fr_ = (j - _j0) / max(1, _jn - _j0)
+                if last_ is not None and j > _jn - _tail:
+                    continue
+                if fr_ < 0.3:
+                    ok_ = (j - DROP_BEAT) % 4 == 0 or _st[j] >= _med * 1.1 or j - last_ >= 2
+                elif fr_ < 0.7:
+                    ok_ = (j - DROP_BEAT) % 4 == 0 or ((j - DROP_BEAT) % 2 == 0 and _st[j] >= _med * 1.35) or j - last_ >= 4
+                else:
+                    ok_ = (j - DROP_BEAT) % 4 == 0 or j - last_ >= 4
+                if last_ is None or ok_:
+                    cuts_.append(j); last_ = j
+                continue
             if last_ is None or (j - DROP_BEAT) % 4 == 0 or _st[j] >= _med * 1.1 or j - last_ >= 2:
                 cuts_.append(j); last_ = j
         tmpl = [(a_, b_) for a_, b_ in zip(cuts_, cuts_[1:] + [tmpl[-1][1]])]
@@ -1145,6 +1165,8 @@ if DROP_STYLE and PRO_CUT:                                            # hard cut
         a_ = tmpl[b_][0]
         if b_ == drop_i:
             kinds.append('flash')
+        elif REF:
+            kinds.append('cut')                                       # the reference edits use hard cuts only
         elif b_ > drop_i and (a_ - DROP_BEAT) % 16 == 0:
             kinds.append('zoom')                                      # a new 4-bar phrase: zoom through
         elif b_ > drop_i and (a_ - DROP_BEAT) % 8 == 0:
@@ -1164,13 +1186,27 @@ if DROP_STYLE:                                                        # the drop
     _hit_hi, _hit_mid = float(np.percentile(_hits, 80)), float(np.percentile(_hits, 55))
     if PRO_CUT:
         heavy_cut = float(np.percentile([assign[i].get('peak', 0) for i in range(n)], 50))
+REF_GRADE = ("eq=contrast=1.16:saturation=1.28:gamma=0.95:brightness=-0.01,format=gbrp,"   # deep blacks, rich colour (RGB for the blend)
+             "split[rg0][rg1];[rg1]curves=all='0/0 0.62/0.03 1/1',gblur=sigma=22[rgh];"  # highlights only, blurred:
+             "[rg0][rgh]blend=all_mode=screen:all_opacity=0.45,"                          # halation / bloom
+             "unsharp=5:5:0.45:5:5:0,vignette=PI/6,format=yuv420p")
 os.makedirs('segfx', exist_ok=True)
 jobs, plan = [], []
 for k_, (a, b) in enumerate(tmpl):
     s = assign[k_]
     nf = fr(b) - fr(a); dur = nf / FPS
     fx = list(fxl[k_])
-    if DROP_STYLE and PRO_CUT:                                        # accents follow the song, not a fixed pattern
+    if DROP_STYLE and REF:                                            # reference look: flash the big hits, push in on the holds
+        hit_ = beat_hit(a)
+        if k_ != drop_i and hit_ >= _hit_hi and s.get('peak', 0) >= heavy_cut and 'flash' not in fx:
+            fx += ['flash', 'punch']                                  # white impact frame on the heaviest hits
+        elif hit_ >= _hit_mid and b - a == 1 and 'punch' not in fx:
+            fx.append('punch')
+        if b - a >= 2 and s['impact'] >= slow_cut and k_ != n - 1:
+            fx.append('ramp')                                         # velocity ramp into the hit
+        elif b - a >= 3 or k_ == n - 1:
+            fx.append('drift')                                        # slow push-in on the long holds and the final image
+    elif DROP_STYLE and PRO_CUT:                                      # accents follow the song, not a fixed pattern
         hit_ = beat_hit(a)
         if k_ == drop_i or (hit_ >= _hit_hi and s.get('peak', 0) >= heavy_cut):
             fx.append('shake')                                        # camera shake only where music AND picture hit hard
@@ -1216,8 +1252,10 @@ for k_, (a, b) in enumerate(tmpl):
     if DROP_STYLE and PRO_CUT and H > W:
         cx_ = action_x(s['ep'], st, dur * (spd if ramp_ is None else 1.0))
     vf = build_shot_fx(dur, W, H, fx, beat=P, speed=spd, cx=cx_, ramp=ramp_)
-    vf += ',eq=contrast=1.08:saturation=1.12:gamma=0.97,vignette=PI/5' if PRO_CUT else ',eq=contrast=1.12:saturation=1.18:gamma=0.97,vignette=PI/5'
-    if k_ == n - 1 and DROP_STYLE and PRO_CUT:
+    vf += (',' + REF_GRADE) if REF else ',eq=contrast=1.08:saturation=1.12:gamma=0.97,vignette=PI/5' if PRO_CUT else ',eq=contrast=1.12:saturation=1.18:gamma=0.97,vignette=PI/5'
+    if k_ == n - 1 and DROP_STYLE and REF:                            # the last image blows out to white, like the reference
+        fw = min(0.7, dur * 0.4); vf += f',fade=out:st={max(0.0, dur - fw):.2f}:d={fw:.2f}:color=white'
+    elif k_ == n - 1 and DROP_STYLE and PRO_CUT:
         pass                                                          # no fade to black: a hard last cut loops back into the talk
     elif k_ == n - 1:
         fd = min(0.6, dur * 0.5); vf += f',fade=out:st={max(0.0, dur - fd):.2f}:d={fd:.2f}'

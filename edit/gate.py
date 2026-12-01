@@ -21,6 +21,7 @@ TP_MAX = float(os.environ.get('GATE_TP_MAX', 0.0))       # above 0 dBTP is clipp
 SAFE_X = float(os.environ.get('GATE_SAFE_X', 0.04))        # fraction of the width kept clear at each side
 SAFE_Y = (float(os.environ.get('GATE_SAFE_TOP', 0.12)), float(os.environ.get('GATE_SAFE_BOTTOM', 0.80)))   # Shorts UI covers the rest
 checks, reasons = {}, []
+_SAFE_SET = 'GATE_SAFE_TOP' in os.environ or 'GATE_SAFE_BOTTOM' in os.environ
 
 
 def jload(p, default=None):
@@ -140,6 +141,7 @@ def c_captions(path='work/convo/captions.ass'):
     with open(path, encoding='utf-8') as f:
         txt = f.read()
     W = int(re.search(r'PlayResX:\s*(\d+)', txt).group(1)); H = int(re.search(r'PlayResY:\s*(\d+)', txt).group(1))
+    safe_y = SAFE_Y if (_SAFE_SET or H / W > 1.5) else (0.05, 0.90)   # a 1080x1300 Short sits mid-screen, clear of most Shorts UI
     st = re.search(r'^Style:\s*Cap,([^,]+),(\d+(?:\.\d+)?),(?:[^,]*,){10}(-?\d+(?:\.\d+)?),', txt, re.M)
     font_name, size, spacing = st.group(1), float(st.group(2)), float(st.group(3))
     try:
@@ -169,7 +171,7 @@ def c_captions(path='work/convo/captions.ass'):
         h = len(rows) * size * 1.15 * scale
         left, right, top, bottom = x - w / 2, x + w / 2, y - h / 2, y + h / 2
         n += 1
-        over = max(SAFE_X * W - left, right - (1 - SAFE_X) * W, SAFE_Y[0] * H - top, bottom - SAFE_Y[1] * H)
+        over = max(SAFE_X * W - left, right - (1 - SAFE_X) * W, safe_y[0] * H - top, bottom - safe_y[1] * H)
         if over > worst:
             worst = over
         if over > 0:

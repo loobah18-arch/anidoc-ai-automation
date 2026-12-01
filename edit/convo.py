@@ -20,11 +20,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE); sys.path.insert(0, HERE)
 from drive_index import library
 
-W, H, FPS = 1080, int(os.environ.get("OUT_H", 1920)), 30          # 9:16 full-screen Short (OUT_H=1440 for the old 3:4)
+W, H, FPS = 1080, int(os.environ.get("OUT_H", 1300)), 30          # 1080x1300 (~5:6), the ratio top AMV channels use (ANIMEX1I ref, 2026-12-01); OUT_H=1920 for 9:16
 # FRAME_MODE=fit (default): nothing is cropped away. The whole 16:9 anime frame (W x CH) sits in the middle of the 9:16
 # Short over a blurred, darkened copy of itself; the question sits in the top band, captions in the bottom band.
 # FRAME_MODE=fill: the old behaviour, a 9:16 crop that fills the screen (zoomed in, the sides are lost).
-FIT = os.environ.get('FRAME_MODE', 'fit') == 'fit' and H > W
+FIT = os.environ.get('FRAME_MODE', 'fill') == 'fit' and H > W
 CH = (int(round(W / float(os.environ.get('FIT_ASPECT', 16 / 9)) / 2)) * 2) if FIT else H   # picture height: 608 for 16:9
 CAP_Y = int(((H + CH) / 2 + int(os.environ.get('CAP_GAP', 120))) if FIT else H * 0.53)   # captions under the picture
 TOTAL = float(os.environ.get('TOTAL_SECONDS', 42))                   # sweet spot: ~20 s talk with full context + ~22 s edit (was 59)
