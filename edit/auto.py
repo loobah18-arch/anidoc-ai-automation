@@ -264,12 +264,12 @@ if INCLUDE:                                                           # widen ar
         scene = [s for s in allshots if s['ep'] == iep and s['s'] >= ia - pad and s['e'] <= ib + pad]
         if len(scene) >= int(os.environ.get('INCLUDE_NEED', 45)):
             break
-    if DROP_STYLE and PRO_CUT and len(scene) < int(os.environ.get('INCLUDE_MIN', 30)):
+    if DROP_STYLE and PRO_CUT and len(scene) < int(os.environ.get('INCLUDE_MIN', 60)):
         # run 71: 17 shots within 60 s -> 7 after the gates -> 3 s holds and repeats. A thin scene widens further
         # into the same episode (the same fight arc) so the drop always has enough distinct action
         for pad in range(pad + 30, int(os.environ.get('INCLUDE_WIDEPAD', 210)) + 1, 30):
             scene = [s for s in allshots if s['ep'] == iep and s['s'] >= ia - pad and s['e'] <= ib + pad]
-            if len(scene) >= int(os.environ.get('INCLUDE_MIN', 30)):
+            if len(scene) >= int(os.environ.get('INCLUDE_MIN', 60)):
                 break
     print('scene shots', len(scene), 'within', pad, 's of', INCLUDE, flush=True)
     allshots = scene
@@ -1015,7 +1015,7 @@ if len(assign) < n:                                                   # small po
     if DROP_STYLE:                                                    # fewer repeats: 2-beat holds (3 at fast tempos) come before
         m_, total_ = len(assign), tmpl[-1][1] - tmpl[0][0]            # reusing a shot; reuse only what the holds cannot cover
         hold = 3 if 3 * P <= 1.2 and m_ * 2 < total_ and m_ / max(1, -(-total_ // 2)) < 0.85 else 2
-        budget = max(0, -(-total_ // hold) - m_)
+        budget = 0 if PRO_CUT else max(0, -(-total_ // hold) - m_)    # pro cut: never show the same footage twice
         print(f'drop style: {m_} distinct shots for {total_} beats -> holds up to {hold} beats, {budget} reused pieces allowed', flush=True)
     for i in [x for x in range(n) if x not in assign]:
         d = sd(i); got = None
@@ -1046,6 +1046,9 @@ if len(assign) < n:                                                   # small po
         m = len(shots_)
         b0, b1 = tmpl[0][0], tmpl[-1][1]
         total = b1 - b0
+        if PRO_CUT and m * (3 if P < 0.4 else 2) < total:            # too few shots: a shorter edit, never long holds
+            total = max(m, m * (3 if P < 0.4 else 2))                # or repeats (run 72: 10 shots stretched over 41 cuts)
+            print(f'pro cut: {m} distinct shots -> edit shortened to {total} beats ({total * P:.1f}s)', flush=True)
         if m >= total:
             lens = [1] * total
         elif 2 * m >= total:
