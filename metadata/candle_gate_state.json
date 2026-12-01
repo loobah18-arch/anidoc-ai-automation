@@ -7,17 +7,17 @@
     "requires_spacing_sleep": false,
     "spacing_sleep_seconds": 0,
     "active_layer": "All Layers Cleared",
-    "recommendation": "Active video velocity (24 views/hr, peak: 57/hr) is below 2,500 views/hr threshold. Cleared to upload next video.",
+    "recommendation": "Active video velocity (0 views/hr, peak: 57/hr) is below 2,500 views/hr threshold. Cleared to upload next video.",
     "layer0": {
       "layer": 0,
       "decision": "SPACING_CLEARED",
       "can_upload": true,
       "requires_spacing_sleep": false,
       "spacing_sleep_seconds": 0,
-      "elapsed_hours": 24.27,
+      "elapsed_hours": 24.0,
       "min_spacing_hours": 24.0,
       "remaining_hours": 0.0,
-      "recommendation": "\u2705 24-Hour Spacing Cleared: Active video has been up for 24.3h (>= 24h). Evaluating performance under Layer 1 & Layer 2."
+      "recommendation": "\u2705 24-Hour Spacing Cleared: Active video has been up for 24.0h (>= 24h). Evaluating performance under Layer 1 & Layer 2."
     },
     "layer1": {
       "layer": 1,
@@ -25,20 +25,20 @@
       "can_upload": true,
       "requires_timer": false,
       "timer_seconds": 3600,
-      "total_views": 589,
-      "elapsed_hours": 24.27,
-      "recommendation": "Video is past the initial 24h window (24.3h elapsed). Layer 1 passed; evaluating under Layer 2."
+      "total_views": 1302,
+      "elapsed_hours": 24.0,
+      "recommendation": "Video is past the initial 24h window (24.0h elapsed). Layer 1 passed; evaluating under Layer 2."
     },
     "layer2": {
       "decision": "UPLOAD_CLEARED",
       "can_upload": true,
-      "consecutive_hours_below": 22,
+      "consecutive_hours_below": 24,
       "required_hours": 24,
       "threshold": 2500,
-      "current_hourly_rate": 24,
+      "current_hourly_rate": 0,
       "peak_hourly_rate": 57,
-      "total_candles": 22,
-      "recommendation": "Active video velocity (24 views/hr, peak: 57/hr) is below 2,500 views/hr threshold. Cleared to upload next video."
+      "total_candles": 24,
+      "recommendation": "Active video velocity (0 views/hr, peak: 57/hr) is below 2,500 views/hr threshold. Cleared to upload next video."
     }
   },
   "hourly_candles": [
@@ -63,14 +63,16 @@
     0,
     51,
     34,
-    24
+    24,
+    54,
+    0
   ],
   "last_snapshot": {
-    "video_id": "77suh2i41bs",
-    "title": "This fight goes crazy \ud83d\ude33 #shorts",
-    "total_views": 589,
-    "timestamp": "2026-11-30T17:14:59.647503+00:00",
-    "hourly_velocity": 24,
-    "elapsed_hours": 24.27
+    "video_id": "bDouwq3DW7Q",
+    "title": "Megumi battle IQ is unreal \ud83d\udd25 #shorts",
+    "total_views": 1302,
+    "timestamp": "2026-12-01T17:15:28.400530+00:00",
+    "hourly_velocity": 0,
+    "elapsed_hours": 24.0
   }
 }

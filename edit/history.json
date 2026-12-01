@@ -13,7 +13,7 @@
   "nxxkz_loucura_letal_funk_slowed": 3,
   "montagem_vozes_profundas": 4,
   "cotneus_stereo_love_funk": 3,
-  "zxvren_montagem_delirio_slowed": 3,
+  "zxvren_montagem_delirio_slowed": 4,
   "poker_face": 4,
   "atlxs_passo_bem_solto_slowed": 4,
   "ashreveal_manasha_phonk": 4,
@@ -106,7 +106,8 @@
   "jujutsu-kaisen:S1E12": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E20": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E08": 1,
-  "jujutsu-kaisen:S2E15": 1
+  "jujutsu-kaisen:S2E15": 1,
+  "demon-slayer-kimetsu-no-yaiba:S1E22": 1
  },
  "shots": [
   {
@@ -11176,6 +11177,62 @@
   {
    "ep": "jujutsu-kaisen:S2E15",
    "s": 588.475
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 168.876
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 56.077
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 300.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 77.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 96.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 169.623
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 173.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 175.66
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 238.17
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 285.11
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 61.707
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 321.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 340.05
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 178.193
   }
  ],
  "runs": [
@@ -11950,6 +12007,16 @@
    "song": "mvsterious_slava_funk",
    "episodes": [
     "jujutsu-kaisen:S2E15"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-01 17:10 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "zxvren_montagem_delirio_slowed",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S1E22"
    ],
    "file": "_amv_part.mp4"
   }
@@ -12998,7 +13065,7 @@
  },
  "series": {
   "jujutsu-kaisen": 33,
-  "demon-slayer-kimetsu-no-yaiba": 33
+  "demon-slayer-kimetsu-no-yaiba": 34
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -13642,6 +13709,15 @@
    "question": "Who\u2019s stronger: Megumi or Jogo?",
    "file": "Jujutsu_Kaisen_convo_mvsterious_slava_funk.mp4",
    "time": "2026-11-30 17:14 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "s": 202.4,
+   "e": 226.56666666666666,
+   "topic": "rengoku",
+   "question": "Can anyone stop this?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_zxvren_montagem_delirio_slowed.mp4",
+   "time": "2026-12-01 17:10 UTC"
   }
  ],
  "styles": [
@@ -13800,6 +13876,12 @@
    "ep": "jujutsu-kaisen:S2E15",
    "file": "Jujutsu_Kaisen_convo_mvsterious_slava_funk.mp4",
    "time": "2026-11-30 17:14 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_zxvren_montagem_delirio_slowed.mp4",
+   "time": "2026-12-01 17:10 UTC"
   }
  ],
  "narr_chars": {
