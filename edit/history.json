@@ -8,7 +8,7 @@
   "trashxrl_deus_do_olimpo": 4,
   "montagem_zora": 5,
   "rayelo_ultraslowed": 4,
-  "rubikdice_montagem_pegadora_slowed": 4,
+  "rubikdice_montagem_pegadora_slowed": 5,
   "ncts_next_phonk": 5,
   "nxxkz_loucura_letal_funk_slowed": 4,
   "montagem_vozes_profundas": 4,
@@ -113,7 +113,8 @@
   "demon-slayer-kimetsu-no-yaiba:S5E02": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E06": 1,
   "jujutsu-kaisen:S1E08": 1,
-  "jujutsu-kaisen:S3E04": 1
+  "jujutsu-kaisen:S3E04": 1,
+  "demon-slayer-kimetsu-no-yaiba:S1E05": 1
  },
  "shots": [
   {
@@ -11759,6 +11760,94 @@
   {
    "ep": "jujutsu-kaisen:S3E04",
    "s": 1267.81
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 619.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 759.36
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 640.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 781.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 642.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 645.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 651.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 665.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 690.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 815.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 706.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 751.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 616.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 876.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 640.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 791.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 799.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 693.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 827.893
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 845.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 760.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 653.373
   }
  ],
  "runs": [
@@ -12603,6 +12692,16 @@
    "song": "montagem_zora",
    "episodes": [
     "jujutsu-kaisen:S3E04"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-01 10:25 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "rubikdice_montagem_pegadora_slowed",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S1E05"
    ],
    "file": "_amv_part.mp4"
   }
@@ -13687,11 +13786,21 @@
     1583.0,
     1674.0
    ]
+  ],
+  "demon-slayer-kimetsu-no-yaiba:S1E12": [
+   [
+    25.0,
+    91.0
+   ],
+   [
+    1279.0,
+    1372.0
+   ]
   ]
  },
  "series": {
   "jujutsu-kaisen": 37,
-  "demon-slayer-kimetsu-no-yaiba": 36
+  "demon-slayer-kimetsu-no-yaiba": 37
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -14398,6 +14507,15 @@
    "question": "Can anyone stop this?",
    "file": "Jujutsu_Kaisen_convo_montagem_zora.mp4",
    "time": "2026-12-01 09:41 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 711.0666666666667,
+   "e": 724.9333333333334,
+   "topic": "zenitsu",
+   "question": "Can anyone stop this?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_rubikdice_montagem_pegadora_slowed.mp4",
+   "time": "2026-12-01 10:26 UTC"
   }
  ],
  "styles": [
@@ -14598,6 +14716,12 @@
    "ep": "jujutsu-kaisen:S3E04",
    "file": "Jujutsu_Kaisen_convo_montagem_zora.mp4",
    "time": "2026-12-01 09:41 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_rubikdice_montagem_pegadora_slowed.mp4",
+   "time": "2026-12-01 10:26 UTC"
   }
  ],
  "narr_chars": {
