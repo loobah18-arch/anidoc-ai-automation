@@ -36,6 +36,10 @@ OUT_NAME = os.environ.get('OUT_NAME', '')
 # AMV_STYLE=drop (set by convo.py): the edit starts ON the drop (beat 17), one cut per beat, only the topic
 # character's combat / awakening shots with impact >= the 85th percentile, Gojo v2 FX on every cut.
 DROP_STYLE = os.environ.get('AMV_STYLE', '') == 'drop'
+# PRO_CUT=1 (default): edit like a human AMV editor - cut on the action (the shot's hit lands on the beat), reframe the
+# 9:16 window on the action, speed-ramp into the big hits, hard cuts by default with effects only on musical accents
+# (drop, phrase starts, the loudest hits), shot flow (no two look-alike shots back to back) and a loopable ending.
+PRO_CUT = os.environ.get('PRO_CUT', '1') == '1'
 # shots the drop edit really needs: ~0.8 cuts per beat at ~140 BPM (bar-grouped cuts), not a fixed 60
 DROP_NEED = int(os.environ.get('DROP_MIN_SHOTS', 60))                # main's count: many distinct scenes
 IMPACT_PCT = float(os.environ.get('IMPACT_PCT', 85))
@@ -208,7 +212,8 @@ def scan(code):
             continue
         mid = gray[(a + b) // 2]
         thumb = mid.reshape(9, 4, 16, 4).mean(axis=(1, 3))
-        shots.append(dict(ep=code, s=round(s + 0.04, 3), e=round(e - 0.04, 3),
+        _pk = (a + 1 + int(np.argmax(inner))) / SCAN_FPS if b - a > 2 else (s + e) / 2   # the hit: biggest change in the shot
+        shots.append(dict(ep=code, s=round(s + 0.04, 3), e=round(e - 0.04, 3), pk_t=round(_pk, 3),
                           motion=float(np.mean(inner)), peak=float(np.percentile(inner, 90)),
                           contrast=contrast, sat=float(sat[a:b].mean()), bright=bright,
                           thumb=thumb.round(1).tolist()))
@@ -885,6 +890,14 @@ if drop_t is None:
         drop_t = later[0] if later else drop_t
 song_start = max(0.0, drop_t - (DROP_BEAT - START_BEAT) * P)
 print(f'tempo {tempo:.1f} beat {P:.4f}s drop {drop_t:.2f}s start {song_start:.2f}s', flush=True)
+_onv = librosa.onset.onset_strength(y=y, sr=sr)                       # how hard the music hits on each beat (pro cut accents)
+_ont = librosa.times_like(_onv, sr=sr)
+
+
+def beat_hit(j):
+    t_ = song_start + (j - START_BEAT) * P
+    i_ = int(np.searchsorted(_ont, t_))
+    return float(_onv[max(0, i_ - 2):i_ + 3].max(initial=0))
 
 # ---------------------------------------------------------------- 6. fill the template
 tmpl = [tuple(map(int, l.split()[:2])) for l in open('template.txt')]
@@ -892,7 +905,7 @@ max_beats = START_BEAT + int(MAX_SECONDS / P)                         # keep eve
 tmpl = [(a, min(b, max_beats)) for a, b in tmpl if START_BEAT <= a < max_beats]
 if DROP_STYLE:                                                        # fast section: one cut on every beat from the drop
     tmpl = [(j, j + 1) for j in range(max(START_BEAT, DROP_BEAT), max_beats)]
-    if os.environ.get('DROP_GROUP', '0') == '1' and len(tmpl) > 8:   # one cut per beat felt flat: cut on every bar start and on
+    if os.environ.get('DROP_GROUP', '1' if PRO_CUT else '0') == '1' and len(tmpl) > 8:   # one cut per beat felt flat: cut on every bar start and on
         _env = librosa.onset.onset_strength(y=y, sr=sr)               # the strong hits, hold the weak beats (never > 2 beats)
         _ts = librosa.times_like(_env, sr=sr)
         _bt = lambda j: song_start + (j - START_BEAT) * P
@@ -1080,11 +1093,54 @@ if DROP_STYLE:
     _d = len({(s_['ep'], s_.get('orig', s_['s'])) for s_ in assign.values()})
     print(f'drop style: distinct shots per cut {_d}/{n} = {_d / max(1, n):.0%} (target >= 85%), impact gate p{purity_pct:.0f}', flush=True)
 impact_cut = np.percentile([s['impact'] for s in pool], 85)
+if DROP_STYLE and PRO_CUT and n > 4:                                  # shot flow: two look-alike frames back to back read as a
+    _th = lambda x: np.asarray(x.get('thumb') or [[0]], np.float32).ravel()   # jump cut; swap the second with a later, different one
+    def _alike(x, y_):
+        a_, b_ = _th(x), _th(y_)
+        if a_.size != b_.size or a_.size < 4:
+            return False
+        a_, b_ = a_ - a_.mean(), b_ - b_.mean()
+        return float((a_ @ b_) / (np.linalg.norm(a_) * np.linalg.norm(b_) + 1e-6)) > 0.88
+    _sw = 0
+    for i in range(1, n - 1):
+        if _alike(assign[i - 1], assign[i]):
+            for j in range(i + 1, n - 1):
+                if not _alike(assign[i - 1], assign[j]) and not _alike(assign[j], assign[i + 1] if i + 1 != j else assign[i]):
+                    assign[i], assign[j] = assign[j], assign[i]; _sw += 1; break
+    print(f'pro cut: shot flow swapped {_sw} look-alike neighbours', flush=True)
+
+
+def action_x(ep, st, dur):
+    """where the action is across the 16:9 frame (0..1), from motion energy per column: the 9:16 window follows it"""
+    try:
+        raw_ = sh_bytes(['ffmpeg', '-nostdin', '-v', 'error', '-ss', f'{max(0, st):.3f}', '-t', f'{max(0.2, dur):.3f}', '-i', SRC(ep),
+                         '-vf', 'fps=12,scale=96:54,format=gray', '-f', 'rawvideo', '-'])
+        g_ = np.frombuffer(raw_, np.uint8).reshape(-1, 54, 96).astype(np.float32)
+        if len(g_) < 2:
+            return 0.5
+        w_ = np.abs(np.diff(g_, axis=0)).sum(axis=(0, 1)) + 0.25 * g_.std(axis=0).sum(axis=0)
+        w_ = np.convolve(w_, np.ones(9) / 9, mode='same')
+        c_ = float((np.arange(96) * w_).sum() / max(1e-6, w_.sum())) / 95
+        return 0.5 + 0.85 * (c_ - 0.5)                                # lean toward the centre: never chase noise to the edge
+    except Exception:
+        return 0.5
 
 # ---------------------------------------------------------------- 7. render
 fr = lambda j: round((j - START_BEAT) * P * FPS)
 drop_i = next(i for i, (a, b) in enumerate(tmpl) if a == DROP_BEAT)
 kinds = default_transition_pattern(n, drop_i)
+if DROP_STYLE and PRO_CUT:                                            # hard cuts carry a human edit; effects mark the music only
+    kinds = []
+    for b_ in range(1, n):
+        a_ = tmpl[b_][0]
+        if b_ == drop_i:
+            kinds.append('flash')
+        elif b_ > drop_i and (a_ - DROP_BEAT) % 16 == 0:
+            kinds.append('zoom')                                      # a new 4-bar phrase: zoom through
+        elif b_ > drop_i and (a_ - DROP_BEAT) % 8 == 0:
+            kinds.append('whip')                                      # half-phrase: whip pan
+        else:
+            kinds.append('cut')
 if second_drop:
     kinds[second_drop - 1] = 'flash'
 fxl = pair_transitions(n, kinds)
@@ -1094,13 +1150,25 @@ if DROP_STYLE:                                                        # the drop
             fxl[drop_i].append(f_)
     heavy_cut = float(np.percentile([assign[i].get('peak', 0) for i in range(n)], 65))   # heavy hits: top third by peak motion
     slow_cut = float(np.percentile([assign[i]['impact'] for i in range(n)], 60))         # 2-beat holds on strong shots: slow-mo
+    _hits = [beat_hit(a_) for a_, _ in tmpl]
+    _hit_hi, _hit_mid = float(np.percentile(_hits, 80)), float(np.percentile(_hits, 55))
+    if PRO_CUT:
+        heavy_cut = float(np.percentile([assign[i].get('peak', 0) for i in range(n)], 50))
 os.makedirs('segfx', exist_ok=True)
 jobs, plan = [], []
 for k_, (a, b) in enumerate(tmpl):
     s = assign[k_]
     nf = fr(b) - fr(a); dur = nf / FPS
     fx = list(fxl[k_])
-    if DROP_STYLE:                                                    # pulse on every beat, shake + RGB split on the heavy hits
+    if DROP_STYLE and PRO_CUT:                                        # accents follow the song, not a fixed pattern
+        hit_ = beat_hit(a)
+        if k_ == drop_i or (hit_ >= _hit_hi and s.get('peak', 0) >= heavy_cut):
+            fx.append('shake')                                        # camera shake only where music AND picture hit hard
+        elif hit_ >= _hit_mid and 'punch' not in fx and 'zoom_in' not in fx and 'whip_in' not in fx:
+            fx.append('punch')                                        # a small zoom punch on the strong beats
+        if b - a >= 2 and s['impact'] >= slow_cut and k_ != n - 1:
+            fx.append('ramp')                                         # 2-beat hold on a strong shot: velocity ramp into the hit
+    elif DROP_STYLE:                                                  # pulse on every beat, shake + RGB split on the heavy hits
         fx.append('pulse')
         if k_ == drop_i or s.get('peak', 0) >= heavy_cut:
             fx.append('shake')
@@ -1114,18 +1182,36 @@ for k_, (a, b) in enumerate(tmpl):
         fx.append('pulse')
     if not DROP_STYLE and s['impact'] >= impact_cut and a >= DROP_BEAT:
         fx.append('shake')
-    L = s['e'] - s['s']; spd = 1.0
-    if 'slowmo' in fx and L >= dur * 0.6:                             # 0.6x: the hit lands, then the next cut snaps back
+    L = s['e'] - s['s']; spd = 1.0; ramp_ = None; cx_ = 0.5
+    pk_ = min(max(s.get('pk_t', (s['s'] + s['e']) / 2), s['s']), s['e'])
+    if DROP_STYLE and PRO_CUT and 'ramp' in fx and dur > P * 1.5:
+        # velocity edit: rush the wind-up so the hit lands exactly on the NEXT beat, then hold it at ~0.3x for the rest
+        u1 = min(pk_ - s['s'], 3.0 * P)                                # source before the hit we can use
+        f_ = u1 / P                                                    # rush speed that spends one beat on it
+        if f_ >= 1.3:
+            need_ = u1 + (dur - P) * 0.3
+            if s['e'] - (pk_ - u1) >= need_:
+                st = pk_ - u1; ramp_ = (u1, f_, 0.3)
+    if ramp_ is not None:
+        pass
+    elif DROP_STYLE and PRO_CUT and L >= dur:                         # cut on the action: the hit lands just after the cut (on
+        lead = min(0.08, dur * 0.3)                                   # the beat), not wherever the middle of the shot happens to be
+        st = min(max(pk_ - lead, s['s']), s['e'] - dur)
+    elif 'slowmo' in fx and L >= dur * 0.6:                             # 0.6x: the hit lands, then the next cut snaps back
         spd = 0.6; st = s['s'] + (L - dur * 0.6) / 2
     elif L >= dur:
         st = s['s'] + (L - dur) / 2
     else:
         st = s['s']; spd = max(0.5, L / dur)
-    vf = build_shot_fx(dur, W, H, fx, beat=P, speed=spd)
-    vf += ',eq=contrast=1.12:saturation=1.18:gamma=0.97,vignette=PI/5'
-    if k_ == n - 1:
+    if DROP_STYLE and PRO_CUT and H > W:
+        cx_ = action_x(s['ep'], st, dur * (spd if ramp_ is None else 1.0))
+    vf = build_shot_fx(dur, W, H, fx, beat=P, speed=spd, cx=cx_, ramp=ramp_)
+    vf += ',eq=contrast=1.08:saturation=1.12:gamma=0.97,vignette=PI/5' if PRO_CUT else ',eq=contrast=1.12:saturation=1.18:gamma=0.97,vignette=PI/5'
+    if k_ == n - 1 and DROP_STYLE and PRO_CUT:
+        pass                                                          # no fade to black: a hard last cut loops back into the talk
+    elif k_ == n - 1:
         fd = min(0.6, dur * 0.5); vf += f',fade=out:st={max(0.0, dur - fd):.2f}:d={fd:.2f}'
-    plan.append(dict(beats=[a, b], ep=s['ep'], start=round(st, 3), fx=fx, speed=round(spd, 3)))
+    plan.append(dict(beats=[a, b], ep=s['ep'], start=round(st, 3), fx=fx, speed=round(spd, 3), cx=round(cx_, 3), ramp=ramp_))
     jobs.append(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{st:.3f}', '-i', SRC(s['ep']), '-an',
                  '-vf', vf, '-frames:v', str(nf), '-r', str(FPS), '-fps_mode', 'cfr',
                  '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', f'segfx/{k_:03d}.mp4'])
@@ -1151,7 +1237,7 @@ total = fr(tmpl[-1][1]) / FPS
 sh(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'segfx/list.txt', '-c', 'copy', 'work/video.mp4'])
 sh(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', 'work/video.mp4', '-ss', f'{song_start:.3f}', '-i', song_path,
     '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
-    '-af', f'afade=t=out:st={total - 1.2:.2f}:d=1.2', '-shortest', '-movflags', '+faststart', f'../out/{name}.mp4'])
+    '-af', (f'afade=t=out:st={total - 0.35:.2f}:d=0.35' if DROP_STYLE and PRO_CUT else f'afade=t=out:st={total - 1.2:.2f}:d=1.2'), '-shortest', '-movflags', '+faststart', f'../out/{name}.mp4'])
 print('wrote', f'out/{name}.mp4', flush=True)
 
 # ---------------------------------------------------------------- history

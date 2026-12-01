@@ -20,9 +20,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE); sys.path.insert(0, HERE)
 from drive_index import library
 
-W, H, FPS = 1080, int(os.environ.get("OUT_H", 1440)), 30          # 3:4 by default (1080x1440)
+W, H, FPS = 1080, int(os.environ.get("OUT_H", 1920)), 30          # 9:16 full-screen Short (OUT_H=1440 for the old 3:4)
 TOTAL = float(os.environ.get('TOTAL_SECONDS', 42))                   # sweet spot: ~20 s talk with full context + ~22 s edit (was 59)
-MAXGAP = float(os.environ.get('CONV_MAXGAP', 6))                   # most screen time a cut inside the talk may skip
+MAXGAP = float(os.environ.get('CONV_MAXGAP', 6))
+TIGHT_GAP = float(os.environ.get('TALK_TIGHT_GAP', 1.3))           # a silence longer than this inside the talk is trimmed to
+                                                                     # ~0.4 s (every line stays; only dead air between lines goes)
+WHOLE_TALK = os.environ.get('TALK_WHOLE', '1') == '1'               # the talk never starts or stops mid-exchange                   # most screen time a cut inside the talk may skip
 CMIN, CMAX = float(os.environ.get('CONV_MIN', 16)), float(os.environ.get('CONV_MAX', 26))   # talk carries the whole story; edit can be short
 HOOK = float(os.environ.get('CONVO_HOOK', 0))                      # no cold open: the talk starts the Short at 0 s (set 1.5 for the old phonk hook)
 PICK = (os.environ.get('PICK') or 'auto').strip().lower()
@@ -372,18 +375,28 @@ sh(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', str(win0), '-t', str(win1 
 
 from faster_whisper import WhisperModel
 model = WhisperModel(os.environ.get('WHISPER', 'small'), device='cpu', compute_type='int8')
+# series vocabulary for whisper: names and terms it otherwise mishears ("exercised that octopus" for "exorcised")
+_GLOSS = {'jujutsu-kaisen': 'jujutsu sorcerer, exorcise, exorcised, cursed spirit, cursed energy, cursed technique, domain expansion, '
+                            'Shikigami, Ten Shadows, Black Flash, Infinity, Reversal, Shibuya',
+          'demon-slayer': 'demon slayer, Hashira, Breathing, Nichirin blade, Upper Moon, Lower Moon, Blood Demon Art'}
+try:
+    _sk = EPISODES[conv_ep]['series']
+    _nm = [n_ for n_ in json.load(open('lore.json')).get(_sk, {})]
+    WHISPER_PROMPT = (_GLOSS.get(_sk, '') + ('. ' if _sk in _GLOSS else '') + ', '.join(_nm))[:600] or None
+except Exception:
+    WHISPER_PROMPT = None
 import soundfile as _sf
 audio16 = _sf.read('work/convo/win.wav', dtype='float32')[0]
-segs, info = model.transcribe(audio16, beam_size=3, word_timestamps=True, vad_filter=True)
+segs, info = model.transcribe(audio16, beam_size=3, word_timestamps=True, vad_filter=True, initial_prompt=WHISPER_PROMPT)
 segs = list(segs)
 task = 'transcribe'
 if True:                                                              # anime is Japanese audio; detection is fooled by music                                             # Japanese audio: English captions
     task = 'translate'
     model = WhisperModel(os.environ.get('WHISPER_TRANSLATE', 'medium'), device='cpu', compute_type='int8')
-    segs = list(model.transcribe(audio16, task='translate', language='ja', beam_size=3, word_timestamps=True, vad_filter=True)[0])
+    segs = list(model.transcribe(audio16, task='translate', language='ja', beam_size=3, word_timestamps=True, vad_filter=True, initial_prompt=WHISPER_PROMPT)[0])
 if len(segs) < 3:                                                     # misdetected (music) or VAD ate it: force Japanese -> English
     task = 'translate'
-    segs = list(model.transcribe(audio16, task='translate', language='ja', beam_size=3, word_timestamps=True, vad_filter=False)[0])
+    segs = list(model.transcribe(audio16, task='translate', language='ja', beam_size=3, word_timestamps=True, vad_filter=False, initial_prompt=WHISPER_PROMPT)[0])
     segs = [sg for sg in segs if getattr(sg, 'no_speech_prob', 0) < 0.6 and len((sg.text or '').split()) >= 2]
 print('language', info.language, task, len(segs), 'segments', flush=True)
 words, SEGS = [], []
@@ -474,9 +487,18 @@ def runs_of(sel):
     return out
 
 
-def pieces_of(sel):
-    """[(src_start, length)] for the runs of selected segments, frame-rounded; the last one keeps up to 0.8 s of pause"""
-    rs = runs_of(sel); out = []
+def pieces_of(sel, tighten=True):
+    """[(src_start, length)] for the runs of selected segments, frame-rounded; the last one keeps up to 0.8 s of pause.
+    With tighten, a run is also split where the characters go quiet for > TIGHT_GAP s, so long pauses (an empty wall,
+    a pool of blood) shrink to a natural beat while every line is kept."""
+    rs = []
+    for f_, l_ in runs_of(sel):
+        st_ = f_
+        for k_ in range(f_, l_):
+            if tighten and SEGS[k_ + 1]['s'] - SEGS[k_]['e'] > TIGHT_GAP:
+                rs.append((st_, k_)); st_ = k_ + 1
+        rs.append((st_, l_))
+    out = []
     for n_, (f, l) in enumerate(rs):
         a = SEGS[f]['s'] - 0.12
         if f > 0:
@@ -503,7 +525,8 @@ def check(sel):
     if not 1 <= len(rs) <= 3:
         return f'{len(rs)} stretches (1-3 allowed)'
     ps = pieces_of(sel); tot = sum(L for _, L in ps)
-    for (a0, L0), (a1, _) in zip(ps, ps[1:]):                        # one scene: a cut may skip a few lines, never jump scenes
+    _ps0 = pieces_of(sel, tighten=False)
+    for (a0, L0), (a1, _) in zip(_ps0, _ps0[1:]):                        # one scene: a cut may skip a few lines, never jump scenes
         if a1 - (a0 + L0) > MAXGAP:
             return f'{a1 - (a0 + L0):.1f}s skipped between stretches (one scene only, at most {MAXGAP:.0f}s skipped)'
     if not CMIN <= tot <= CMAX:
@@ -660,6 +683,21 @@ if SEGS:
             SEL, how = stretch_pick(), 'stretch'
 if not SEL:
     raise SystemExit('no talk segments')
+if WHOLE_TALK:
+    # the viewer must never feel the talk was chopped: no skipped lines inside it, it does not open halfway through a
+    # sentence, and it only ends once the exchange is over (the last line finished AND a real pause, so a question is
+    # never left hanging when its answer follows straight away)
+    _lim = CMAX + float(os.environ.get('TALK_EXTEND', 8))
+    _len = lambda sel_: sum(L for _, L in pieces_of(sel_))
+    SEL = list(range(min(SEL), max(SEL) + 1))
+    while SEL[0] > 0 and not SEND(SEGS[SEL[0] - 1]['t']) and SEGS[SEL[0]]['s'] - SEGS[SEL[0] - 1]['e'] < 0.6 \
+            and _len([SEL[0] - 1] + SEL) <= _lim:
+        SEL.insert(0, SEL[0] - 1)
+    while SEL[-1] < len(SEGS) - 1 and (not SEND(SEGS[SEL[-1]]['t']) or pause_after(SEL[-1]) < 0.9) \
+            and _len(SEL + [SEL[-1] + 1]) <= _lim:
+        SEL.append(SEL[-1] + 1)
+    print(f'whole exchange: lines {SEL[0]}-{SEL[-1]}, {_len(SEL):.1f}s, ends on: {SEGS[SEL[-1]]["t"]} '
+          f'(pause after {pause_after(SEL[-1]):.2f}s)', flush=True)
 PIECES = pieces_of(SEL)
 OFFS = list(np.cumsum([0.0] + [L for _, L in PIECES])[:-1])
 _sel_ids = {SEGS[k]['id'] for k in SEL}
@@ -694,7 +732,7 @@ if SONG[max(0, int(c0)):int(c1) + 1].any() and any(SONG[max(0, int(a)):int(a + L
     os.environ['CONVO_SKIP'] = ','.join(map(str, SKIP + [bt]))
     os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)])
 _wps = len(cw) / max(0.1, CONV)
-if CONV > CMAX + 2 or _wps < 0.7:                                     # a fallback that is mostly music/fight noise is no talk
+if CONV > CMAX + (float(os.environ.get('TALK_EXTEND', 8)) + 1 if WHOLE_TALK else 2) or _wps < 0.7:                                     # a fallback that is mostly music/fight noise is no talk
     print(f'talk rejected: {CONV:.1f}s with {len(cw)} words ({_wps:.2f}/s)', flush=True)
     CONV = 0.0
 if CONV < CMIN * 0.6:                                                 # too thin to be a conversation: next fight moment
@@ -840,10 +878,12 @@ for li, ln in enumerate(lines):
                 parts.append(' ')
         txt = ''.join(parts).replace(' \\N', '\\N')
         pop = '{\\fscx106\\fscy106\\t(0,90,\\fscx100\\fscy100)}' if k == 0 else ''
-        glow = f'{{\\pos({W // 2},{int(H * 0.53)}){fs_tag}\\bord18\\blur16\\3c{ass_col(col)}\\3a&H20&\\shad0\\1a&HFF&}}'
+        glow = f'{{\\pos({W // 2},{int(H * 0.53)}){fs_tag}\\bord18\\blur16\\3c{ass_col(col)}\\3a&H60&\\shad0\\1a&HFF&}}'
         main = f'{{\\pos({W // 2},{int(H * 0.53)}){fs_tag}\\bord4\\blur3\\3c{ass_col(col)}\\shad3}}'
+        plate = f'{{\\pos({W // 2},{int(H * 0.53)}){fs_tag}\\bord9\\blur3\\3c&H000000&\\3a&H10&\\shad0\\1a&HFF&}}'
         ass.append(f'Dialogue: 0,{ts(a)},{ts(b)},Cap,,0,0,0,,{glow}{pop}{txt}')
-        ass.append(f'Dialogue: 1,{ts(a)},{ts(b)},Cap,,0,0,0,,{main}{pop}{txt}')
+        ass.append(f'Dialogue: 1,{ts(a)},{ts(b)},Cap,,0,0,0,,{plate}{pop}{txt}')   # dark ring: readable on bright walls/sky
+        ass.append(f'Dialogue: 2,{ts(a)},{ts(b)},Cap,,0,0,0,,{main}{pop}{txt}')
 open('work/convo/captions.ass', 'w').write('\n'.join(ass) + '\n')
 json.dump(dict(ep=conv_ep, s=c0, e=c1, pieces=[[round(a_, 3), round(L_, 3)] for a_, L_ in PIECES], pick=how,
                hook=dict(t=SEGS[SEL[0]]['t'], s=round(SEGS[SEL[0]]['s'], 2), e=round(SEGS[SEL[0]]['e'], 2)),
@@ -891,7 +931,7 @@ def face_x(t0_, t1_):
 
 # no talk picture holds longer than ~6 s: long shots get a cutaway (a reaction / other shot of the same scene, outside the
 # talk itself) every ~4 s; with no such shot, a punch-in on the same footage reads as the cut
-MAXHOLD = float(os.environ.get('TALK_MAX_SHOT', 6.0))
+MAXHOLD = float(os.environ.get('TALK_MAX_SHOT', 3.0))               # was 6 s: a 5 s static wall killed retention
 _busy = [(a - 0.3, a + L + 0.3) for a, L in PIECES]
 _wc = scene_cuts(win0, win1 - win0)
 BROLL = []
@@ -924,9 +964,11 @@ for (a, L), o in zip(PIECES, OFFS):
         fx_ = face_x(a + x0, a + x1)
         xm = fx_ if fx_ is not None else 0.5
         t = f0
-        while (f1 - t) / FPS > MAXHOLD:                              # hold 4 s, cut away for up to 2 s, come back
-            k1 = t + round(4.0 * FPS)
-            cl = round(min(2.0, (f1 - k1) / FPS - 1.0) * FPS)
+        while (f1 - t) / FPS > MAXHOLD:                              # hold, cut away briefly, come back
+            k1 = t + round(min(4.0, MAXHOLD * 0.75) * FPS)
+            cl = round(min(min(2.0, MAXHOLD * 0.6), (f1 - k1) / FPS - 1.0) * FPS)
+            if cl < round(0.5 * FPS):
+                break
             SHOTS.append(dict(f0=t, f1=k1, ss=a + x0 + (t - f0) / FPS, x=xm, zoom=1.0, kind='talk'))
             ca = cutaway(a + x0 + (k1 - f0) / FPS, cl / FPS)
             if ca is None:                                            # same footage (lips stay in sync), punched in
@@ -1098,6 +1140,39 @@ try:
 except Exception as ex:
     print('identify() skipped:', ex, flush=True)
 
+def _ep_trust(nm):
+    try:
+        rc_ = json.load(open('research_cache.json')).get(series_key, {}).get('characters', {})
+        return max([r.get('score', 0) for r in rc_.get(nm, {}).get('ranked', []) if r.get('ep') == conv_ep] or [0])
+    except Exception:
+        return 0
+
+
+def _alias_owner(alias, nm):
+    """True when a spoken alias really points at nm. A family name shared by several characters (Fushiguro: Megumi and
+    Toji; Zenin: Maki, Mai, Naoya; Gojo/Satoru...) belongs to whoever research says fights in THIS episode, and to nobody
+    when research cannot tell (run 67 titled Toji killing Dagon 'Megumi battle IQ' from 'If Fushiguro hadn't shown up')."""
+    a_ = (alias or '').lower().strip()
+    if len(a_) < 3:
+        return False
+    owners = []
+    for nm_, d_ in (series_lore or {}).items():
+        if a_ in [x.lower() for x in d_.get('names', [])] + [w.lower() for w in nm_.split()]:
+            owners.append(nm_)
+    if nm not in owners:
+        owners.append(nm)
+    if len(owners) <= 1:
+        return True
+    sc_ = {o: _ep_trust(o) for o in owners}
+    best_ = max(sc_, key=sc_.get)
+    trust_ = float(os.environ.get('CONV_TRUST_SCORE', 8))
+    others_ = max([v for k, v in sc_.items() if k != best_] or [0])
+    ok_ = best_ == nm and sc_[best_] >= trust_ and sc_[best_] > others_
+    if not ok_:
+        print(f'name "{alias}" is shared by {owners} (episode scores {sc_}): not credited to {nm}', flush=True)
+    return ok_
+
+
 # 3. names said in the subtitles / transcript (lore.json, else the cast the research step found)
 if not topic_name:
     context_txt = ' '.join(w['w'] for w in cw).lower()
@@ -1111,7 +1186,8 @@ if not topic_name:
         except Exception as ex:
             print('research names skipped:', ex, flush=True)
     for nm, al in _names.items():
-        n = sum(len(re.findall(r'\b' + re.escape(a.lower()) + r'\b', context_txt)) for a in al)
+        n = sum(len(re.findall(r'\b' + re.escape(a.lower()) + r'\b', context_txt)) for a in dict.fromkeys(list(al) + nm.split())
+                if a.lower() in context_txt and _alias_owner(a, nm))                               # 'Fushiguro' is Megumi AND Toji: only counts once resolved
         if n: heard[nm] = n
     if heard:
         topic_name = max(heard, key=heard.get)
@@ -1208,10 +1284,12 @@ def _on_screen():
     talk_l = ' '.join(SEGS[k]['t'] for k in SEL).lower()
     heard = []
     for nm, als in _known_names().items():
-        if any(len(a_) >= 3 and re.search(r'\b' + re.escape(a_.lower()) + r'\b', talk_l) for a_ in als if a_):
+        if any(len(a_) >= 3 and re.search(r'\b' + re.escape(a_.lower()) + r'\b', talk_l) and _alias_owner(a_, nm) for a_ in als if a_):
             heard.append(nm)
     _v, _fr = IDENT.get('votes') or {}, max(1, IDENT.get('frames') or 1)
-    seen = [nm for nm, c in _v.items() if (c / _fr >= 0.30 and not _not_in_episode(nm)) or (c / _fr >= 0.15 and _ep_score_of(nm) >= 2.0)]
+    _trust = float(os.environ.get('CONV_TRUST_SCORE', 8))             # run 67: Jogo at 19% of frames + a 4.5 research score put
+    seen = [nm for nm, c in _v.items() if (c / _fr >= 0.30 and not _not_in_episode(nm))   # him in the question; he is not in it
+            or (c / _fr >= 0.20 and _ep_score_of(nm) >= _trust)]
     names = []
     for nm in ([topic_name] if topic_name and (topic_name in heard or topic_name in seen or not (heard or seen or TOPIC_GUESS)) else []) + heard + seen:
         if nm and nm not in names:
@@ -1397,7 +1475,7 @@ for ep_code in amv_eps:
         print(f'fetch failed for fight ep {ep_code}:', ex, flush=True)
 
 # ------------------------------------------------------------------ 6. the AMV part (auto.py), then join
-amv_len = max(14.0, TOTAL - HOOK - CONV)
+amv_len = max(float(os.environ.get('AMV_MIN', 20)), TOTAL - HOOK - CONV)   # the fight gets >= 20 s even after a long talk
 env = dict(os.environ,
            FORCE_EPS=','.join(amv_eps),
            INCLUDE=f'{conv_ep}|{fight_a:.1f}|{fight_b:.1f}' if SAME_FIGHT else '',
@@ -1450,8 +1528,10 @@ fc = (
     f"[2:a]asetpts=PTS-STARTPTS,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[dl];"
     f"[3:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={BED_VOL},afade=t=in:d=1.0[bd];"
     f"[dl][bd]amix=inputs=2:duration=first:normalize=0[ca];"
-    f"[0:v]setpts=PTS-STARTPTS,fps={FPS}[av];[0:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo[aa];"
-    + (f"[hv][ha][cv][ca][av][aa]concat=n=3:v=1:a=1[v][a]" if HOOK > 0 else f"[cv][ca][av][aa]concat=n=2:v=1:a=1[v][a]")
+    f"[0:v]setpts=PTS-STARTPTS,fps={FPS}[av];[0:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
+    f"loudnorm=I={os.environ.get('EDIT_LUFS', '-12')}:TP=-2:LRA=9,aresample=48000[aa];"   # run 67: raw song = -8.7 LUFS, +0.5 dBTP
+    + (f"[hv][ha][cv][ca][av][aa]concat=n=3:v=1:a=1[v][a0];" if HOOK > 0 else f"[cv][ca][av][aa]concat=n=2:v=1:a=1[v][a0];")
+    + "[a0]alimiter=limit=0.82:attack=3:release=60:level=false,aresample=48000[a]"   # nothing above about -1.7 dBFS
 )
 # captions were timed from the start of the short (hook included); the conversation clip starts at 0
 txt = open('work/convo/captions.ass').read()
@@ -1465,10 +1545,10 @@ if QUESTION_TXT:                                                     # top quest
             _cur = (_cur + ' ' + w_).strip()
     _qrows.append(_cur)
     _qfs = int(os.environ.get('QUESTION_SIZE', 72))
-    _qy = int(H * float(os.environ.get('QUESTION_Y', 0.06)))
+    _qy = int(H * float(os.environ.get('QUESTION_Y', 0.11 if H >= 1800 else 0.06)))   # below the Shorts top bar on 9:16
     _q = '\\N'.join(_qrows)
     txt = txt.rstrip('\n') + '\n' + (
-        f"Dialogue: 2,{ts(0)},{ts(CONV)},Cap,,0,0,0,,{{\\an8\\pos({W // 2},{_qy})\\fs{_qfs}\\bord7\\3c&H00000000&\\shad4"
+        f"Dialogue: 3,{ts(0)},{ts(CONV)},Cap,,0,0,0,,{{\\an8\\pos({W // 2},{_qy})\\fs{_qfs}\\bord7\\3c&H00000000&\\shad4"
         f"\\4a&H60&\\1c&H00FFFFFF&\\fad(150,0)}}{_q}\n")
 open('work/convo/captions_shift.ass', 'w').write(txt)
 sh(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', amv, '-i', 'work/convo/video.mp4',

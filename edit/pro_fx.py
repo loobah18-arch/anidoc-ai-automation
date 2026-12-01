@@ -40,6 +40,8 @@ def build_shot_fx(
     speed: float = 1.0,
     cover_input: bool = True,
     n_frames: Optional[int] = None,
+    cx: float = 0.5,
+    ramp: Optional[tuple] = None,
 ) -> str:
     """Returns a comma-joined ffmpeg filter chain (no labels) that turns any source
     frame into an out_w x out_h shot with the requested FX. Duration is the shot's
@@ -48,7 +50,13 @@ def build_shot_fx(
     d = max(0.05, duration)
     chain: List[str] = []
 
-    if speed != 1.0:
+    if ramp:
+        # velocity ramp (speed-ramp edits): source runs fast (f x) up to u1 s - the wind-up - then drops to slow
+        # motion (s x) right on the hit, so the impact lands on the cut and lingers until the next cut snaps back
+        u1, f_, s_ = ramp
+        rt = "((PTS-STARTPTS)*TB)"
+        chain.append(f"setpts='if(lt({rt}\\,{u1:.3f})\\,{rt}/{f_:.3f}\\,{u1 / f_:.4f}+({rt}-{u1:.3f})/{s_:.3f})/TB'")
+    elif speed != 1.0:
         chain.append(f"setpts={1.0 / speed:.4f}*(PTS-STARTPTS)")
     else:
         chain.append("setpts=PTS-STARTPTS")
@@ -95,7 +103,7 @@ def build_shot_fx(
     # frame, so we pad first to allow the slide to reveal a motion-blurred edge.
     if True:
         chain.append(
-            f"crop={out_w}:{out_h}:x='max(0\\,min(iw-{out_w}\\,(iw-{out_w})/2+({x_off})))':"
+            f"crop={out_w}:{out_h}:x='max(0\\,min(iw-{out_w}\\,{min(max(cx, 0.0), 1.0):.3f}*iw-{out_w / 2:.0f}+({x_off})))':"
             f"y='max(0\\,min(ih-{out_h}\\,(ih-{out_h})/2+({y_off})))'"
         )
 
