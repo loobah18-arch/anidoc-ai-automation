@@ -689,13 +689,31 @@ if WHOLE_TALK:
     # never left hanging when its answer follows straight away)
     _lim = CMAX + float(os.environ.get('TALK_EXTEND', 8))
     _len = lambda sel_: sum(L for _, L in pieces_of(sel_))
-    SEL = list(range(min(SEL), max(SEL) + 1))
+    _gap = lambda k_: SEGS[k_ + 1]['s'] - SEGS[k_]['e']               # silence between line k and k+1
+    # one moment only: lines more than MAXGAP apart are different moments of the fight (run 73 stitched a line from
+    # 702 s to lines from 755-786 s); keep the chain holding the payoff, or the longest chain if that one is too thin
+    _pay = SEL[-1]
+    _chains, _c = [], [SEL[0]]
+    for k_ in range(SEL[0], SEL[-1]):
+        if _gap(k_) > MAXGAP:
+            _chains.append(_c); _c = [k_ + 1]
+        else:
+            _c.append(k_ + 1)
+    _chains.append(_c)
+    SEL = next(c_ for c_ in _chains if _pay in c_)
+    if _len(SEL) < CMIN * 0.6:
+        SEL = max(_chains, key=_len)
     while SEL[0] > 0 and not SEND(SEGS[SEL[0] - 1]['t']) and SEGS[SEL[0]]['s'] - SEGS[SEL[0] - 1]['e'] < 0.6 \
             and _len([SEL[0] - 1] + SEL) <= _lim:
         SEL.insert(0, SEL[0] - 1)
     while SEL[-1] < len(SEGS) - 1 and (not SEND(SEGS[SEL[-1]]['t']) or pause_after(SEL[-1]) < 0.9) \
-            and _len(SEL + [SEL[-1] + 1]) <= _lim:
+            and _gap(SEL[-1]) <= MAXGAP and _len(SEL + [SEL[-1] + 1]) <= _lim:
         SEL.append(SEL[-1] + 1)
+    _clean = lambda k_: SEND(SEGS[k_]['t']) and pause_after(k_) >= 0.9
+    if not _clean(SEL[-1]):                                           # still mid-exchange (the window edge or the length cap):
+        _back = [k_ for k_ in SEL[:-1] if _clean(k_) and _len(SEL[:SEL.index(k_) + 1]) >= CMIN * 0.6]   # end on the last
+        if _back:                                                     # line the exchange really pauses after
+            SEL = SEL[:SEL.index(_back[-1]) + 1]
     print(f'whole exchange: lines {SEL[0]}-{SEL[-1]}, {_len(SEL):.1f}s, ends on: {SEGS[SEL[-1]]["t"]} '
           f'(pause after {pause_after(SEL[-1]):.2f}s)', flush=True)
 PIECES = pieces_of(SEL)
