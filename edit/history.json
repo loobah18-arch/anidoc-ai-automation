@@ -17,7 +17,7 @@
   "poker_face": 4,
   "atlxs_passo_bem_solto_slowed": 5,
   "ashreveal_manasha_phonk": 4,
-  "dygo_funk_infernal": 4
+  "dygo_funk_infernal": 5
  },
  "episodes": {
   "demon-slayer-kimetsu-no-yaiba:S1E19": 1,
@@ -111,7 +111,8 @@
   "demon-slayer-kimetsu-no-yaiba:S3E05": 1,
   "jujutsu-kaisen:S2E20": 1,
   "demon-slayer-kimetsu-no-yaiba:S5E02": 1,
-  "demon-slayer-kimetsu-no-yaiba:S1E06": 1
+  "demon-slayer-kimetsu-no-yaiba:S1E06": 1,
+  "jujutsu-kaisen:S1E08": 1
  },
  "shots": [
   {
@@ -11573,6 +11574,122 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
    "s": 1009.253
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 602.67
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 519.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 559.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 574.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 512.503
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 683.16
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 540.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 584.087
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 544.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 546.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 549.41
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 549.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 551.86
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 552.873
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 516.003
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 567.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 733.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 573.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 662.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 541.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 594.774
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 598.207
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 603.54
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 518.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 675.587
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 532.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 728.003
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 572.61
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 601.36
   }
  ],
  "runs": [
@@ -12397,6 +12514,16 @@
    "song": "ncts_next_phonk",
    "episodes": [
     "demon-slayer-kimetsu-no-yaiba:S1E06"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-01 08:06 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "dygo_funk_infernal",
+   "episodes": [
+    "jujutsu-kaisen:S1E08"
    ],
    "file": "_amv_part.mp4"
   }
@@ -13461,10 +13588,20 @@
     1241.0,
     1342.0
    ]
+  ],
+  "jujutsu-kaisen:S1E08": [
+   [
+    197.0,
+    292.0
+   ],
+   [
+    1216.0,
+    1311.0
+   ]
   ]
  },
  "series": {
-  "jujutsu-kaisen": 35,
+  "jujutsu-kaisen": 36,
   "demon-slayer-kimetsu-no-yaiba": 36
  },
  "known": [
@@ -14154,6 +14291,15 @@
    "question": "Who wins this fight?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_ncts_next_phonk.mp4",
    "time": "2026-12-01 07:48 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 608.0,
+   "e": 645.6666666666667,
+   "topic": "sukuna",
+   "question": "Why does Sukuna hold back?",
+   "file": "Jujutsu_Kaisen_convo_dygo_funk_infernal.mp4",
+   "time": "2026-12-01 08:07 UTC"
   }
  ],
  "styles": [
@@ -14342,6 +14488,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_ncts_next_phonk.mp4",
    "time": "2026-12-01 07:48 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S1E08",
+   "file": "Jujutsu_Kaisen_convo_dygo_funk_infernal.mp4",
+   "time": "2026-12-01 08:07 UTC"
   }
  ],
  "narr_chars": {
