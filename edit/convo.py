@@ -26,7 +26,7 @@ W, H, FPS = 1080, int(os.environ.get("OUT_H", 1920)), 30          # 9:16 full-sc
 # FRAME_MODE=fill: the old behaviour, a 9:16 crop that fills the screen (zoomed in, the sides are lost).
 FIT = os.environ.get('FRAME_MODE', 'fit') == 'fit' and H > W
 CH = (int(round(W / float(os.environ.get('FIT_ASPECT', 16 / 9)) / 2)) * 2) if FIT else H   # picture height: 608 for 16:9
-CAP_Y = int(((H + CH) / 2 + int(os.environ.get('CAP_GAP', 190))) if FIT else H * 0.53)   # captions under the picture
+CAP_Y = int(((H + CH) / 2 + int(os.environ.get('CAP_GAP', 120))) if FIT else H * 0.53)   # captions under the picture
 TOTAL = float(os.environ.get('TOTAL_SECONDS', 42))                   # sweet spot: ~20 s talk with full context + ~22 s edit (was 59)
 MAXGAP = float(os.environ.get('CONV_MAXGAP', 6))
 TIGHT_GAP = float(os.environ.get('TALK_TIGHT_GAP', 1.3))           # a silence longer than this inside the talk is trimmed to
@@ -1556,7 +1556,7 @@ def _canvas(lbl_in, lbl_out):
     if not FIT:
         return f"[{lbl_in}]null[{lbl_out}];"
     return (f"[{lbl_in}]split[{lbl_out}f][{lbl_out}b];[{lbl_out}b]scale=-2:{H},crop={W}:{H},boxblur=28:2,"
-            f"eq=brightness=-0.22:saturation=0.85[{lbl_out}g];[{lbl_out}g][{lbl_out}f]overlay=0:{(H - CH) // 2},setsar=1[{lbl_out}];")
+            f"eq=brightness=-0.14:saturation=0.9[{lbl_out}g];[{lbl_out}g][{lbl_out}f]overlay=0:{(H - CH) // 2},setsar=1[{lbl_out}];")
 
 
 if FIT:
