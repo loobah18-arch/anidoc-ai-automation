@@ -31,7 +31,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: shorts-pipeline
+  group: shorts-pipeline-${{ github.ref_name }}   # a test branch never queues behind (or cancels) main
   cancel-in-progress: false
 
 jobs:
