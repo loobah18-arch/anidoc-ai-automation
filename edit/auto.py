@@ -1254,7 +1254,7 @@ for k_, (a, b) in enumerate(tmpl):
     vf = build_shot_fx(dur, W, H, fx, beat=P, speed=spd, cx=cx_, ramp=ramp_)
     vf += (',' + REF_GRADE) if REF else ',eq=contrast=1.08:saturation=1.12:gamma=0.97,vignette=PI/5' if PRO_CUT else ',eq=contrast=1.12:saturation=1.18:gamma=0.97,vignette=PI/5'
     if k_ == n - 1 and DROP_STYLE and REF:                            # the last image blows out to white, like the reference
-        fw = min(0.7, dur * 0.4); vf += f',fade=out:st={max(0.0, dur - fw):.2f}:d={fw:.2f}:color=white'
+        pass                                                          # white-out added on the whole edit at the mux (see below)
     elif k_ == n - 1 and DROP_STYLE and PRO_CUT:
         pass                                                          # no fade to black: a hard last cut loops back into the talk
     elif k_ == n - 1:
@@ -1284,8 +1284,12 @@ name = OUT_NAME or (re.sub(r'[^A-Za-z0-9]+', '_', title.title()) + f'_AMV_{song}
 total = fr(tmpl[-1][1]) / FPS
 sh(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'segfx/list.txt', '-c', 'copy', 'work/video.mp4'])
 sh(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', 'work/video.mp4', '-ss', f'{song_start:.3f}', '-i', song_path,
-    '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
-    '-af', (f'afade=t=out:st={total - 0.35:.2f}:d=0.35' if DROP_STYLE and PRO_CUT else f'afade=t=out:st={total - 1.2:.2f}:d=1.2'), '-shortest', '-movflags', '+faststart', f'../out/{name}.mp4'])
+    '-map', '0:v', '-map', '1:a',
+    *(['-vf', f'fade=out:st={max(0.0, total - 0.7):.2f}:d=0.7:color=white', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17',
+       '-pix_fmt', 'yuv420p'] if DROP_STYLE and REF else ['-c:v', 'copy']),   # the final image blows out to white
+    '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
+    '-af', (f'apad,afade=t=out:st={total - 0.35:.2f}:d=0.35' if DROP_STYLE and PRO_CUT else f'afade=t=out:st={total - 1.2:.2f}:d=1.2'),
+    *(['-t', f'{total:.3f}'] if DROP_STYLE and PRO_CUT else ['-shortest']), '-movflags', '+faststart', f'../out/{name}.mp4'])
 print('wrote', f'out/{name}.mp4', flush=True)
 
 # ---------------------------------------------------------------- history

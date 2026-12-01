@@ -388,7 +388,8 @@ _GLOSS = {'jujutsu-kaisen': 'jujutsu sorcerer, exorcise, exorcised, cursed spiri
 try:
     _sk = EPISODES[conv_ep]['series']
     _nm = [n_ for n_ in json.load(open('lore.json')).get(_sk, {})]
-    WHISPER_PROMPT = (_GLOSS.get(_sk, '') + ('. ' if _sk in _GLOSS else '') + ', '.join(_nm))[:600] or None
+    _g = next((v for k, v in _GLOSS.items() if _sk.startswith(k)), '')   # 'demon-slayer-kimetsu-no-yaiba' -> demon-slayer
+    WHISPER_PROMPT = (_g + ('. ' if _g else '') + ', '.join(_nm))[:600] or None   # any other anime: its cast names from research
 except Exception:
     WHISPER_PROMPT = None
 import soundfile as _sf
