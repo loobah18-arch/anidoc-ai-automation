@@ -15,7 +15,7 @@
   "cotneus_stereo_love_funk": 4,
   "zxvren_montagem_delirio_slowed": 4,
   "poker_face": 4,
-  "atlxs_passo_bem_solto_slowed": 4,
+  "atlxs_passo_bem_solto_slowed": 5,
   "ashreveal_manasha_phonk": 4,
   "dygo_funk_infernal": 4
  },
@@ -109,7 +109,8 @@
   "jujutsu-kaisen:S2E15": 1,
   "jujutsu-kaisen:S3E02": 1,
   "demon-slayer-kimetsu-no-yaiba:S3E05": 1,
-  "jujutsu-kaisen:S2E20": 1
+  "jujutsu-kaisen:S2E20": 1,
+  "demon-slayer-kimetsu-no-yaiba:S5E02": 1
  },
  "shots": [
   {
@@ -11367,6 +11368,122 @@
   {
    "ep": "jujutsu-kaisen:S2E20",
    "s": 812.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1012.17
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1079.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 957.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 898.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1027.17
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1098.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 904.503
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 907.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 927.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1046.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 833.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1004.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1017.21
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1126.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1021.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1025.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 902.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1030.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1033.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1035.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 941.543
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1037.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1077.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 830.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1103.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 903.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1096.96
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1019.76
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 972.087
   }
  ],
  "runs": [
@@ -12171,6 +12288,16 @@
    "song": "zxvren_montagem_delirio_slowed",
    "episodes": [
     "jujutsu-kaisen:S2E20"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-01 07:15 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "atlxs_passo_bem_solto_slowed",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S5E02"
    ],
    "file": "_amv_part.mp4"
   }
@@ -13239,7 +13366,7 @@
  },
  "series": {
   "jujutsu-kaisen": 35,
-  "demon-slayer-kimetsu-no-yaiba": 34
+  "demon-slayer-kimetsu-no-yaiba": 35
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -13910,6 +14037,15 @@
    "question": "Why is Mahito so confident now?",
    "file": "Jujutsu_Kaisen_convo_zxvren_montagem_delirio_slowed.mp4",
    "time": "2026-12-01 07:00 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 975.6666666666666,
+   "e": 999.2333333333333,
+   "topic": "rengoku",
+   "question": "Who would win: Rengoku or Muzan?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_atlxs_passo_bem_solto_slowed.mp4",
+   "time": "2026-12-01 07:16 UTC"
   }
  ],
  "styles": [
@@ -14086,6 +14222,12 @@
    "ep": "jujutsu-kaisen:S2E20",
    "file": "Jujutsu_Kaisen_convo_zxvren_montagem_delirio_slowed.mp4",
    "time": "2026-12-01 07:00 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_atlxs_passo_bem_solto_slowed.mp4",
+   "time": "2026-12-01 07:16 UTC"
   }
  ],
  "narr_chars": {
