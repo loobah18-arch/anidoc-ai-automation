@@ -735,6 +735,11 @@ _wps = len(cw) / max(0.1, CONV)
 if CONV > CMAX + (float(os.environ.get('TALK_EXTEND', 8)) + 1 if WHOLE_TALK else 2) or _wps < 0.7:                                     # a fallback that is mostly music/fight noise is no talk
     print(f'talk rejected: {CONV:.1f}s with {len(cw)} words ({_wps:.2f}/s)', flush=True)
     CONV = 0.0
+_mono = how == 'stretch' and len(SEL) == 1 and CONV < CMIN and len(SKIP) < 3   # one lone line (run 71: an exposition
+if _mono:                                                             # line over the fight) is not a conversation: next moment
+    print(f'only one line ({CONV:.1f}s) and no exchange, trying the next fight moment', flush=True)
+    os.environ['CONVO_SKIP'] = ','.join(map(str, SKIP + [bt]))
+    os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)])
 if CONV < CMIN * 0.6:                                                 # too thin to be a conversation: next fight moment
     if len(SKIP) >= 4:
         next_episode('no real conversation found in the fights')

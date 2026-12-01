@@ -264,6 +264,13 @@ if INCLUDE:                                                           # widen ar
         scene = [s for s in allshots if s['ep'] == iep and s['s'] >= ia - pad and s['e'] <= ib + pad]
         if len(scene) >= int(os.environ.get('INCLUDE_NEED', 45)):
             break
+    if DROP_STYLE and PRO_CUT and len(scene) < int(os.environ.get('INCLUDE_MIN', 30)):
+        # run 71: 17 shots within 60 s -> 7 after the gates -> 3 s holds and repeats. A thin scene widens further
+        # into the same episode (the same fight arc) so the drop always has enough distinct action
+        for pad in range(pad + 30, int(os.environ.get('INCLUDE_WIDEPAD', 210)) + 1, 30):
+            scene = [s for s in allshots if s['ep'] == iep and s['s'] >= ia - pad and s['e'] <= ib + pad]
+            if len(scene) >= int(os.environ.get('INCLUDE_MIN', 30)):
+                break
     print('scene shots', len(scene), 'within', pad, 's of', INCLUDE, flush=True)
     allshots = scene
 sigs = {c: sg for c, _, sg in scans}
