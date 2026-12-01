@@ -13,7 +13,7 @@
   "nxxkz_loucura_letal_funk_slowed": 4,
   "montagem_vozes_profundas": 4,
   "cotneus_stereo_love_funk": 4,
-  "zxvren_montagem_delirio_slowed": 3,
+  "zxvren_montagem_delirio_slowed": 4,
   "poker_face": 4,
   "atlxs_passo_bem_solto_slowed": 4,
   "ashreveal_manasha_phonk": 4,
@@ -108,7 +108,8 @@
   "demon-slayer-kimetsu-no-yaiba:S1E08": 1,
   "jujutsu-kaisen:S2E15": 1,
   "jujutsu-kaisen:S3E02": 1,
-  "demon-slayer-kimetsu-no-yaiba:S3E05": 1
+  "demon-slayer-kimetsu-no-yaiba:S3E05": 1,
+  "jujutsu-kaisen:S2E20": 1
  },
  "shots": [
   {
@@ -11282,6 +11283,90 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
    "s": 898.56
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 555.96
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 578.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 835.753
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 612.41
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 879.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 647.67
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 667.587
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 891.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 679.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 788.873
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 589.493
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 826.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 800.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 842.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 851.003
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 618.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 672.293
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 895.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 947.05
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 961.133
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 812.253
   }
  ],
  "runs": [
@@ -12076,6 +12161,16 @@
    "song": "cotneus_stereo_love_funk",
    "episodes": [
     "demon-slayer-kimetsu-no-yaiba:S3E05"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-01 07:00 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "zxvren_montagem_delirio_slowed",
+   "episodes": [
+    "jujutsu-kaisen:S2E20"
    ],
    "file": "_amv_part.mp4"
   }
@@ -13143,7 +13238,7 @@
   ]
  },
  "series": {
-  "jujutsu-kaisen": 34,
+  "jujutsu-kaisen": 35,
   "demon-slayer-kimetsu-no-yaiba": 34
  },
  "known": [
@@ -13806,6 +13901,15 @@
    "question": "Why is Inosuke so obsessed with Mimizu?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_cotneus_stereo_love_funk.mp4",
    "time": "2026-12-01 06:43 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 702.0,
+   "e": 786.0,
+   "topic": "yuji",
+   "question": "Why is Mahito so confident now?",
+   "file": "Jujutsu_Kaisen_convo_zxvren_montagem_delirio_slowed.mp4",
+   "time": "2026-12-01 07:00 UTC"
   }
  ],
  "styles": [
@@ -13976,6 +14080,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S3E05",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_cotneus_stereo_love_funk.mp4",
    "time": "2026-12-01 06:43 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S2E20",
+   "file": "Jujutsu_Kaisen_convo_zxvren_montagem_delirio_slowed.mp4",
+   "time": "2026-12-01 07:00 UTC"
   }
  ],
  "narr_chars": {
