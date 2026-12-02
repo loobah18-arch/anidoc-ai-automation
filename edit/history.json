@@ -10,7 +10,7 @@
   "rayelo_ultraslowed": 4,
   "rubikdice_montagem_pegadora_slowed": 4,
   "ncts_next_phonk": 4,
-  "nxxkz_loucura_letal_funk_slowed": 3,
+  "nxxkz_loucura_letal_funk_slowed": 4,
   "montagem_vozes_profundas": 4,
   "cotneus_stereo_love_funk": 3,
   "zxvren_montagem_delirio_slowed": 4,
@@ -107,7 +107,8 @@
   "demon-slayer-kimetsu-no-yaiba:S1E20": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E08": 1,
   "jujutsu-kaisen:S2E15": 1,
-  "demon-slayer-kimetsu-no-yaiba:S1E22": 1
+  "demon-slayer-kimetsu-no-yaiba:S1E22": 1,
+  "jujutsu-kaisen:S3E02": 1
  },
  "shots": [
   {
@@ -11233,6 +11234,62 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
    "s": 178.193
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 811.634
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 907.29
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 1084.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 920.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 922.927
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 923.877
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 925.707
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 927.293
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 932.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 941.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 909.3
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 1119.094
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 1129.29
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 938.123
   }
  ],
  "runs": [
@@ -12017,6 +12074,16 @@
    "song": "zxvren_montagem_delirio_slowed",
    "episodes": [
     "demon-slayer-kimetsu-no-yaiba:S1E22"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-02 17:11 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "nxxkz_loucura_letal_funk_slowed",
+   "episodes": [
+    "jujutsu-kaisen:S3E02"
    ],
    "file": "_amv_part.mp4"
   }
@@ -13061,10 +13128,20 @@
     1342.0,
     1423.0
    ]
+  ],
+  "jujutsu-kaisen:S3E02": [
+   [
+    -4.0,
+    94.0
+   ],
+   [
+    1334.0,
+    1431.0
+   ]
   ]
  },
  "series": {
-  "jujutsu-kaisen": 33,
+  "jujutsu-kaisen": 34,
   "demon-slayer-kimetsu-no-yaiba": 34
  },
  "known": [
@@ -13718,6 +13795,15 @@
    "question": "Can anyone stop this?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_zxvren_montagem_delirio_slowed.mp4",
    "time": "2026-12-01 17:10 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E02",
+   "s": 950.4666666666667,
+   "e": 979.6666666666667,
+   "topic": "sukuna",
+   "question": "Can Yuta kill Sukuna\u2011possessed host?",
+   "file": "Jujutsu_Kaisen_convo_nxxkz_loucura_letal_funk_slowed.mp4",
+   "time": "2026-12-02 17:12 UTC"
   }
  ],
  "styles": [
@@ -13882,6 +13968,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E22",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_zxvren_montagem_delirio_slowed.mp4",
    "time": "2026-12-01 17:10 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S3E02",
+   "file": "Jujutsu_Kaisen_convo_nxxkz_loucura_letal_funk_slowed.mp4",
+   "time": "2026-12-02 17:12 UTC"
   }
  ],
  "narr_chars": {
