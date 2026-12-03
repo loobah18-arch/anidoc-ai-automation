@@ -107,17 +107,33 @@ jobs:
           key: charvis-refs-v1-${{ github.run_id }}
           restore-keys: |
             charvis-refs-v1-
-      - name: Make the Short (conversation AMV edit only)
+      - name: Make the Short and pass the quality gate (a blocked render retries at once, up to 3 tries)
+        id: gate
         env:
           STYLE: ${{ github.event.inputs.style || 'convo' }}
           PICK: ${{ github.event.inputs.pick || 'auto' }}
           DRIVE_FOLDER: 1e5_IF3GRHNr315hP5zK_qlyfsKXm3Ox4
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           FIGHT_VISION: '0'
-        run: python3 edit/pipeline.py
-      - name: Quality gate (duration, repeats, captions, loudness, character)
-        id: gate
-        run: python3 edit/gate.py
+          GATE_TRIES: ${{ vars.GATE_TRIES || '3' }}
+        run: |
+          # each try records its scenes and song in edit/history.json, so the next try picks different footage
+          for a in $(seq 1 "$GATE_TRIES"); do
+            echo "::group::try $a of $GATE_TRIES"
+            rm -rf out
+            ok=0
+            if python3 edit/pipeline.py; then
+              GITHUB_OUTPUT=/dev/null python3 edit/gate.py
+              python3 -c "import json,sys; sys.exit(0 if json.load(open('out/gate.json'))['result']=='pass' else 1)" && ok=1
+            else
+              echo "render failed on try $a"
+            fi
+            echo "::endgroup::"
+            if [ "$ok" = 1 ]; then echo "gate=pass" >> "$GITHUB_OUTPUT"; echo "passed on try $a"; exit 0; fi
+            echo "::warning::try $a blocked: $(head -c 400 out/gate.json 2>/dev/null)"
+          done
+          echo "gate=fail" >> "$GITHUB_OUTPUT"
+          echo "all $GATE_TRIES tries blocked; the next scheduled run tries again"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
