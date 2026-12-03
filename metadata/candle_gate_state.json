@@ -14,10 +14,10 @@
       "can_upload": true,
       "requires_spacing_sleep": false,
       "spacing_sleep_seconds": 0,
-      "elapsed_hours": 24.0,
-      "min_spacing_hours": 24.0,
+      "elapsed_hours": 29.73,
+      "min_spacing_hours": 23.75,
       "remaining_hours": 0.0,
-      "recommendation": "\u2705 24-Hour Spacing Cleared: Active video has been up for 24.0h (>= 24h). Evaluating performance under Layer 1 & Layer 2."
+      "recommendation": "\u2705 24-Hour Spacing Cleared: Active video has been up for 29.7h (>= 24h). Evaluating performance under Layer 1 & Layer 2."
     },
     "layer1": {
       "layer": 1,
@@ -25,19 +25,19 @@
       "can_upload": true,
       "requires_timer": false,
       "timer_seconds": 3600,
-      "total_views": 1140,
-      "elapsed_hours": 24.0,
-      "recommendation": "Video is past the initial 24h window (24.0h elapsed). Layer 1 passed; evaluating under Layer 2."
+      "total_views": 3,
+      "elapsed_hours": 29.73,
+      "recommendation": "Video is past the initial 24h window (29.7h elapsed). Layer 1 passed; evaluating under Layer 2."
     },
     "layer2": {
       "decision": "UPLOAD_CLEARED",
       "can_upload": true,
-      "consecutive_hours_below": 26,
+      "consecutive_hours_below": 27,
       "required_hours": 24,
       "threshold": 2500,
       "current_hourly_rate": 0,
       "peak_hourly_rate": 57,
-      "total_candles": 26,
+      "total_candles": 27,
       "recommendation": "Active video velocity (0 views/hr, peak: 57/hr) is below 2,500 views/hr threshold. Cleared to upload next video."
     }
   },
@@ -67,14 +67,15 @@
     54,
     0,
     47,
+    0,
     0
   ],
   "last_snapshot": {
-    "video_id": "OsFJS0Ez_5I",
-    "title": "He goes all out \ud83e\udd76 #shorts",
-    "total_views": 1140,
-    "timestamp": "2026-12-02T17:15:51.045639+00:00",
+    "video_id": "Tm4G4X9rWU8",
+    "title": "Ryomen battle IQ is unreal \ud83d\udd25 #shorts",
+    "total_views": 3,
+    "timestamp": "2026-12-03T23:00:00.991950+00:00",
     "hourly_velocity": 0,
-    "elapsed_hours": 24.0
+    "elapsed_hours": 29.73
   }
 }
