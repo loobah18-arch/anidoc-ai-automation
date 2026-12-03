@@ -2,6 +2,7 @@
 YouTube Data API v3 Auto-Publisher for 4K Phonk / Scene Edits.
 """
 import os
+import re
 import json
 import subprocess
 import requests

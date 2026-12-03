@@ -5,7 +5,8 @@ on:
     branches: [narrator-edit]
     paths: ['edit/pipeline.py', 'publish.py', 'preflight_gate.py', '.github/workflows/shorts_pipeline.yml']
   schedule:
-    - cron: '0 */2 * * *'          # Runs every 2 hours; pre-flight sleeps inline up to 2.5h to hit the exact 24h upload mark
+    - cron: '0 */2 * * *'          # Backstop every 2 hours; the pre-flight skips cheaply unless the daily slot is near
+    - cron: '17 19 * * *'          # Daily slot run: 19:17 UTC is 2h43m before 6 PM EDT (22:00 UTC) and 3h43m before 6 PM EST (23:00 UTC); the pre-flight waits inline until the render release (slot - 2h)
   workflow_dispatch:
     inputs:
       style:
@@ -42,12 +43,19 @@ jobs:
       proceed: ${{ steps.gate.outputs.proceed }}
       remaining_seconds: ${{ steps.gate.outputs.remaining_seconds }}
       due_at: ${{ steps.gate.outputs.due_at }}
+      slot_at: ${{ steps.gate.outputs.slot_at }}
     steps:
       - uses: actions/checkout@v4
+      - name: Use the newest upload history (a queued run's checkout can predate the last upload)
+        run: |
+          git fetch --depth=1 origin "${{ github.ref_name }}" \
+            && git checkout FETCH_HEAD -- metadata/youtube_upload_history.json \
+            || echo "::warning::could not refresh upload history; using the checked-out copy"
       - id: gate
-        name: Layer 0 pre-flight (24 h spacing, skip render if too soon)
+        name: Layer 0 pre-flight (24 h spacing + daily 6 PM New York slot, skip render if too soon)
         env:
           PREFLIGHT_BYPASS: ${{ github.event_name != 'schedule' && !inputs.from_timer && 'true' || '' }}
+          UPLOAD_SLOT: ${{ vars.UPLOAD_SLOT != 'off' && (github.event_name == 'schedule' || inputs.from_timer) && '1' || '' }}
         run: python3 preflight_gate.py
 
   exact_due_timer:
@@ -87,12 +95,14 @@ jobs:
     if: needs.preflight_gate.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     container: debian:trixie
-    timeout-minutes: 170
+    # render released 120 min before the slot + publish holds until the slot + spacing overrun (spring-forward day ~45 min,
+    # at most the 150-min inline window) + upload/verify/retry; also covers 3 slow render tries when the hold is zero
+    timeout-minutes: 300
     steps:
       - name: Install tools
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ffmpeg python3 python3-pip git ca-certificates libsndfile1 libglib2.0-0t64 fonts-montserrat fontconfig
+          apt-get install -y --no-install-recommends ffmpeg python3 python3-pip git ca-certificates libsndfile1 libglib2.0-0t64 fonts-montserrat fontconfig tzdata
           pip3 install --break-system-packages gdown numpy librosa soundfile scikit-learn faster-whisper "opencv-python-headless<5" edge-tts requests google-api-python-client google-auth
           pip3 install --break-system-packages --index-url https://download.pytorch.org/whl/cpu torch==2.7.1 torchaudio==2.7.1 torchvision==0.22.1
           pip3 install --break-system-packages demucs open_clip_torch pillow
@@ -143,9 +153,18 @@ jobs:
             out/meta.json
             out/gate.json
           retention-days: 30
-      - name: Upload with protection layers (0 spacing, 1 momentum, 2 velocity, block retry)
+      - name: Use the newest upload history before uploading
+        if: (github.event_name == 'schedule' || github.event.inputs.upload == 'true') && steps.gate.outputs.gate == 'pass'
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git fetch --depth=1 origin "${{ github.ref_name }}" \
+            && git checkout FETCH_HEAD -- metadata/youtube_upload_history.json \
+            || echo "::warning::could not refresh upload history; using the checked-out copy"
+      - name: Upload with protection layers (slot hold, 0 spacing, 1 momentum, 2 velocity, block retry)
         if: (github.event_name == 'schedule' || github.event.inputs.upload == 'true') && steps.gate.outputs.gate == 'pass'
         env:
+          UPLOAD_SLOT: ${{ vars.UPLOAD_SLOT != 'off' && (github.event_name == 'schedule' || inputs.from_timer) && '1' || '' }}
+          UPLOAD_SLOT_AT: ${{ needs.preflight_gate.outputs.slot_at }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET || secrets.CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN || secrets.REFRESH_TOKEN }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID || secrets.CLIENT_ID }}

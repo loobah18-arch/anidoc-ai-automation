@@ -48,9 +48,14 @@ class CandleGate:
         self,
         state_file: Path = DEFAULT_STATE_FILE,
         history_file: Path = DEFAULT_HISTORY_FILE,
+        min_spacing_hours: float = MIN_UPLOAD_SPACING_HOURS,
     ):
         self.state_file = state_file
         self.history_file = history_file
+        # Layer 0 threshold used by the live/fallback checks. 24.0 by default;
+        # publish.py passes 23.75 (the preflight value) for slot-timed uploads so a
+        # fixed daily clock slot does not ratchet later by the upload latency each day.
+        self.min_spacing_hours = min_spacing_hours
 
     def evaluate_upload_spacing(
         self,
@@ -255,7 +260,7 @@ class CandleGate:
             if published_at.tzinfo is None:
                 published_at = published_at.replace(tzinfo=timezone.utc)
             elapsed_hours = max((datetime.now(timezone.utc) - published_at).total_seconds() / 3600.0, 0.0)
-            spacing_eval = self.evaluate_upload_spacing(elapsed_hours)
+            spacing_eval = self.evaluate_upload_spacing(elapsed_hours, self.min_spacing_hours)
             candle_eval = {
                 **spacing_eval,
                 "active_layer": "Layer 0 (Local History Fallback)",
@@ -346,7 +351,7 @@ class CandleGate:
             history_candles = history_candles[-48:]
 
             # Layer 0: 24-Hour Minimum Upload Spacing Guard
-            spacing_eval = self.evaluate_upload_spacing(elapsed_hours)
+            spacing_eval = self.evaluate_upload_spacing(elapsed_hours, self.min_spacing_hours)
 
             # Layer 1: Early Momentum Gate (>= 2k views in 12h)
             layer1_eval = self.evaluate_early_momentum(total_views, elapsed_hours)
