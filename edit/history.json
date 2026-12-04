@@ -4,12 +4,12 @@
   "glxxmstrider_dont_stop_slowed": 4,
   "andromeda_montagem_coma": 4,
   "mvsterious_slava_funk": 4,
-  "lonown_avangard_phonk": 4,
+  "lonown_avangard_phonk": 5,
   "trashxrl_deus_do_olimpo": 4,
   "montagem_zora": 4,
   "rayelo_ultraslowed": 4,
   "rubikdice_montagem_pegadora_slowed": 5,
-  "ncts_next_phonk": 4,
+  "ncts_next_phonk": 5,
   "nxxkz_loucura_letal_funk_slowed": 4,
   "montagem_vozes_profundas": 4,
   "cotneus_stereo_love_funk": 4,
@@ -110,7 +110,9 @@
   "demon-slayer-kimetsu-no-yaiba:S1E22": 1,
   "jujutsu-kaisen:S3E02": 1,
   "demon-slayer-kimetsu-no-yaiba:S3E05": 1,
-  "jujutsu-kaisen:S3E04": 1
+  "jujutsu-kaisen:S3E04": 1,
+  "demon-slayer-kimetsu-no-yaiba:S1E05": 1,
+  "jujutsu-kaisen:S2E21": 1
  },
  "shots": [
   {
@@ -11432,6 +11434,222 @@
   {
    "ep": "jujutsu-kaisen:S3E04",
    "s": 1268.51
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 619.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 759.427
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 640.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 782.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 642.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 645.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 651.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 798.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 690.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 815.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 706.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 751.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 616.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 760.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 764.844
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 640.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 791.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 665.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 693.467
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 828.26
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 845.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 876.06
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 653.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1071.774
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 971.123
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1025.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 993.727
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1053.194
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1230.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1002.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1003.444
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1004.54
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1007.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1103.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1017.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1019.587
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 976.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1236.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1041.253
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1044.607
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 995.357
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1060.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1252.024
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1090.087
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1013.774
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1109.837
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1160.29
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1185.774
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1227.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1000.44
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1029.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1241.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1064.44
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1048.087
   }
  ],
  "runs": [
@@ -12246,6 +12464,26 @@
    "song": "rubikdice_montagem_pegadora_slowed",
    "episodes": [
     "jujutsu-kaisen:S3E04"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-04 21:16 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "lonown_avangard_phonk",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S1E05"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-04 21:28 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "ncts_next_phonk",
+   "episodes": [
+    "jujutsu-kaisen:S2E21"
    ],
    "file": "_amv_part.mp4"
   }
@@ -13316,11 +13554,31 @@
     1319.0,
     1416.0
    ]
+  ],
+  "jujutsu-kaisen:S1E09": [
+   [
+    274.0,
+    369.0
+   ],
+   [
+    1302.0,
+    1402.0
+   ]
+  ],
+  "jujutsu-kaisen:S2E21": [
+   [
+    216.0,
+    313.0
+   ],
+   [
+    1327.0,
+    1405.0
+   ]
   ]
  },
  "series": {
-  "jujutsu-kaisen": 35,
-  "demon-slayer-kimetsu-no-yaiba": 35
+  "jujutsu-kaisen": 36,
+  "demon-slayer-kimetsu-no-yaiba": 36
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -14000,6 +14258,24 @@
    "question": "Who\u2019s stronger: Gojo or Toji?",
    "file": "Jujutsu_Kaisen_convo_rubikdice_montagem_pegadora_slowed.mp4",
    "time": "2026-12-03 21:57 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "s": 711.0666666666667,
+   "e": 728.1,
+   "topic": "zenitsu",
+   "question": "Can anyone stop this?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_lonown_avangard_phonk.mp4",
+   "time": "2026-12-04 21:17 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E21",
+   "s": 1115.3666666666666,
+   "e": 1129.6333333333334,
+   "topic": "mahito",
+   "question": "Who wins: Mahito or Todo?",
+   "file": "Jujutsu_Kaisen_convo_ncts_next_phonk.mp4",
+   "time": "2026-12-04 21:28 UTC"
   }
  ],
  "styles": [
@@ -14182,6 +14458,18 @@
    "ep": "jujutsu-kaisen:S3E04",
    "file": "Jujutsu_Kaisen_convo_rubikdice_montagem_pegadora_slowed.mp4",
    "time": "2026-12-03 21:57 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E05",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_lonown_avangard_phonk.mp4",
+   "time": "2026-12-04 21:17 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S2E21",
+   "file": "Jujutsu_Kaisen_convo_ncts_next_phonk.mp4",
+   "time": "2026-12-04 21:28 UTC"
   }
  ],
  "narr_chars": {
