@@ -6,7 +6,14 @@ on:
     paths: ['edit/pipeline.py', 'publish.py', 'preflight_gate.py', '.github/workflows/shorts_pipeline.yml']
   schedule:
     - cron: '0 */2 * * *'          # Backstop every 2 hours; the pre-flight skips cheaply unless the daily slot is near
-    - cron: '17 19 * * *'          # Daily slot run: 19:17 UTC is 2h43m before 6 PM EDT (22:00 UTC) and 3h43m before 6 PM EST (23:00 UTC); the pre-flight waits inline until the render release (slot - 2h)
+    # Daily slot runs at odd minutes (GitHub drops/delays many scheduled runs, worst on :00). The slot is 6 PM New York:
+    # 22:00 UTC in EDT, 23:00 UTC in EST. Each run waits inline until the render release (slot - 2h) or, if that has
+    # passed, renders at once; once the day's upload is in history the rest skip to the next day.
+    - cron: '37 18 * * *'          # EDT 3h23m before | EST 4h23m before (inline wait 2h23m)
+    - cron: '17 19 * * *'          # EDT 2h43m before | EST 3h43m before
+    - cron: '41 19 * * *'          # EDT 2h19m before | EST 3h19m before
+    - cron: '13 20 * * *'          # EDT 1h47m before (renders at once) | EST 2h47m before
+    - cron: '37 20 * * *'          # EDT 1h23m before (renders at once) | EST 2h23m before
   workflow_dispatch:
     inputs:
       style:
@@ -23,6 +30,11 @@ on:
         default: 'false'
       from_timer:
         description: 'Internal: dispatched by exact_due_timer (keeps 24h preflight active)'
+        required: false
+        default: false
+        type: boolean
+      slot_run:
+        description: 'Run exactly like a scheduled run: wait for the 6 PM New York slot (+/-20 min), all gates on, never upload off-slot (upload input ignored)'
         required: false
         default: false
         type: boolean
@@ -54,8 +66,9 @@ jobs:
       - id: gate
         name: Layer 0 pre-flight (24 h spacing + daily 6 PM New York slot, skip render if too soon)
         env:
-          PREFLIGHT_BYPASS: ${{ github.event_name != 'schedule' && !inputs.from_timer && 'true' || '' }}
-          UPLOAD_SLOT: ${{ vars.UPLOAD_SLOT != 'off' && (github.event_name == 'schedule' || inputs.from_timer) && '1' || '' }}
+          PREFLIGHT_BYPASS: ${{ github.event_name != 'schedule' && !inputs.from_timer && !inputs.slot_run && 'true' || '' }}
+          UPLOAD_SLOT: ${{ (inputs.slot_run || (vars.UPLOAD_SLOT != 'off' && (github.event_name == 'schedule' || inputs.from_timer))) && '1' || '' }}
+          UPLOAD_SLOT_STRICT: ${{ inputs.slot_run && '1' || '' }}
         run: python3 preflight_gate.py
 
   exact_due_timer:
@@ -88,7 +101,8 @@ jobs:
         run: |
           gh workflow run shorts_pipeline.yml \
             --repo "${{ github.repository }}" --ref "${{ github.ref_name }}" \
-            -f style=convo -f pick=auto -f upload=true -f from_timer=true
+            -f style=convo -f pick=auto -f upload=true -f from_timer=true \
+            -f slot_run=${{ inputs.slot_run && 'true' || 'false' }}
 
   render:
     needs: preflight_gate
@@ -154,16 +168,17 @@ jobs:
             out/gate.json
           retention-days: 30
       - name: Use the newest upload history before uploading
-        if: (github.event_name == 'schedule' || github.event.inputs.upload == 'true') && steps.gate.outputs.gate == 'pass'
+        if: (github.event_name == 'schedule' || inputs.slot_run || github.event.inputs.upload == 'true') && steps.gate.outputs.gate == 'pass'
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git fetch --depth=1 origin "${{ github.ref_name }}" \
             && git checkout FETCH_HEAD -- metadata/youtube_upload_history.json \
             || echo "::warning::could not refresh upload history; using the checked-out copy"
       - name: Upload with protection layers (slot hold, 0 spacing, 1 momentum, 2 velocity, block retry)
-        if: (github.event_name == 'schedule' || github.event.inputs.upload == 'true') && steps.gate.outputs.gate == 'pass'
+        if: (github.event_name == 'schedule' || inputs.slot_run || github.event.inputs.upload == 'true') && steps.gate.outputs.gate == 'pass'
         env:
-          UPLOAD_SLOT: ${{ vars.UPLOAD_SLOT != 'off' && (github.event_name == 'schedule' || inputs.from_timer) && '1' || '' }}
+          UPLOAD_SLOT: ${{ (inputs.slot_run || (vars.UPLOAD_SLOT != 'off' && (github.event_name == 'schedule' || inputs.from_timer))) && '1' || '' }}
+          UPLOAD_SLOT_STRICT: ${{ inputs.slot_run && '1' || '' }}
           UPLOAD_SLOT_AT: ${{ needs.preflight_gate.outputs.slot_at }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET || secrets.CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN || secrets.REFRESH_TOKEN }}

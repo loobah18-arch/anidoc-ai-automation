@@ -19,7 +19,11 @@ slot (6:00 PM America/New_York) and publish.py holds the upload until the
 slot. The spacing gate is evaluated at the moment the upload will happen.
 See decide_slot().
 
-Manual workflow_dispatch runs set PREFLIGHT_BYPASS to always proceed.
+Manual workflow_dispatch runs set PREFLIGHT_BYPASS to always proceed, unless they
+are dispatched with slot_run=true: those run exactly like a scheduled run
+(UPLOAD_SLOT=1, no bypass) and add UPLOAD_SLOT_STRICT=1, which only targets a
+slot that still leaves SLOT_STRICT_MIN_LEAD_MIN to render and whose spacing gate
+is clear by the end of the slot window; otherwise the next day's slot is used.
 Exit code is always 0; the decision is carried via the `proceed` GitHub
 Actions output so downstream `if:` conditions stay simple.
 """
@@ -126,6 +130,8 @@ def decide_slot(
     tolerance_min: int = upload_slot.SLOT_TOLERANCE_MIN,
     tz=None,
     at=None,
+    strict: bool = False,
+    strict_min_lead_min: int = upload_slot.SLOT_STRICT_MIN_LEAD_MIN,
 ) -> dict:
     """Slot layer on top of the 24 h spacing gate (pure, no sleeping).
 
@@ -138,6 +144,9 @@ def decide_slot(
     2. Release the render `lead_min` before that slot: proceed now, sleep
        inline if the release is within the inline window, otherwise skip and
        hand the exact_due_timer the release time.
+    strict (slot_run dispatches): a slot is only targeted when now is at least
+    `strict_min_lead_min` before it and the spacing gate is already clear at the
+    end of its window (no spacing wait could push the upload off-slot).
     """
     now = now or datetime.now(timezone.utc)
     if tz is None or at is None:
@@ -162,6 +171,8 @@ def decide_slot(
     for s in upload_slot.iter_slots(now, tz, at, days=5):
         if now > s + timedelta(minutes=tolerance_min):
             continue  # window closed
+        if strict and now > s - timedelta(minutes=strict_min_lead_min):
+            continue  # strict: too little time left to render before this slot
         if published_at is not None:
             if (s - published_at).total_seconds() < upload_slot.SLOT_REUSE_GUARD_HOURS * 3600:
                 continue  # this slot already got its upload
@@ -170,6 +181,10 @@ def decide_slot(
             spacing = gate.evaluate_upload_spacing(elapsed_at_upload, min_spacing_hours, max_inline_wait_hours)
             if not spacing["can_upload"] and not spacing["requires_spacing_sleep"]:
                 continue  # spacing gate hard-blocks this slot; try the next one
+            if strict:
+                end = s + timedelta(minutes=tolerance_min)
+                if (end - published_at).total_seconds() / 3600.0 < min_spacing_hours:
+                    continue  # strict: the spacing wait would end after the slot window
         target = s
         break
 
@@ -208,8 +223,10 @@ def main() -> int:
                   "reason": "PREFLIGHT_BYPASS set (manual dispatch) — spacing gate bypassed"}
     else:
         try:
-            use_slot = os.environ.get("UPLOAD_SLOT", "").strip().lower() in {"1", "true", "yes", "on"}
-            result = decide_slot() if use_slot else decide()
+            on = {"1", "true", "yes", "on"}
+            strict = os.environ.get("UPLOAD_SLOT_STRICT", "").strip().lower() in on
+            use_slot = strict or os.environ.get("UPLOAD_SLOT", "").strip().lower() in on
+            result = decide_slot(strict=strict) if use_slot else decide()
         except Exception as exc:  # belt-and-braces fail-open
             result = {"proceed": True, "sleep_seconds": 0, "elapsed_hours": None,
                       "last_video_id": None, "reason": f"fail-open: unexpected gate error ({exc})"}

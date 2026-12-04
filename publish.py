@@ -2,9 +2,11 @@
    Layer 0 (24 h spacing), Layer 1 (early momentum >= 2k views in 24 h), Layer 2 (velocity >= 2.5k views/h),
    plus block detection: a blocked upload is deleted, remediated and retried.
    With UPLOAD_SLOT on (scheduled / timer runs) the finished render is first held until the
-   daily slot (6:00 PM America/New_York), then goes through the same layers."""
+   daily slot (6:00 PM America/New_York), then goes through the same layers.
+   A manual dispatch with slot_run=true runs the same slot path and adds UPLOAD_SLOT_STRICT:
+   it never uploads outside slot +/- SLOT_TOLERANCE_MIN (a late render is held back, not uploaded)."""
 import json, os, sys, re, time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from publishers.youtube_publisher import upload_video_with_block_retry
@@ -16,6 +18,24 @@ SLOT_MIN_SPACING_HOURS = 23.75  # same Layer 0 threshold as preflight_gate.py
 
 def slot_enabled() -> bool:
     return os.environ.get('UPLOAD_SLOT', '').strip().lower() in {'1', 'true', 'yes', 'on'}
+
+
+def slot_strict() -> bool:
+    return os.environ.get('UPLOAD_SLOT_STRICT', '').strip().lower() in {'1', 'true', 'yes', 'on'}
+
+
+def strict_slot_check(slot_at: str, now=None) -> dict:
+    """Strict slot run (slot_run dispatch): upload only inside slot +/- tolerance.
+    Returns {'ok': bool, 'deadline': datetime, 'reason': str}."""
+    now = now or datetime.now(timezone.utc)
+    slot = upload_slot.parse_utc(slot_at)
+    deadline = slot + timedelta(minutes=upload_slot.SLOT_TOLERANCE_MIN)
+    if upload_slot.in_window(now, slot):
+        return {'ok': True, 'deadline': deadline, 'reason': 'inside the slot window'}
+    side = 'after' if now > slot else 'before'
+    return {'ok': False, 'deadline': deadline,
+            'reason': f'{abs((now - slot).total_seconds()) / 60:.0f} min {side} the slot {upload_slot.fmt_utc(slot)} '
+                      f'(window +/- {upload_slot.SLOT_TOLERANCE_MIN} min); strict slot run does not upload off-slot'}
 
 
 def hold_until_slot(now=None, sleep=time.sleep, slot_at=None) -> dict:
@@ -75,13 +95,21 @@ if __name__ == '__main__':
     )]
 
     gate = None
-    if privacy == 'public' and slot_enabled():
-        hold_until_slot()
+    deadline = None
+    if privacy == 'public' and (slot_enabled() or slot_strict()):
+        held = hold_until_slot()
         gate = CandleGate(min_spacing_hours=SLOT_MIN_SPACING_HOURS)
+        if slot_strict():
+            chk = strict_slot_check(held['slot_at'])
+            if not chk['ok']:
+                print(f"🛑 {chk['reason']}")
+                print(json.dumps({'status': 'deferred_off_slot', 'reason': chk['reason']}, indent=1))
+                sys.exit(0)
+            deadline = chk['deadline']
 
     res = upload_video_with_block_retry(Path(meta['file']), title, desc, tags,
                                         privacy_status=privacy, gate_check=(privacy == 'public'),
-                                        candle_gate=gate)
+                                        candle_gate=gate, upload_deadline=deadline)
     print(json.dumps(res, indent=1, default=str))
     if res.get('status') == 'error':
         sys.exit(1)

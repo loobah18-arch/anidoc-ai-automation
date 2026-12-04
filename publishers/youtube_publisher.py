@@ -316,6 +316,19 @@ def remediate_video_for_retry(input_path: Path, output_path: Path, attempt: int)
     return input_path
 
 
+def _past_deadline(deadline, extra_sec: float = 0.0) -> bool:
+    if deadline is None:
+        return False
+    from datetime import datetime, timedelta, timezone
+    return datetime.now(timezone.utc) + timedelta(seconds=extra_sec) > deadline
+
+
+def _off_slot_result(deadline, why: str) -> Dict[str, Any]:
+    rec = f"Strict slot run: {why} (window closes {deadline.isoformat()}); not uploading off-slot."
+    print(f"[YouTube] 🛑 {rec}")
+    return {"status": "deferred_off_slot", "reason": rec}
+
+
 def upload_video_with_block_retry(
     video_path: Path,
     title: str,
@@ -331,10 +344,15 @@ def upload_video_with_block_retry(
     force_upload: bool = False,
     gate_check: bool = False,
     candle_gate: Optional[Any] = None,
+    upload_deadline: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Uploads a video to YouTube with automatic block detection, deletion of blocked uploads,
 
     progressive remediation, block reason diagnosis, and retry orchestration.
+
+    upload_deadline (aware datetime, optional): strict slot runs never start an upload attempt
+    (first try, block retry, or after a spacing sleep) after this moment; they return
+    status 'deferred_off_slot' instead.
     """
     video_path = Path(video_path)
     if not video_path.exists():
@@ -372,6 +390,8 @@ def upload_video_with_block_retry(
         candle_eval = gate_res.get("candle_evaluation") or (gate_res if "can_upload" in gate_res else {})
         if candle_eval.get("requires_spacing_sleep", False):
             wait_sec = candle_eval.get("spacing_sleep_seconds", 0)
+            if _past_deadline(upload_deadline, extra_sec=wait_sec):
+                return _off_slot_result(upload_deadline, f"spacing wait of {wait_sec // 60}m would end after the slot window")
             print(f"[YouTube] ⏱️ 24h upload spacing is within inline window ({wait_sec // 60}m remaining). Sleeping inline...")
             import time
             time.sleep(wait_sec)
@@ -404,6 +424,8 @@ def upload_video_with_block_retry(
     last_raw_status: Dict[str, Any] = {}
 
     for attempt in range(max_retries + 1):
+        if _past_deadline(upload_deadline):
+            return _off_slot_result(upload_deadline, f"attempt {attempt + 1} would start after the slot window")
         if attempt > 0:
             print(f"🔄 [YouTube] RETRY {attempt}/{max_retries} after block ({last_block_reason}). Applying remediation...")
             remediated_video_path = video_path.parent / f"{video_path.stem}_remediated_v{attempt}{video_path.suffix}"

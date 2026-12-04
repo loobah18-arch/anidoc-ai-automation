@@ -26,6 +26,7 @@ DEFAULT_SLOT_TIME = "18:00"
 SLOT_TOLERANCE_MIN = 20        # the upload must land within slot +/- 20 min
 SLOT_RENDER_LEAD_MIN = 120     # render starts this long before the slot (1 try is 8-30 min, up to 3 tries)
 SLOT_MAX_HOLD_MIN = SLOT_RENDER_LEAD_MIN + 30   # publish.py never holds longer than this
+SLOT_STRICT_MIN_LEAD_MIN = 60  # slot_run dispatch: a slot needs >= 60 min left to render, else the next day's slot
 SLOT_REUSE_GUARD_HOURS = 12    # a slot that already got an upload (within 12 h before it) is not reused
 
 
