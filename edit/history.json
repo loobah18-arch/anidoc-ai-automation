@@ -1,7 +1,7 @@
 {
  "songs": {
   "andromeda_no_fear_phonk": 4,
-  "glxxmstrider_dont_stop_slowed": 3,
+  "glxxmstrider_dont_stop_slowed": 4,
   "andromeda_montagem_coma": 3,
   "mvsterious_slava_funk": 3,
   "lonown_avangard_phonk": 4,
@@ -100,7 +100,8 @@
   "demon-slayer-kimetsu-no-yaiba:S1E25": 1,
   "demon-slayer-kimetsu-no-yaiba:S3E06": 1,
   "jujutsu-kaisen:S2E22": 1,
-  "jujutsu-kaisen:S3E11": 1
+  "jujutsu-kaisen:S3E11": 1,
+  "demon-slayer-kimetsu-no-yaiba:S1E08": 1
  },
  "shots": [
   {
@@ -10722,6 +10723,82 @@
   {
    "ep": "jujutsu-kaisen:S3E11",
    "s": 1043.8
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 275.725
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 257.359
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 268.875
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 281.465
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 286.75
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 291.791
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 295.798
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 299.433
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 367.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 272.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 293.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 280.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 298.623
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 283.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 291.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 256.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 368.191
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 266.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 263.417
   }
  ],
  "runs": [
@@ -11426,6 +11503,16 @@
    "song": "ashreveal_manasha_phonk",
    "episodes": [
     "jujutsu-kaisen:S3E11"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-04 20:01 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "glxxmstrider_dont_stop_slowed",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S1E08"
    ],
    "file": "_amv_part.mp4"
   }
@@ -12394,7 +12481,7 @@
  },
  "series": {
   "jujutsu-kaisen": 30,
-  "demon-slayer-kimetsu-no-yaiba": 29
+  "demon-slayer-kimetsu-no-yaiba": 30
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -12975,6 +13062,15 @@
    "question": "Who wins this fight?",
    "file": "Jujutsu_Kaisen_convo_ashreveal_manasha_phonk.mp4",
    "time": "2026-11-27 04:59 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "s": 311.8,
+   "e": 329.0,
+   "topic": "tanjiro",
+   "question": "Who do you pick here?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_glxxmstrider_dont_stop_slowed.mp4",
+   "time": "2026-12-04 20:02 UTC"
   }
  ],
  "styles": [
@@ -13091,6 +13187,12 @@
    "ep": "jujutsu-kaisen:S3E11",
    "file": "Jujutsu_Kaisen_convo_ashreveal_manasha_phonk.mp4",
    "time": "2026-11-27 04:59 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E08",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_glxxmstrider_dont_stop_slowed.mp4",
+   "time": "2026-12-04 20:02 UTC"
   }
  ],
  "narr_chars": {
