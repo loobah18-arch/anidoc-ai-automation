@@ -1188,8 +1188,8 @@ QUESTION_ON = os.environ.get('QUESTION', '1') != '0'
 def _clean_q(q):
     q = re.sub(r'[\r\n"\u201c\u201d*#{}\\]+', ' ', q or '').strip()
     q = re.sub(r'\s+', ' ', q)
-    q = re.sub(r'^(question|q)\s*[:\-]\s*', '', q, flags=re.I)
-    if not q or len(q.split()) > 9 or len(q) > 60:
+    q = re.sub(r'^(question|choice|q)\s*[:\-]\s*', '', q, flags=re.I)
+    if not q or len(q.split()) > 12 or len(q) > 72:
         return None
     return q if q.endswith('?') else q.rstrip('.!') + '?'
 
@@ -1256,6 +1256,27 @@ def _off_screen_name(q, here):
     return None
 
 
+def _related_characters(here, limit=2):
+    """Find characters related to the on-screen cast from series_lore (cross-referenced in lore first, then series peers)."""
+    if not here or not series_lore:
+        return []
+    here_l = {h.lower() for h in here}
+    linked, peers = [], []
+    here_powers = ' '.join((series_lore.get(h) or {}).get('power', '') for h in here).lower()
+    for nm, d in series_lore.items():
+        if nm.lower() in here_l:
+            continue
+        aliases = [nm.lower()] + [a.lower() for a in (d or {}).get('names', []) if len(a) >= 3]
+        other_power = ((d or {}).get('power') or '').lower()
+        mentions_here = any(any(re.search(r'\b' + re.escape(a) + r'\b', other_power) for a in ([h.lower()] + [x.lower() for x in (series_lore.get(h) or {}).get('names', []) if len(x) >= 3])) for h in here)
+        mentioned_by_here = any(re.search(r'\b' + re.escape(a) + r'\b', here_powers) for a in aliases)
+        if mentions_here or mentioned_by_here:
+            linked.append(nm)
+        else:
+            peers.append(nm)
+    return (linked + peers)[:limit]
+
+
 def make_question():
     if not QUESTION_ON:
         return None
@@ -1265,45 +1286,55 @@ def make_question():
     _ws = lambda n_: set(re.findall(r'\w+', n_.lower()))
     here = [n_ for n_ in here if not any(o_ != n_ and _ws(n_) < _ws(o_) for o_ in here)]   # 'Sukuna' and 'Ryomen Sukuna'
     here = list(dict.fromkeys(here))                                  # are one person (run 45153670807 asked 'Sukuna or Ryomen Sukuna?')
-    first = here[0].split()[0] if here else ''
+    related = _related_characters(here, limit=1) if len(here) == 1 else []
+    allowed = list(dict.fromkeys(here + related))
+    first = allowed[0].split()[0] if allowed else ''
+    second = allowed[1].split()[0] if len(allowed) >= 2 else ''
     talk = ' '.join(SEGS[k]['t'] for k in SEL)
-    print('on screen for the question:', here, flush=True)
-    who_txt = ', '.join(here) if here else (topic_name or 'unknown')
+    print('on screen for the choice:', here, 'related:', related, flush=True)
+    who_txt = ', '.join(allowed) if allowed else (topic_name or 'unknown')
     try:
         groq = _load_groq()
         for attempt in range(2):
             out, mdl = groq(
-                f"Anime: {EPISODES[conv_ep]['series'].replace('-', ' ')}. Characters ON SCREEN in this clip: {who_txt}.\n"
+                f"Anime: {EPISODES[conv_ep]['series'].replace('-', ' ')}. Characters ON SCREEN or directly related: {who_txt}.\n"
                 f"What they say in the clip (auto-translated): {talk}\n\n"
-                "Write ONE short question (4 to 8 words) shown as big text at the top of the video while they talk. "
-                "It must make a viewer stop scrolling and want to argue in the comments. "
-                "ONLY name characters from the on-screen list above; never bring in anyone else from the series. "
-                "Best kinds: a power debate between two on-screen characters ('Who wins: A or B?'), a hard 'why' about "
-                "what happens here ('Why didn't A finish it?'), or a bold opinion to defend ('Was A wrong here?'). "
-                "If only one character is listed, use a why or opinion question, not a versus. Avoid soft feelings "
-                "questions. Use the names fans use. Do not spoil the ending, no emojis, no hashtags, no quotes. "
-                "Reply with the question only.",
+                "Write ONE short 'Pick one / Would you rather' choice or comparison (4 to 10 words) shown as big text at the top of the video while they talk. "
+                "It must make a viewer stop scrolling and pick a side in the comments. "
+                "ONLY name characters from the list above; never bring in anyone else. "
+                "If two characters are listed, make a direct choice or comparison between them ('Who do you pick: A or B?', 'Would you rather save A or B?', 'Would you rather fight A or B?', 'Stronger: A or B?'). "
+                "If only one character is listed, make a choice or comparison about them ('Would you rather fight A or team up?', 'Pick one: A's speed or power?'). "
+                "Use the names fans use. Do not spoil the ending, no emojis, no hashtags, no quotes. "
+                "Reply with the choice only.",
                 temperature=0.9 if attempt == 0 else 0.5,
-                system='You write scroll-stopping on-screen questions for anime YouTube Shorts.')
+                system='You write scroll-stopping on-screen choices and comparisons for anime YouTube Shorts.')
             q = _clean_q(out.strip().splitlines()[0] if out.strip() else '')
             if not q:
-                print('question from groq unusable:', out[:120], flush=True)
+                print('choice from groq unusable:', out[:120], flush=True)
                 continue
-            bad = _off_screen_name(q, here)
+            bad = _off_screen_name(q, allowed)
             if bad:
-                print(f'question rejected, names {bad} who is not on screen: {q}', flush=True)
+                print(f'choice rejected, names {bad} who is not on screen/related: {q}', flush=True)
                 continue
-            print(f'question ({mdl}): {q}', flush=True)
+            print(f'choice ({mdl}): {q}', flush=True)
             return q
     except Exception as ex:
-        print('question groq skipped:', ex, flush=True)
-    who = first or 'he'
+        print('choice groq skipped:', ex, flush=True)
     if not first:
-        return rng.choice(['Who wins this fight?', 'Who survives this?', 'Can anyone stop this?'])
-    pool = [f'Did {who} just go too far?', f'Was {who} right here?', f'Would you survive {who}?',
-            f'Is {who} stronger than you think?', 'Who wins this fight?']
-    if len(here) >= 2:
-        pool.append(f"Who wins: {here[0].split()[0]} or {here[1].split()[0]}?")
+        return rng.choice(['Would you rather join or run?', 'Pick one: speed or raw power?', 'Who do you pick here?'])
+    if second:
+        pool = [
+            f'Who do you pick: {first} or {second}?',
+            f'Would you rather save {first} or {second}?',
+            f'Would you rather fight {first} or {second}?',
+            f'Stronger: {first} or {second}?',
+        ]
+    else:
+        pool = [
+            f'Would you rather fight {first} or team up?',
+            f"Pick one: {first}'s speed or power?",
+            f"Would you rather have {first}'s power?",
+        ]
     return rng.choice(pool)
 
 
@@ -1399,6 +1430,7 @@ for ep_code in amv_eps:
 # ------------------------------------------------------------------ 6. the AMV part (auto.py), then join
 amv_len = max(14.0, TOTAL - HOOK - CONV)
 env = dict(os.environ,
+           SONG=(os.environ.get('SONG') or 'happier'),
            FORCE_EPS=','.join(amv_eps),
            INCLUDE=f'{conv_ep}|{fight_a:.1f}|{fight_b:.1f}' if SAME_FIGHT else '',
            INCLUDE_NEED=os.environ.get('SAME_FIGHT_SHOTS', '36'), INCLUDE_MAXPAD=os.environ.get('SAME_FIGHT_MAXPAD', '60'),   # run 45773246175: 180 s of padding pulled in Gojo, Panda, Maki scenes
