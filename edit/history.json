@@ -13,7 +13,7 @@
   "nxxkz_loucura_letal_funk_slowed": 3,
   "montagem_vozes_profundas": 3,
   "cotneus_stereo_love_funk": 3,
-  "zxvren_montagem_delirio_slowed": 3,
+  "zxvren_montagem_delirio_slowed": 4,
   "poker_face": 4,
   "atlxs_passo_bem_solto_slowed": 3,
   "ashreveal_manasha_phonk": 4,
@@ -102,7 +102,8 @@
   "jujutsu-kaisen:S2E22": 1,
   "jujutsu-kaisen:S3E11": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E08": 1,
-  "jujutsu-kaisen:S1E09": 1
+  "jujutsu-kaisen:S1E09": 1,
+  "demon-slayer-kimetsu-no-yaiba:S5E02": 1
  },
  "shots": [
   {
@@ -10848,6 +10849,50 @@
   {
    "ep": "jujutsu-kaisen:S1E09",
    "s": 868.483
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1035.327
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 928.783
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 939.702
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 958.504
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1015.558
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1024.575
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1027.516
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1029.85
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1032.651
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1037.225
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 971.1
   }
  ],
  "runs": [
@@ -11572,6 +11617,16 @@
    "song": "trashxrl_deus_do_olimpo",
    "episodes": [
     "jujutsu-kaisen:S1E09"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-05 04:43 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "zxvren_montagem_delirio_slowed",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S5E02"
    ],
    "file": "_amv_part.mp4"
   }
@@ -12570,7 +12625,7 @@
  },
  "series": {
   "jujutsu-kaisen": 31,
-  "demon-slayer-kimetsu-no-yaiba": 30
+  "demon-slayer-kimetsu-no-yaiba": 31
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -13169,6 +13224,15 @@
    "question": "Would you rather join or run?",
    "file": "Jujutsu_Kaisen_convo_trashxrl_deus_do_olimpo.mp4",
    "time": "2026-12-05 04:33 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 975.6333333333333,
+   "e": 999.4,
+   "topic": "rengoku",
+   "question": "Who would you trust: Rengoku or Giyu?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_zxvren_montagem_delirio_slowed.mp4",
+   "time": "2026-12-05 04:43 UTC"
   }
  ],
  "styles": [
@@ -13297,6 +13361,12 @@
    "ep": "jujutsu-kaisen:S1E09",
    "file": "Jujutsu_Kaisen_convo_trashxrl_deus_do_olimpo.mp4",
    "time": "2026-12-05 04:33 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_zxvren_montagem_delirio_slowed.mp4",
+   "time": "2026-12-05 04:43 UTC"
   }
  ],
  "narr_chars": {
