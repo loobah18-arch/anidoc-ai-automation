@@ -6,7 +6,7 @@
   "mvsterious_slava_funk": 4,
   "lonown_avangard_phonk": 5,
   "trashxrl_deus_do_olimpo": 4,
-  "montagem_zora": 4,
+  "montagem_zora": 5,
   "rayelo_ultraslowed": 4,
   "rubikdice_montagem_pegadora_slowed": 5,
   "ncts_next_phonk": 5,
@@ -112,7 +112,8 @@
   "demon-slayer-kimetsu-no-yaiba:S3E05": 1,
   "jujutsu-kaisen:S3E04": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E05": 1,
-  "jujutsu-kaisen:S2E21": 1
+  "jujutsu-kaisen:S2E21": 1,
+  "demon-slayer-kimetsu-no-yaiba:S5E02": 1
  },
  "shots": [
   {
@@ -11650,6 +11651,66 @@
   {
    "ep": "jujutsu-kaisen:S2E21",
    "s": 1048.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1012.17
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 901.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1098.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 927.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 941.476
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1025.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1027.17
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1032.148
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1029.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1034.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 904.503
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1104.077
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1079.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 1096.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 971.327
   }
  ],
  "runs": [
@@ -12484,6 +12545,16 @@
    "song": "ncts_next_phonk",
    "episodes": [
     "jujutsu-kaisen:S2E21"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-05 21:08 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "montagem_zora",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S5E02"
    ],
    "file": "_amv_part.mp4"
   }
@@ -13578,7 +13649,7 @@
  },
  "series": {
   "jujutsu-kaisen": 36,
-  "demon-slayer-kimetsu-no-yaiba": 36
+  "demon-slayer-kimetsu-no-yaiba": 37
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -14276,6 +14347,15 @@
    "question": "Who wins: Mahito or Todo?",
    "file": "Jujutsu_Kaisen_convo_ncts_next_phonk.mp4",
    "time": "2026-12-04 21:28 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "s": 975.6333333333333,
+   "e": 998.7666666666667,
+   "topic": "rengoku",
+   "question": "Who would win: Rengoku or Muzan?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_montagem_zora.mp4",
+   "time": "2026-12-05 21:09 UTC"
   }
  ],
  "styles": [
@@ -14470,6 +14550,12 @@
    "ep": "jujutsu-kaisen:S2E21",
    "file": "Jujutsu_Kaisen_convo_ncts_next_phonk.mp4",
    "time": "2026-12-04 21:28 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E02",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_montagem_zora.mp4",
+   "time": "2026-12-05 21:09 UTC"
   }
  ],
  "narr_chars": {

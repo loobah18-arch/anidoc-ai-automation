@@ -25,19 +25,19 @@
       "can_upload": true,
       "requires_timer": false,
       "timer_seconds": 3600,
-      "total_views": 4,
+      "total_views": 10,
       "elapsed_hours": 23.99,
-      "recommendation": "Video has 4 views in 24.0h (< 2,000 threshold). Layer 1 cleared; evaluating under Layer 2."
+      "recommendation": "Video has 10 views in 24.0h (< 2,000 threshold). Layer 1 cleared; evaluating under Layer 2."
     },
     "layer2": {
       "decision": "UPLOAD_CLEARED",
       "can_upload": true,
-      "consecutive_hours_below": 28,
+      "consecutive_hours_below": 29,
       "required_hours": 24,
       "threshold": 2500,
       "current_hourly_rate": 0,
       "peak_hourly_rate": 57,
-      "total_candles": 28,
+      "total_candles": 29,
       "recommendation": "Active video velocity (0 views/hr, peak: 57/hr) is below 2,500 views/hr threshold. Cleared to upload next video."
     }
   },
@@ -69,13 +69,14 @@
     47,
     0,
     0,
+    0,
     0
   ],
   "last_snapshot": {
-    "video_id": "usX-mlef074",
-    "title": "Satoru goes all out \ud83e\udd76 #shorts",
-    "total_views": 4,
-    "timestamp": "2026-12-04T23:00:00.979952+00:00",
+    "video_id": "nzrwMWznL-A",
+    "title": "Mahito goes all out \ud83e\udd76 #shorts",
+    "total_views": 10,
+    "timestamp": "2026-12-05T23:00:01.338500+00:00",
     "hourly_velocity": 0,
     "elapsed_hours": 23.99
   }
