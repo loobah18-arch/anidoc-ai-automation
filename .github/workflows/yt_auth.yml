@@ -32,10 +32,6 @@ jobs:
     timeout-minutes: 10
     env:
       CID_RAW: ${{ secrets.YOUTUBE_CLIENT_ID || secrets.CLIENT_ID }}
-      CID_A: ${{ secrets.YOUTUBE_CLIENT_ID }}
-      CID_B: ${{ secrets.CLIENT_ID }}
-      CS_A: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-      CS_B: ${{ secrets.CLIENT_SECRET }}
       CSEC_RAW: ${{ secrets.YOUTUBE_CLIENT_SECRET || secrets.CLIENT_SECRET }}
       REDIRECT_IN: ${{ inputs.redirect_url }}
     steps:
@@ -52,8 +48,6 @@ jobs:
               pass
           if not cid or not csec:
               sys.exit("client id/secret secrets missing")
-          for k in ("CID_A","CID_B","CS_A","CS_B"):
-              v=os.environ.get(k,""); print("DBG",k,len(v),v.strip()[:2] if k.startswith("CID") else "", ".apps." in v, v.strip().startswith("{"))
           redirect = "http://localhost:8080/"
           summ = open(os.environ["GITHUB_STEP_SUMMARY"], "a")
           if "${{ inputs.mode }}" == "link":
@@ -61,7 +55,7 @@ jobs:
                    "scope": "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly",
                    "access_type": "offline", "prompt": "consent select_account"}
               link = "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode(q)
-              import base64; print("AUTH_LINK_B64 " + base64.b64encode(link.encode()).decode()); sys.exit(0)
+              import base64; print("AUTH_LINK_B64 " + base64.b64encode(link.encode()).decode()); print("CID_SPLIT " + " ".join(cid)); sys.exit(0)
           raw = os.environ.get("REDIRECT_IN", "").strip()
           code = urllib.parse.parse_qs(urllib.parse.urlparse(raw).query).get("code", [""])[0]
           if not code:
