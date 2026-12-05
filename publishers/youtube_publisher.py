@@ -12,6 +12,33 @@ from typing import Dict, Any, Optional, Tuple
 SHORTS_MAX_DURATION_SECONDS = 180.0
 
 
+
+def _stored_refresh_token(client_secret):
+    """Fresh refresh token saved by the yt_auth.yml workflow (analytics/token.enc,
+    encrypted with the OAuth client secret). None when absent or unreadable."""
+    import os as _os, subprocess as _sp
+    from pathlib import Path as _P
+    if _os.environ.get("IGNORE_STORED_TOKEN") or not client_secret:
+        return None
+    here = _P(__file__).resolve().parent
+    for base in (_P.cwd(), here, here.parent):
+        p = base / "analytics" / "token.enc"
+        if p.exists():
+            break
+    else:
+        return None
+    try:
+        r = _sp.run(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-a",
+                     "-pass", "env:_YT_TOKPASS", "-in", str(p)],
+                    env={**_os.environ, "_YT_TOKPASS": str(client_secret).strip()},
+                    capture_output=True, timeout=30)
+    except Exception:
+        return None
+    if r.returncode != 0:
+        return None
+    tok = r.stdout.decode(errors="ignore").strip()
+    return tok or None
+
 def validate_shorts_video(video_path: Path) -> Tuple[bool, str]:
     """Require a square video no longer than YouTube's Shorts limit."""
     try:
@@ -94,6 +121,7 @@ def get_valid_access_token() -> Optional[str]:
     if not client_id or not client_secret:
         return None
         
+    refresh_token = _stored_refresh_token(client_secret) or refresh_token
     try:
         resp = requests.post("https://oauth2.googleapis.com/token", data={
             "client_id": client_id,
