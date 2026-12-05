@@ -1212,10 +1212,14 @@ def _on_screen():
             heard.append(nm)
     _v, _fr = IDENT.get('votes') or {}, max(1, IDENT.get('frames') or 1)
     seen = [nm for nm, c in _v.items() if (c / _fr >= 0.30 and not _not_in_episode(nm)) or (c / _fr >= 0.15 and _ep_score_of(nm) >= 2.0)]
+    if not heard and not seen and _v:
+        seen = [nm for nm, c in _v.items() if c / _fr >= 0.20 and not _not_in_episode(nm)][:2]
     names = []
     for nm in ([topic_name] if topic_name and (topic_name in heard or topic_name in seen or not (heard or seen or TOPIC_GUESS)) else []) + heard + seen:
         if nm and nm not in names:
             names.append(nm)
+    if not names and topic_name and not _not_in_episode(topic_name):
+        names.append(topic_name)
     return names[:3]
 
 
@@ -1436,6 +1440,7 @@ env = dict(os.environ,
            INCLUDE_NEED=os.environ.get('SAME_FIGHT_SHOTS', '36'), INCLUDE_MAXPAD=os.environ.get('SAME_FIGHT_MAXPAD', '60'),   # run 45773246175: 180 s of padding pulled in Gojo, Panda, Maki scenes
            START_BEAT='17', MAX_SECONDS=f'{amv_len:.2f}', W=str(W), H=str(H),
            AMV_STYLE='drop',                                        # the edit opens ON the drop (beat 17), one cut per beat
+           DROP_MAX_USES=os.environ.get('DROP_MAX_USES', '1'),      # never repeat a shot in the edit (passes gate.py repeats)
            MIN_SONG_START=f'{CONV + 0.6:.2f}',                      # room before the drop for the song bed under the talk
            EXCLUDE=f'{conv_ep}|{c0}|{c1}', OUT_NAME='_amv_part', PICK=PICK,
            CHAR_NAME='' if (TOPIC_GUESS or SAME_FIGHT) else (topic_name or ''),
