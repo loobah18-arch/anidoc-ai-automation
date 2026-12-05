@@ -43,7 +43,7 @@ jobs:
           cid, csec = os.environ.get("CID_RAW", "").strip(), os.environ.get("CSEC_RAW", "").strip()
           try:
               d = json.loads(csec); d = d.get("installed") or d.get("web") or d
-              csec = d.get("client_secret", csec); cid = cid or d.get("client_id", "")
+              csec = d.get("client_secret", csec); cid = d.get("client_id") or cid
           except Exception:
               pass
           if not cid or not csec:
