@@ -1218,8 +1218,10 @@ def _on_screen():
     for nm in ([topic_name] if topic_name and (topic_name in heard or topic_name in seen or not (heard or seen or TOPIC_GUESS)) else []) + heard + seen:
         if nm and nm not in names:
             names.append(nm)
-    if not names and topic_name and not _not_in_episode(topic_name):
+    if not names and topic_name:
         names.append(topic_name)
+    elif not names and IDENT.get('name'):
+        names.append(IDENT['name'])
     return names[:3]
 
 
@@ -1488,7 +1490,7 @@ fc = (
     f"[3:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={BED_VOL},afade=t=in:d=1.0[bd];"
     f"[dl][bd]amix=inputs=2:duration=first:normalize=0[ca];"
     f"[0:v]setpts=PTS-STARTPTS,fps={FPS}[av];[0:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo[aa];"
-    + (f"[hv][ha][cv][ca][av][aa]concat=n=3:v=1:a=1[v][a]" if HOOK > 0 else f"[cv][ca][av][aa]concat=n=2:v=1:a=1[v][a]")
+    + (f"[hv][ha][cv][ca][av][aa]concat=n=3:v=1:a=1[v][a_raw];[a_raw]alimiter=limit=0.89:attack=5:release=50[a]" if HOOK > 0 else f"[cv][ca][av][aa]concat=n=2:v=1:a=1[v][a_raw];[a_raw]alimiter=limit=0.89:attack=5:release=50[a]")
 )
 # captions were timed from the start of the short (hook included); the conversation clip starts at 0
 txt = open('work/convo/captions.ass').read()
