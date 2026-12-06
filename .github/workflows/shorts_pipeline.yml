@@ -125,6 +125,8 @@ jobs:
           pip3 install --break-system-packages --index-url https://download.pytorch.org/whl/cpu torch==2.7.1 torchaudio==2.7.1 torchvision==0.22.1
           pip3 install --break-system-packages demucs open_clip_torch pillow rapidfuzz pytest
       - uses: actions/checkout@v4
+      - name: Run unit tests
+        run: pytest -q tests/
       - name: Restore character reference pictures + CLIP weights
         uses: actions/cache@v4
         continue-on-error: true
@@ -146,10 +148,6 @@ jobs:
           FIGHT_VISION: '0'
           GATE_TRIES: ${{ vars.GATE_TRIES || '3' }}
         run: |
-          if [ "$STYLE" = "calibrate" ]; then
-            python3 edit/action_check.py --calibrate demon-slayer-kimetsu-no-yaiba:S5E02 jujutsu-kaisen:S3E02 demon-slayer-kimetsu-no-yaiba:S1E22
-            exit 0
-          fi
           # each try records its scenes and song in edit/history.json, so the next try picks different footage
           for a in $(seq 1 "$GATE_TRIES"); do
             echo "::group::try $a of $GATE_TRIES"
