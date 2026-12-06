@@ -24,6 +24,10 @@ on:
         description: 'auto, an anime name, or a character'
         required: false
         default: 'auto'
+      convo_ep:
+        description: 'optional: pin the talk episode (e.g. demon-slayer-kimetsu-no-yaiba:S5E02)'
+        required: false
+        default: ''
       upload:
         description: 'upload to YouTube (protection layers still apply)'
         required: false
@@ -119,7 +123,7 @@ jobs:
           apt-get install -y --no-install-recommends ffmpeg python3 python3-pip git ca-certificates libsndfile1 libglib2.0-0t64 fonts-montserrat fontconfig tzdata
           pip3 install --break-system-packages gdown numpy librosa soundfile scikit-learn faster-whisper "opencv-python-headless<5" edge-tts requests google-api-python-client google-auth
           pip3 install --break-system-packages --index-url https://download.pytorch.org/whl/cpu torch==2.7.1 torchaudio==2.7.1 torchvision==0.22.1
-          pip3 install --break-system-packages demucs open_clip_torch pillow
+          pip3 install --break-system-packages demucs open_clip_torch pillow rapidfuzz pytest
       - uses: actions/checkout@v4
       - name: Restore character reference pictures + CLIP weights
         uses: actions/cache@v4
@@ -136,11 +140,16 @@ jobs:
         env:
           STYLE: ${{ github.event.inputs.style || 'convo' }}
           PICK: ${{ github.event.inputs.pick || 'auto' }}
+          CONVO_EP: ${{ github.event.inputs.convo_ep || '' }}
           DRIVE_FOLDER: 1e5_IF3GRHNr315hP5zK_qlyfsKXm3Ox4
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           FIGHT_VISION: '0'
           GATE_TRIES: ${{ vars.GATE_TRIES || '3' }}
         run: |
+          if [ "$STYLE" = "calibrate" ]; then
+            python3 edit/action_check.py --calibrate demon-slayer-kimetsu-no-yaiba:S5E02 jujutsu-kaisen:S3E02 demon-slayer-kimetsu-no-yaiba:S1E22
+            exit 0
+          fi
           # each try records its scenes and song in edit/history.json, so the next try picks different footage
           for a in $(seq 1 "$GATE_TRIES"); do
             echo "::group::try $a of $GATE_TRIES"
@@ -186,7 +195,7 @@ jobs:
           YOUTUBE_ACCESS_TOKEN: ${{ secrets.YOUTUBE_ACCESS_TOKEN }}
         run: python3 publish.py
       - name: Save history and gate state
-        if: always()
+        if: always() && github.ref_name == 'main'
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name "amv-bot"
