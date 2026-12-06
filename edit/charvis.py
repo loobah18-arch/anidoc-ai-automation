@@ -582,7 +582,7 @@ def validate_refs(bk, EB, expected=(), log=print):
     share = np.bincount(top[mar >= 0.02], minlength=len(names)) / max(1, len(EB))
     med = float(np.median(share))
     exp = {e.lower() for e in expected}
-    broad = [names[k] for k in range(len(names)) if share[k] >= 0.20 and share[k] >= 3 * med and names[k].lower() not in exp]
+    broad = [names[k] for k in range(len(names)) if share[k] >= 0.35 and share[k] >= 3 * med and names[k].lower() not in exp]
     log(f'reference check: {len(hubs)} over-broad stills dropped {hubs[:8]}; characters matching too broadly: '
         f'{[(n, round(float(share[names.index(n)]), 2)) for n in broad]}')
     return {n: bk.whole[n][keep[n]] for n in names if n not in broad and keep[n].any()}, broad
@@ -642,3 +642,45 @@ def identify(src, t0, t1, series, lo, hi, skip=None, expected=(), target=None, l
     log(f'scene {t0:.0f}-{t1:.0f}s: votes {res["votes"]} of {len(C)} frames (bg {len(EB)}, prompt "{res["prompt"]}"); '
         f'top {top} {share:.0%}, {margin:.1f}x {run} -> {res["name"] or "unsure"}')
     return res
+
+
+def identify_frames(src, times, series, lo, hi, skip=None, expected=(), series_title='',
+                    weights=(0.7, 0.15, 0.15), min_z=0.35):
+    """Classify individual frame timestamps `times` against the episode background using the same model as identify().
+    Returns list of character names (or None when unreadable/uncertain), length == len(times)."""
+    out = [None] * len(times)
+    if not times:
+        return out
+    bk = bank(series)
+    if len(bk.whole) < 2:
+        return out
+    _, EB = background(src, lo, hi, skip=skip)
+    if len(EB) < 12:
+        return out
+    whole, _ = validate_refs(bk, EB, expected, lambda *a, **k: None)
+    names = list(whole)
+    if len(names) < 2:
+        return out
+    ims = []
+    idx_kept = []
+    for i, t in enumerate(times):
+        im = frame(src, t, 448)
+        if im is not None and np.asarray(im.convert('L')).mean() > 18:
+            ims.append(im); idx_kept.append(i)
+    if not ims:
+        return out
+    ET = embed_images(ims)
+    z = lambda St, Sb: (St - Sb.mean(0)) / (Sb.std(0) + 1e-6)
+    st = short_title(series, series_title)
+    tn = embed_text([f'{n} from {st}' for n in names])
+    C = weights[0] * z(ET @ tn.T, EB @ tn.T)
+    if weights[1]:
+        tl = embed_text([f'anime screenshot of {bk.look.get(n) or n}' for n in names])
+        C = C + weights[1] * z(ET @ tl.T, EB @ tl.T)
+    if weights[2]:
+        C = C + weights[2] * np.stack([z(ET @ whole[n].T, EB @ whole[n].T).max(1) for n in names], 1)
+    for row_i, k in enumerate(idx_kept):
+        j = int(np.argmax(C[row_i]))
+        if float(C[row_i, j]) >= min_z:
+            out[k] = names[j]
+    return out
