@@ -14,12 +14,14 @@ Steps
 """
 import json, os, random, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
+import math
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from pro_fx import build_shot_fx, pair_transitions, default_transition_pattern
 from drive_index import library
+import action_check
 
 W, H, FPS = int(os.environ.get('W', 1080)), int(os.environ.get('H', 1080)), 30   # 1:1 square
 PICK = (os.environ.get('PICK') or os.environ.get('CHARACTER') or 'auto').strip().lower()
@@ -262,65 +264,228 @@ allshots = sum((sh_ for c, sh_, _ in scans if c in eps), [])
 allshots = [s for s in allshots if not any(s['ep'] == ep and s['e'] > float(a) - 2 and s['s'] < float(b) + 2 for ep, a, b in EXCLUDE)]
 CREDITS = [x.rsplit('|', 2) for x in os.environ.get('CREDITS', '').split(';') if x]   # openings / endings / recaps: never used
 allshots = [s for s in allshots if not any(s['ep'] == ep and s['e'] > float(a) - 1 and s['s'] < float(b) + 1 for ep, a, b in CREDITS)]
+
+
+def _mark_openings_and_dups(shots_list, scan_results, target_eps):
+    sigs_ = {c: sg for c, _, sg in scan_results}
+    for c in target_eps:
+        if c in hist['openings2'] or c not in sigs_:
+            continue
+        hits = []
+        for t, v in sigs_[c]:
+            for o, sg in sigs_.items():
+                if o == c or op_group(o) != op_group(c):
+                    continue
+                if sg and min(np.abs(v - w).mean() for _, w in sg) < 5:
+                    hits.append(t)
+                    break
+        win = []
+        hits.sort()
+        grp = []
+        for h in hits + [1e9]:
+            if grp and h - grp[-1] > 20:
+                if len(grp) >= 5:
+                    win.append([round(grp[0] - 4, 1), round(grp[-1] + 5, 1)])
+                grp = []
+            grp.append(h)
+        hist['openings2'][c] = win
+        print(c, 'opening', win, flush=True)
+    for s in shots_list:
+        w = hist['openings2'].get(s['ep']) or []
+        if w and not isinstance(w[0], list):
+            w = [w]
+        s['op'] = any(a <= s['s'] <= b for a, b in w)
+    if not shots_list:
+        return shots_list
+    th = np.array([s['thumb'] for s in shots_list]).reshape(len(shots_list), -1)
+    dup_ = np.array([s['op'] for s in shots_list], dtype=bool)
+    eps_arr = np.array([s['ep'] for s in shots_list])
+    for i in range(len(shots_list)):
+        if dup_[i]:
+            continue
+        other = eps_arr != eps_arr[i]
+        if other.any():
+            d = np.abs(th - th[i]).mean(axis=1)
+            if np.any((d < 6) & other):
+                dup_[i] = True
+    return [s for k, s in enumerate(shots_list) if not dup_[k]]
+
+
+def _score_and_filter_cards(shots_list):
+    action_check.score_shots(shots_list, SRC, log=print)
+    kept = [s for s in shots_list if not s.get('card')]
+    n_cards = len(shots_list) - len(kept)
+    if n_cards:
+        print(f'action_check: dropped {n_cards} card/text/logo shots (< {action_check.card_max():.2f})', flush=True)
+    by_ep = {}
+    for s in kept:
+        by_ep.setdefault(s['ep'], []).append(s)
+    ep_p70, ep_p80 = {}, {}
+    for ep_k, sh_ in by_ep.items():
+        vals = [s['act'] for s in sh_]
+        ep_p70[ep_k] = float(np.percentile(vals, 70))
+        ep_p80[ep_k] = float(np.percentile(vals, 80))
+        for s in sh_:
+            s['ep_act_p70'] = ep_p70[ep_k]
+            s['ep_act_p80'] = ep_p80[ep_k]
+    return kept, ep_p70, ep_p80
+
+
+def _better_half_act(shots_sub):
+    if not shots_sub:
+        return -1.0
+    sa = sorted(s['act'] for s in shots_sub)
+    return float(np.mean(sa[len(sa) // 2:]))
+
+
+def _series_auto_windows(series_slug, exclude_ep=None):
+    out = {}
+    try:
+        fw = json.load(open('fight_windows.json'))
+    except Exception:
+        return out
+    sources = []
+    for k_, v_ in fw.items():
+        if k_.startswith('_'):
+            continue
+        if isinstance(v_, dict):
+            sources.append(v_)
+    for k_, v_ in (fw.get('_auto') or {}).items():
+        if isinstance(v_, dict):
+            sources.append({e_: d_.get('windows') or [] for e_, d_ in v_.items() if isinstance(d_, dict)})
+    for src_d in sources:
+        for e_, ws_ in src_d.items():
+            ec = _k(e_)
+            if not ec.startswith(series_slug + ':') or ec == exclude_ep:
+                continue
+            for w_ in ws_ or []:
+                if isinstance(w_, (list, tuple)) and len(w_) >= 2:
+                    out.setdefault(ec, []).append((float(w_[0]), float(w_[1])))
+    for ec in list(out):
+        merged = []
+        for a, b in sorted(out[ec]):
+            if merged and a <= merged[-1][1] + 5:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+            else:
+                merged.append((a, b))
+        out[ec] = merged
+    return out
+
+
+allshots = _mark_openings_and_dups(allshots, scans, eps)
+allshots, ep_act_p70, ep_act_p80 = _score_and_filter_cards(allshots)
 ep_all = list(allshots)
+
+CHAR_NAME = os.environ.get('CHAR_NAME', '')
+ACTION_GAP = float(os.environ.get('ACTION_GAP', 0.015))
+FIGHT_WIN_MIN_ACT = float(os.environ.get('FIGHT_WIN_MIN_ACT', 0.045))
+ACTION_WEIGHT = float(os.environ.get('ACTION_WEIGHT', 0.6))
+FALLBACK_EPS = [e for e in os.environ.get('FALLBACK_EPS', '').split(',') if e and e in EPISODES]
+FALLBACK_CHAR_NAME = os.environ.get('FALLBACK_CHAR_NAME', '').strip()
+FALLBACK_CHAR_SLUG = os.environ.get('FALLBACK_CHAR_SLUG', '').strip()
+FALLBACK_AUTO_WINS = {}
+
+if INCLUDE and action_check.is_enabled():
+    iep, ia, ib = INCLUDE.rsplit('|', 2)
+    ia, ib = float(ia), float(ib)
+    ep_shots = [s for s in allshots if s['ep'] == iep]
+    talk_win_shots = [s for s in ep_shots if s['e'] >= ia - 60 and s['s'] <= ib + 60]
+    talk_act = _better_half_act(talk_win_shots)
+    best_win = None
+    if ep_shots:
+        s_min = int(min(s['s'] for s in ep_shots))
+        s_max = int(max(s['e'] for s in ep_shots))
+        for w0 in range(s_min, max(s_min + 1, s_max - 119), 10):
+            ws = [s for s in ep_shots if s['s'] >= w0 and s['e'] <= w0 + 120]
+            if len(ws) >= 12:
+                bh = _better_half_act(ws)
+                if best_win is None or bh > best_win[0]:
+                    best_win = (bh, w0, w0 + 120, ws)
+    bw_score = best_win[0] if best_win else -1.0
+    bw_p70_cnt = sum(s['act'] > ep_act_p70.get(iep, 0.0) for s in (best_win[3] if best_win else []))
+    has_real_fight = (
+        (best_win is not None and bw_score >= FIGHT_WIN_MIN_ACT and bw_p70_cnt >= 6)
+        or (talk_act >= FIGHT_WIN_MIN_ACT and sum(s['act'] > ep_act_p70.get(iep, 0.0) for s in talk_win_shots) >= 6)
+    )
+    if not has_real_fight:
+        print(
+            f'same-fight guard: {iep} has no real fight window '
+            f'(talk+/-60s act={talk_act:+.4f}, best 120s act={bw_score:+.4f} < {FIGHT_WIN_MIN_ACT:.3f}) -> falling back',
+            flush=True,
+        )
+        fb_eps = [e for e in FALLBACK_EPS if e != iep][:4]
+        if not fb_eps:
+            FALLBACK_AUTO_WINS = _series_auto_windows(series, exclude_ep=iep)
+            fb_eps = sorted(FALLBACK_AUTO_WINS)[:4]
+        if not fb_eps:
+            fb_eps = [k for k, v in EPISODES.items() if v['series'] == series and k != iep][:3]
+        if fb_eps:
+            eps = fb_eps
+            fb_refs = []
+            for e in eps:
+                if e in hist['openings2'] or any(op_group(o) == op_group(e) and o != e for o in eps + fb_refs):
+                    continue
+                sib = sorted((o for o in EPISODES if op_group(o) == op_group(e) and o not in eps),
+                             key=lambda o: abs(EPISODES[o]['ep'] - EPISODES[e]['ep']))
+                if sib:
+                    fb_refs.append(sib[0])
+            with ThreadPoolExecutor(3) as ex:
+                list(ex.map(fetch, eps + fb_refs))
+                fb_scans = list(ex.map(scan, eps + fb_refs))
+            fb_shots = sum((sh_ for c, sh_, _ in fb_scans if c in eps), [])
+            fb_shots = [s for s in fb_shots if not any(s['ep'] == ep and s['e'] > float(a) - 2 and s['s'] < float(b) + 2 for ep, a, b in EXCLUDE)]
+            fb_shots = [s for s in fb_shots if not any(s['ep'] == ep and s['e'] > float(a) - 1 and s['s'] < float(b) + 1 for ep, a, b in CREDITS)]
+            fb_shots = _mark_openings_and_dups(fb_shots, fb_scans, eps)
+            allshots, ep_act_p70, ep_act_p80 = _score_and_filter_cards(fb_shots)
+            ep_all = list(allshots)
+            INCLUDE = ''
+            if FALLBACK_CHAR_NAME:
+                CHAR_NAME = FALLBACK_CHAR_NAME
+                os.environ['CHAR_SLUG'] = FALLBACK_CHAR_SLUG
+                print(f'same-fight fallback -> topic character {CHAR_NAME} episodes {eps}', flush=True)
+            else:
+                if not FALLBACK_AUTO_WINS:
+                    FALLBACK_AUTO_WINS = _series_auto_windows(series, exclude_ep=iep)
+                print(f'same-fight fallback -> series auto fight windows {sorted(FALLBACK_AUTO_WINS) or eps}', flush=True)
+    elif best_win is not None and bw_score > talk_act + ACTION_GAP:
+        _, bw0, bw1, _ = best_win
+        print(
+            f'same-fight guard: {iep} best 120s window {bw0}-{bw1}s (act={bw_score:+.4f}) beats '
+            f'talk+/-60s (act={talk_act:+.4f}) by {bw_score - talk_act:+.4f} > {ACTION_GAP:.3f} -> using {bw0}-{bw1}s',
+            flush=True,
+        )
+        INCLUDE = f'{iep}|{bw0:.1f}|{bw1:.1f}'
+    else:
+        print(
+            f'same-fight guard: keeping talk window {iep} {ia:.0f}-{ib:.0f}s '
+            f'(talk act={talk_act:+.4f}, best 120s act={bw_score:+.4f})',
+            flush=True,
+        )
+
 if INCLUDE:                                                           # widen around the scene only as far as needed
     iep, ia, ib = INCLUDE.rsplit('|', 2); ia, ib = float(ia), float(ib)
     for pad in range(0, int(os.environ.get('INCLUDE_MAXPAD', 420)) + 1, 30):
-        scene = [s for s in allshots if s['ep'] == iep and s['s'] >= ia - pad and s['e'] <= ib + pad]
+        scene = [s for s in allshots if s['ep'] == iep and s['s'] >= ia - pad and s['e'] <= ib + pad
+                 and (pad == 0 or s.get('act', 0.0) > ep_act_p70.get(iep, -9.0) or (ia <= s['s'] and s['e'] <= ib))]
         if len(scene) >= int(os.environ.get('INCLUDE_NEED', 45)):
             break
     if DROP_STYLE and PRO_CUT and len(scene) < int(os.environ.get('INCLUDE_MIN', 60)):
-        # run 71: 17 shots within 60 s -> 7 after the gates -> 3 s holds and repeats. A thin scene widens further
-        # into the same episode (the same fight arc) so the drop always has enough distinct action
         for pad in range(pad + 30, int(os.environ.get('INCLUDE_WIDEPAD', 210)) + 1, 30):
-            scene = [s for s in allshots if s['ep'] == iep and s['s'] >= ia - pad and s['e'] <= ib + pad]
+            scene = [s for s in allshots if s['ep'] == iep and s['s'] >= ia - pad and s['e'] <= ib + pad
+                     and (s.get('act', 0.0) > ep_act_p70.get(iep, -9.0) or (ia <= s['s'] and s['e'] <= ib))]
             if len(scene) >= int(os.environ.get('INCLUDE_MIN', 60)):
                 break
     print('scene shots', len(scene), 'within', pad, 's of', INCLUDE, flush=True)
     allshots = scene
-sigs = {c: sg for c, _, sg in scans}
-for c in eps:
-    if c in hist['openings2']:
-        continue
-    hits = []
-    for t, v in sigs[c]:
-        for o, sg in sigs.items():
-            if o == c or op_group(o) != op_group(c):
-                continue
-            if sg and min(np.abs(v - w).mean() for _, w in sg) < 5:
-                hits.append(t); break
-    win = []                                                          # every run of matching shots (opening, ending, recap)
-    hits.sort(); grp = []
-    for h in hits + [1e9]:
-        if grp and h - grp[-1] > 20:
-            if len(grp) >= 5:
-                win.append([round(grp[0] - 4, 1), round(grp[-1] + 5, 1)])
-            grp = []
-        grp.append(h)
-    hist['openings2'][c] = win
-    print(c, 'opening', win, flush=True)
-for s in allshots:
-    w = hist['openings2'].get(s['ep']) or []
-    if w and not isinstance(w[0], list):
-        w = [w]
-    s['op'] = any(a <= s['s'] <= b for a, b in w)
 
-# ---------------------------------------------------------------- 4. filter repeats
-thumbs = np.array([s['thumb'] for s in allshots]).reshape(len(allshots), -1)
-dup = np.array([s['op'] for s in allshots])
-for i in range(len(allshots)):
-    d = np.abs(thumbs - thumbs[i]).mean(axis=1)
-    other = np.array([s['ep'] != allshots[i]['ep'] for s in allshots])
-    if np.any((d < 6) & other):
-        dup[i] = True                                                 # same shot in another episode: recap
+# ---------------------------------------------------------------- 4. filter used shots
 used = {(u['ep'], round(u['s'])) for u in hist['shots']}
-pool = [s for k, s in enumerate(allshots)
-        if not dup[k] and not any((s['ep'], round(s['s']) + o) in used for o in (-2, -1, 0, 1, 2))]
+pool = [s for s in allshots if not any((s['ep'], round(s['s']) + o) in used for o in (-2, -1, 0, 1, 2))]
 if len(pool) < 90 or INCLUDE:                                                    # history too tight: allow reuse
-    pool = [s for k, s in enumerate(allshots) if not dup[k]]
-elif DROP_STYLE and os.environ.get('CHAR_SLUG'):                     # a character's fights are finite: earlier runs must not
+    pool = list(allshots)
+elif DROP_STYLE and (os.environ.get('CHAR_SLUG') or CHAR_NAME):       # a character's fights are finite: earlier runs must not
     fresh_ids = {id(s) for s in pool}                                # eat them up (the pool shrank to 10 Gojo shots), so used
-    pool = [s for k, s in enumerate(allshots) if not dup[k]]         # shots come back, ranked a little below fresh ones
+    pool = list(allshots)                                             # shots come back, ranked a little below fresh ones
     for s in pool:
         s['reused'] = id(s) not in fresh_ids
     print(f'drop style: {sum(s["reused"] for s in pool)} shots used by earlier runs allowed back (ranked below fresh ones)', flush=True)
@@ -332,20 +497,32 @@ def z(v):
 
 
 M, P_, C, S, B = (z([s[k] for s in pool]) for k in ('motion', 'peak', 'contrast', 'sat', 'bright'))
+Az_pool = z([s.get('act', 0.0) for s in pool]) if action_check.is_enabled() else np.zeros(len(pool))
 for i, s in enumerate(pool):
-    s['impact'] = float(0.55 * M[i] + 0.35 * P_[i] + 0.25 * C[i] + 0.2 * S[i] + 0.15 * min(B[i], 1.0))
+    s['impact'] = float(0.55 * M[i] + 0.35 * P_[i] + 0.25 * C[i] + 0.2 * S[i] + 0.15 * min(B[i], 1.0) + ACTION_WEIGHT * Az_pool[i])
     s['calm'] = float(-0.6 * abs(M[i] + 0.3) + 0.4 * C[i] + 0.3 * S[i] + 0.3 * min(2.5, s['e'] - s['s']))
 for s in pool:
     if s.get('reused'):
         s['impact'] -= 0.25
 full_pool = list(pool)
-if DROP_STYLE:                                                        # action only: every shot in the top 15% by impact
-    gate = float(np.percentile([s['impact'] for s in pool], min(IMPACT_PCT, 50.0) if INCLUDE else IMPACT_PCT))   # one fight: a smaller pool
-    pool = [s for s in pool if s['impact'] >= gate]
-    print(f'drop style: impact gate p{IMPACT_PCT:.0f} = {gate:.3f}, {len(pool)} of {len(full_pool)} shots pass', flush=True)
+if DROP_STYLE:                                                        # action only: fight-filtered first, then impact gate
+    if action_check.is_enabled():
+        clean_fight = [s for s in pool if not s.get('ban_drop') and s.get('act', 0.0) > s.get('ep_act_p70', -9.0)]
+        if len(clean_fight) >= 12:
+            pool = clean_fight
+            print(f'drop style: action_check kept {len(pool)} non-banned shots > ep p70 (of {len(full_pool)})', flush=True)
+        else:
+            non_ban = [s for s in pool if not s.get('ban_drop')]
+            if len(non_ban) >= 8:
+                pool = non_ban
+    if len(pool) > 24:
+        gate = float(np.percentile([s['impact'] for s in pool], min(IMPACT_PCT, 50.0) if (INCLUDE or len(pool) < len(full_pool)) else IMPACT_PCT))
+        gated = [s for s in pool if s['impact'] >= gate]
+        if len(gated) >= 12:
+            pool = gated
+        print(f'drop style: impact gate = {gate:.3f}, {len(pool)} of {len(full_pool)} shots pass', flush=True)
 
 # ---------------------------------------------------------------- 4b. keep only shots where the topic character is on screen, fighting
-CHAR_NAME = os.environ.get('CHAR_NAME', '')
 _PROMPTS_ADDED = []
 
 
@@ -677,12 +854,16 @@ def _drop_char_pool(full_pool):
     in_win = lambda s, win: any(a <= s['s'] and s['e'] <= b for a, b in win.get(s['ep'], []))
     lo_imp = float(np.percentile(imp, 55))
     cands = [s for s in full_pool if (in_win(s, curated) if curated else s['impact'] >= lo_imp)]
+    if action_check.is_enabled():
+        _nb = [s for s in cands if not s.get('ban_drop')]
+        if len(_nb) >= 12:
+            cands = _nb
     res = cv_.score([(SRC(s['ep']), (s['s'] + s['e']) / 2) for s in cands])
     cands = [dict(s, rel=r['rel'], char=r['char'], action=r['action'], noncombat=r.get('noncombat', -1.0),
                   mine=r.get('mine'), vs={k: v for k, v in (r.get('vs') or {}).items() if v is not None},
                   look_me=r.get('look_me'), look_vs=r.get('look_vs') or {})
              for s, r in zip(cands, res) if r]
-    Az = z([s['action'] for s in cands]); Cz = z([s['char'] for s in cands])
+    Az = z([s.get('act', s['action']) if action_check.is_enabled() else s['action'] for s in cands]); Cz = z([s['char'] for s in cands])
     for i, s in enumerate(cands):
         s['act_z'], s['char_z'] = float(Az[i]), float(Cz[i])
     REL_MIN = float(os.environ.get('CHAR_REL_MIN', 0.04))
@@ -793,6 +974,11 @@ def _drop_char_pool(full_pool):
     purity_pct = pct
     if len(keep) < 6:
         raise SystemExit(f'drop style: only {len(keep)} clean {CHAR_NAME} combat shots; refusing to fill with other characters')
+    if action_check.is_enabled():
+        _min_act = float(os.environ.get('GATE_ACT_MIN', 0.025))
+        _act_keep = [s for s in keep if not s.get('ban_drop') and (s.get('act', 0.0) >= _min_act or s.get('act', 0.0) > s.get('ep_act_p70', -9.0))]
+        if len(_act_keep) >= min(12, need):
+            keep = _act_keep
     for s in keep:
         s['impact'] += 0.6 * max(0.0, s['char_z']) + 0.6 * s['act_z']
     return keep
@@ -807,6 +993,14 @@ if CHAR_NAME and DROP_STYLE:
         print('character filter failed, impact-gated motion picks only:', ex, flush=True)
     if purity_pct != IMPACT_PCT:
         print(f'WARNING drop style: impact gate relaxed to p{purity_pct:.0f} to find enough {CHAR_NAME} shots', flush=True)
+elif DROP_STYLE and FALLBACK_AUTO_WINS:
+    _in_fb = lambda s_: any(a_ <= s_['s'] and s_['e'] <= b_ for a_, b_ in FALLBACK_AUTO_WINS.get(s_['ep'], []))
+    _fp = [s_ for s_ in pool if _in_fb(s_)]
+    if len(_fp) < 12:
+        _fp = [s_ for s_ in full_pool if _in_fb(s_) and not s_.get('ban_drop')]
+    if len(_fp) >= 8:
+        print(f'drop style: series auto fight windows keep {len(_fp)} shots', flush=True)
+        pool = _fp
 elif DROP_STYLE and VISION_ON:                                        # no character (topic guess): fights only, still
     try:                                                              # (run 45147032793: noodle-eating / screaming gags got in)
         _eps = list(dict.fromkeys(s_['ep'] for s_ in full_pool))
@@ -917,8 +1111,10 @@ max_beats = START_BEAT + int(MAX_SECONDS / P)                         # keep eve
 tmpl = [(a, min(b, max_beats)) for a, b in tmpl if START_BEAT <= a < max_beats]
 if DROP_STYLE:                                                        # fast section: one cut on every beat from the drop
     tmpl = [(j, j + 1) for j in range(max(START_BEAT, DROP_BEAT), max_beats)]
+    _max_hold_s = float(os.environ.get('DROP_HOLD_MAX', 2.0))
+    _max_hb = max(1, min(4, int(np.floor((_max_hold_s - 0.02) / P))))
     if os.environ.get('DROP_GROUP', '1' if PRO_CUT else '0') == '1' and len(tmpl) > 8:   # one cut per beat felt flat: cut on every bar start and on
-        _env = librosa.onset.onset_strength(y=y, sr=sr)               # the strong hits, hold the weak beats (never > 2 beats)
+        _env = librosa.onset.onset_strength(y=y, sr=sr)               # the strong hits, hold the weak beats (never > 2.0 s)
         _ts = librosa.times_like(_env, sr=sr)
         _bt = lambda j: song_start + (j - START_BEAT) * P
         _st = {j: float(_env[max(0, np.searchsorted(_ts, _bt(j)) - 2):np.searchsorted(_ts, _bt(j)) + 3].max(initial=0))
@@ -926,26 +1122,35 @@ if DROP_STYLE:                                                        # fast sec
         _med = float(np.median(list(_st.values())))
         cuts_, last_ = [], None
         _j0, _jn = max(START_BEAT, DROP_BEAT), max_beats
-        _tail = int(np.ceil(float(os.environ.get('REF_END_HOLD', 2.0)) / P)) if REF else 0
+        _tail = max(1, int(np.round(float(os.environ.get('REF_END_HOLD', 2.0)) / P))) if REF else 0
+        _fin_beat = max(_j0 + 1, _jn - _tail) if REF else _jn
         for j, _ in tmpl:
-            if REF:                                                   # fast up front, slower holds later, the last image held
-                fr_ = (j - _j0) / max(1, _jn - _j0)
-                if last_ is not None and j > _jn - _tail:
-                    continue
+            if REF and j >= _fin_beat:
+                break
+            if REF:                                                   # fast up front, slower holds later (capped <= 2.0 s), final image held ~2 s
+                fr_ = (j - _j0) / max(1, _fin_beat - _j0)
                 if fr_ < 0.3:
-                    ok_ = (j - DROP_BEAT) % 4 == 0 or _st[j] >= _med * 1.1 or j - last_ >= 2
+                    ok_ = (j - DROP_BEAT) % 4 == 0 or _st[j] >= _med * 1.1 or (last_ is not None and j - last_ >= min(2, _max_hb))
                 elif fr_ < 0.7:
-                    ok_ = (j - DROP_BEAT) % 4 == 0 or ((j - DROP_BEAT) % 2 == 0 and _st[j] >= _med * 1.35) or j - last_ >= 4
+                    ok_ = (j - DROP_BEAT) % 4 == 0 or ((j - DROP_BEAT) % 2 == 0 and _st[j] >= _med * 1.35) or (last_ is not None and j - last_ >= _max_hb)
                 else:
-                    ok_ = (j - DROP_BEAT) % 4 == 0 or j - last_ >= 4
+                    ok_ = (j - DROP_BEAT) % 4 == 0 or (last_ is not None and j - last_ >= _max_hb)
                 if last_ is None or ok_:
                     cuts_.append(j); last_ = j
                 continue
-            if last_ is None or (j - DROP_BEAT) % 4 == 0 or _st[j] >= _med * 1.1 or j - last_ >= 2:
+            if last_ is None or (j - DROP_BEAT) % 4 == 0 or _st[j] >= _med * 1.1 or (last_ is not None and j - last_ >= min(2, _max_hb)):
                 cuts_.append(j); last_ = j
-        tmpl = [(a_, b_) for a_, b_ in zip(cuts_, cuts_[1:] + [tmpl[-1][1]])]
-        print(f'drop style: {len(tmpl)} cuts on bars and strong hits over {max_beats - max(START_BEAT, DROP_BEAT)} beats '
-              f'({sum(b_ - a_ == 2 for a_, b_ in tmpl)} two-beat holds)', flush=True)
+        if REF and _fin_beat < _jn:
+            if last_ is None:
+                cuts_.append(_j0); last_ = _j0
+            while _fin_beat - last_ > _max_hb:
+                last_ += _max_hb
+                cuts_.append(last_)
+            if last_ < _fin_beat:
+                cuts_.append(_fin_beat)
+        tmpl = [(a_, b_) for a_, b_ in zip(cuts_, cuts_[1:] + [_jn])]
+        print(f'drop style: {len(tmpl)} cuts (max_hold_beats={_max_hb}, {_max_hb * P:.2f}s) over {_jn - _j0} beats '
+              f'({sum(b_ - a_ >= 2 for a_, b_ in tmpl[:-1])} pre-final holds, final {(tmpl[-1][1] - tmpl[-1][0]) * P:.2f}s)', flush=True)
 n = len(tmpl)
 second_drop = next((i for i, (a, b) in enumerate(tmpl) if a == 113), None)
 pre = [i for i, (a, b) in enumerate(tmpl) if a < DROP_BEAT]
@@ -979,9 +1184,27 @@ try:
 except Exception as ex:
     print('face check skipped', ex, flush=True)
 take(pre + build2, 'calm', 0.8)                                      # build-ups: steady, readable shots
+_pool_imp_p80 = float(np.percentile([x['impact'] for x in pool], 80)) if pool else 0.0
+
+
+def _hold_eligible(s):
+    if not action_check.is_enabled():
+        return s['impact'] >= _pool_imp_p80
+    return (not s.get('ban_drop')) and s.get('act', 0.0) >= s.get('ep_act_p80', -9.0)
+
+
+def _fight_eligible(s):
+    if not action_check.is_enabled():
+        return True
+    return (not s.get('ban_drop')) and s.get('act', 0.0) > s.get('ep_act_p70', -9.0)
+
+
 FIN = None
 if DROP_STYLE and n > 2 and pool:                                     # the finisher: the character's single highest-impact shot,
-    FIN = max((s for s in pool if id(s) not in taken), key=lambda s: s['impact'], default=None)   # kept for the last cut only
+    _fin_cands = ([s for s in pool if id(s) not in taken and _hold_eligible(s)]
+                  or [s for s in pool if id(s) not in taken and _fight_eligible(s)]
+                  or [s for s in pool if id(s) not in taken])
+    FIN = max(_fin_cands, key=lambda s: s['impact'], default=None)    # kept for the last cut only
     if FIN is not None:
         assign[n - 1] = FIN; taken.add(id(FIN))
 heroes = [next(i for i, (a, b) in enumerate(tmpl) if a == DROP_BEAT)]
@@ -990,10 +1213,10 @@ if second_drop is not None:
 take(heroes, 'impact', 0.5)                                          # the two drops: hardest hits
 rest = [i for i in range(n) if i not in assign]
 k = len(rest)
-top = sorted((s for s in pool if id(s) not in taken), key=lambda s: -s['impact'])[:k]
+_avail = [s for s in pool if id(s) not in taken]
 if os.environ.get('BALANCE_EPS') == '1' and len({s['ep'] for s in pool}) > 1:   # multi-fight edit: spread the cuts over every episode
     by_ep = {}
-    for s in sorted((s for s in pool if id(s) not in taken), key=lambda s: -s['impact']):
+    for s in sorted(_avail, key=lambda s: -s['impact']):
         by_ep.setdefault(s['ep'], []).append(s)
     top, qs = [], list(by_ep.values())
     while len(top) < k and any(qs):
@@ -1001,54 +1224,92 @@ if os.environ.get('BALANCE_EPS') == '1' and len({s['ep'] for s in pool}) > 1:   
             if q and len(top) < k:
                 top.append(q.pop(0))
     print('balanced cuts per episode:', {e: sum(t['ep'] == e for t in top) for e in by_ep}, flush=True)
-top.sort(key=lambda s: (s['ep'], s['s']))                            # story order through the fights
-for i, s in zip(rest, top):
-    assign[i] = s; taken.add(id(s))
-if len(assign) < n:                                                   # small pool: never show the same footage twice
-    print(f'pool short ({len(assign)}/{n}), filling without repeats', flush=True)
-    sd = lambda i: (tmpl[i][1] - tmpl[i][0]) * P
+elif DROP_STYLE:
+    _ranked = sorted(_avail, key=lambda s: (1 if _hold_eligible(s) else 0, 1 if _fight_eligible(s) else 0, s['impact']), reverse=True)
+    top = _ranked[:k]
+else:
+    top = sorted(_avail, key=lambda s: -s['impact'])[:k]
+if DROP_STYLE:
+    _hold_slots = [i for i in rest if tmpl[i][1] - tmpl[i][0] >= 2]
+    _fast_slots = [i for i in rest if tmpl[i][1] - tmpl[i][0] < 2]
+    _top_holds = sorted([s for s in top if _hold_eligible(s)], key=lambda s: -s['impact'])
+    for i, s in zip(_hold_slots, _top_holds):
+        assign[i] = s; taken.add(id(s))
+    _rem_top = sorted([s for s in top if id(s) not in taken], key=lambda s: (s['ep'], s['s']))
+    _rem_slots = [i for i in rest if i not in assign]
+    for i, s in zip(_rem_slots, _rem_top):
+        assign[i] = s; taken.add(id(s))
+else:
+    top.sort(key=lambda s: (s['ep'], s['s']))                            # story order through the fights
+    for i, s in zip(rest, top):
+        assign[i] = s; taken.add(id(s))
 
-    def shown(s, d):
-        L = s['e'] - s['s']
-        return (s['s'] + (L - d) / 2, s['s'] + (L + d) / 2) if L >= d else (s['s'], s['e'])
+
+def _shown_span(s, d):
+    L = s['e'] - s['s']
+    return (s['s'] + (L - d) / 2, s['s'] + (L + d) / 2) if L >= d else (s['s'], s['e'])
+
+
+def _track_on():
     on = {}
     for i, s in assign.items():
-        on.setdefault(s['ep'], []).append(shown(s, sd(i)))
-    free = lambda ep, a, b: all(b <= x - 0.3 or a >= y + 0.3 for x, y in on.get(ep, []))
+        d_ = (tmpl[i][1] - tmpl[i][0]) * P
+        on.setdefault(s['ep'], []).append(_shown_span(s, d_))
+    return on
 
-    def unused_piece(s, d):                                           # a part of a long shot nobody has seen yet
-        t = s['s']
-        while t + d <= s['e'] + 1e-6:
-            if free(s['ep'], t, t + d):
-                return dict(s, s=round(t, 3), e=round(t + d, 3), orig=s.get('orig', s['s']))
-            t += 0.25
+
+def _unused_piece(s, d, on, uses, max_uses=3, gap=2.0):
+    if uses.get((s['ep'], s['s']), 0) >= max_uses:
         return None
+    if DROP_STYLE and (s['e'] - s['s'] <= 3.0 or not _fight_eligible(s)):
+        return None
+    spans = on.get(s['ep'], [])
+    t = s['s']
+    while t + d <= s['e'] + 1e-6:
+        if all(t + d <= x - gap or t >= y + gap for x, y in spans):
+            return dict(s, s=round(t, 3), e=round(t + d, 3), orig=s.get('orig', s['s']))
+        t += 0.25
+    return None
+
+
+if len(assign) < n:                                                   # small pool: never show the same footage twice
+    print(f'pool short ({len(assign)}/{n}), filling with non-overlapping combat slices', flush=True)
+    sd = lambda i: (tmpl[i][1] - tmpl[i][0]) * P
+    on = _track_on()
+    free = lambda ep, a, b: all(b <= x - 0.3 or a >= y + 0.3 for x, y in on.get(ep, []))
     near = sorted((s for s in ep_all if id(s) not in taken and all(id(s) != id(p) for p in pool)),
                   key=lambda s: abs((s['s'] + s['e']) / 2 - (float(INCLUDE.rsplit('|', 2)[1]) if INCLUDE else s['s'])))
-    MAX_USES = int(os.environ.get('DROP_MAX_USES', 2)) if DROP_STYLE else 99   # one shot shows up at most twice (Gojo run
-    uses = {}                                                         # 44315756019: a Toji close-up and one silhouette 5 times each)
+    MAX_USES = int(os.environ.get('DROP_MAX_USES', 3 if DROP_STYLE else 99))
+    uses = {}
     for s in assign.values():
         uses[(s['ep'], s['s'])] = uses.get((s['ep'], s['s']), 0) + 1
     if FIN is not None:                                               # the finisher is never shown before the end
         uses[(FIN['ep'], FIN['s'])] = 10 ** 6
-    budget = 10 ** 9
-    if DROP_STYLE:                                                    # fewer repeats: 2-beat holds (3 at fast tempos) come before
-        m_, total_ = len(assign), tmpl[-1][1] - tmpl[0][0]            # reusing a shot; reuse only what the holds cannot cover
+    budget = len([x for x in range(n) if x not in assign]) if DROP_STYLE else 10 ** 9
+    if DROP_STYLE and not PRO_CUT:
+        m_, total_ = len(assign), tmpl[-1][1] - tmpl[0][0]
         hold = 3 if 3 * P <= 1.2 and m_ * 2 < total_ and m_ / max(1, -(-total_ // 2)) < 0.85 else 2
-        budget = 0 if PRO_CUT else max(0, -(-total_ // hold) - m_)    # pro cut: never show the same footage twice
-        print(f'drop style: {m_} distinct shots for {total_} beats -> holds up to {hold} beats, {budget} reused pieces allowed', flush=True)
+        budget = max(budget, -(-total_ // hold) - m_)
     for i in [x for x in range(n) if x not in assign]:
         d = sd(i); got = None
         if budget <= 0:
             break
-        for s in sorted(pool, key=lambda s: -s['impact']):            # 1. same fight, an unseen part of a long shot
-            if uses.get((s['ep'], s['s']), 0) >= MAX_USES:
-                continue
-            got = unused_piece(s, d)
+        _want_hold = tmpl[i][1] - tmpl[i][0] >= 2
+        _cands_u = sorted(pool, key=lambda s: (1 if (not _want_hold or _hold_eligible(s)) else 0, s['impact']), reverse=True)
+        for s in _cands_u:                                            # 1. same fight, a spaced >=2.0s part of a >3.0s >p70 shot
+            if DROP_STYLE:
+                got = _unused_piece(s, d, on, uses, max_uses=MAX_USES, gap=2.0)
+            elif uses.get((s['ep'], s['s']), 0) < MAX_USES:
+                spans_ = on.get(s['ep'], [])
+                t = s['s']
+                while t + d <= s['e'] + 1e-6:
+                    if all(t + d <= x - 0.3 or t >= y + 0.3 for x, y in spans_):
+                        got = dict(s, s=round(t, 3), e=round(t + d, 3), orig=s.get('orig', s['s'])); break
+                    t += 0.25
             if got:
                 uses[(s['ep'], s['s'])] = uses.get((s['ep'], s['s']), 0) + 1
                 break
-        if got is None and not CHAR_NAME and not DROP_STYLE:                             # 2. the nearest unused shot (never with a topic: it may be someone else)
+        if got is None and not CHAR_NAME and not DROP_STYLE:
             for s in near:
                 if id(s) not in taken and s['e'] - s['s'] >= min(d * 0.6, 2.0) and free(s['ep'], s['s'], s['e']):
                     got = s; taken.add(id(s))
@@ -1057,36 +1318,36 @@ if len(assign) < n:                                                   # small po
                         got.setdefault(k_, v_)
                     break
         if got is not None:
-            assign[i] = got; on.setdefault(got['ep'], []).append(shown(got, d)); budget -= 1
+            assign[i] = got; on.setdefault(got['ep'], []).append(_shown_span(got, d)); budget -= 1
     miss = [x for x in range(n) if x not in assign]
-    if miss and DROP_STYLE:                                           # 3. drop edit: hold the pace, never a long static cut
-        # 1 cut per beat for as long as the shots allow, then half-time (2 beats per cut) so no cut ever runs past
-        # ~1 s; with very few shots the holds spread evenly over the whole edit instead
-        shots_ = [assign[i] for i in sorted(assign)]
-        m = len(shots_)
-        b0, b1 = tmpl[0][0], tmpl[-1][1]
-        total = b1 - b0
-        if PRO_CUT and m * (3 if P < 0.4 else 2) < total:            # too few shots: a shorter edit, never long holds
-            total = max(m, m * (3 if P < 0.4 else 2))                # or repeats (run 72: 10 shots stretched over 41 cuts)
-            print(f'pro cut: {m} distinct shots -> edit shortened to {total} beats ({total * P:.1f}s)', flush=True)
-        if m >= total:
-            lens = [1] * total
-        elif 2 * m >= total:
-            lens = [1] * (2 * m - total) + [2] * (total - m)
-        else:
-            q, r_ = divmod(total, m)
-            lens = [q + (1 if j < r_ else 0) for j in range(m)]
-        new_t, t0 = [], b0
-        for L in lens:
-            new_t.append((t0, t0 + L)); t0 += L
-        print(f'drop style: {m} shots for {total} beats -> {lens.count(1)} single-beat cuts, then holds of '
-              f'{max(lens)} beats (no merge into long cuts)', flush=True)
-        tmpl = new_t; assign = {i: s for i, s in enumerate(shots_)}; n = len(tmpl)
+    if miss and DROP_STYLE:                                           # still short: cap merges at max_hold_beats so no cut exceeds ~2.0s
+        _max_hb_f = max(1, min(4, int(np.floor((float(os.environ.get('DROP_HOLD_MAX', 2.0)) - 0.02) / P))))
+        print(f'drop style: {len(miss)} unassigned beat slots, compacting within {_max_hb_f} beats', flush=True)
+        new_t, new_a = [], {}
+        for i in range(n):
+            if i in assign:
+                new_t.append(list(tmpl[i])); new_a[len(new_t) - 1] = assign[i]
+            elif new_t and (tmpl[i][1] - new_t[-1][0]) <= _max_hb_f:
+                new_t[-1][1] = tmpl[i][1]
+            elif new_t:
+                # re-assign from highest impact unused fight slice (gap 1.5s fallback) or shift beats
+                _fb = None
+                for s in sorted(pool, key=lambda x: -x['impact']):
+                    if s is not FIN and _fight_eligible(s):
+                        _fb = _unused_piece(s, (tmpl[i][1] - tmpl[i][0]) * P, on, uses, max_uses=MAX_USES + 2, gap=1.5)
+                        if _fb:
+                            uses[(s['ep'], s['s'])] = uses.get((s['ep'], s['s']), 0) + 1
+                            on.setdefault(_fb['ep'], []).append(_shown_span(_fb, (tmpl[i][1] - tmpl[i][0]) * P))
+                            break
+                if _fb:
+                    new_t.append(list(tmpl[i])); new_a[len(new_t) - 1] = _fb
+                else:
+                    new_t[-1][1] = tmpl[i][1]
+        tmpl = [tuple(x) for x in new_t]; assign = new_a; n = len(tmpl)
         second_drop = next((i for i, (a, b) in enumerate(tmpl) if a == 113), None)
         miss = []
-    if miss:                                                          # 3. still short: let the previous cut run longer instead
+    if miss:                                                          # 3. non-drop fallback: let the previous cut run longer
         print('merging', len(miss), 'beats into the cut before them', flush=True)
-        keep = [i for i in range(n) if i in assign]
         new_t, new_a = [], {}
         for i in range(n):
             if i in assign:
@@ -1097,15 +1358,92 @@ if len(assign) < n:                                                   # small po
         second_drop = next((i for i, (a, b) in enumerate(tmpl) if a == 113), None)
 if len(assign) < n:
     sys.exit(f'not enough shots ({len(assign)}/{n})')
+if DROP_STYLE and action_check.is_enabled() and any(_fight_eligible(s) for s in pool):
+    # Ensure non-final >=2-beat holds use top-20% action shots; split excess holds into 1-beat cuts
+    _on_h = _track_on()
+    _uses_h = {}
+    for _s in assign.values():
+        _uses_h[(_s['ep'], _s.get('orig', _s['s']))] = _uses_h.get((_s['ep'], _s.get('orig', _s['s'])), 0) + 1
+    _new_t, _new_a, _split_cnt = [], {}, 0
+    for i in range(n):
+        a, b = tmpl[i]
+        s = assign[i]
+        if i < n - 1 and (b - a) >= 2 and not _hold_eligible(s):
+            _swap_j = next((j for j in range(n - 1) if (tmpl[j][1] - tmpl[j][0]) < 2 and _hold_eligible(assign[j])), None)
+            if _swap_j is not None:
+                assign[i], assign[_swap_j] = assign[_swap_j], assign[i]
+                s = assign[i]
+        if i < n - 1 and (b - a) >= 2 and not _hold_eligible(s):
+            _fillers = []
+            for _bt_k in range(a + 1, b):
+                _pick = next((x for x in sorted(pool, key=lambda z_: -z_['impact'])
+                              if id(x) not in taken and _fight_eligible(x) and x['e'] - x['s'] >= P * 0.5), None)
+                if _pick is not None:
+                    taken.add(id(_pick))
+                else:
+                    for x in sorted(pool, key=lambda z_: -z_['impact']):
+                        if x is not FIN:
+                            _pick = _unused_piece(x, P, _on_h, _uses_h, max_uses=4, gap=2.0)
+                            if _pick is not None:
+                                _uses_h[(x['ep'], x.get('orig', x['s']))] = _uses_h.get((x['ep'], x.get('orig', x['s'])), 0) + 1
+                                _on_h.setdefault(_pick['ep'], []).append(_shown_span(_pick, P))
+                                break
+                if _pick is not None:
+                    _fillers.append((_bt_k, _pick))
+            if len(_fillers) == (b - a - 1):
+                _new_t.append((a, a + 1)); _new_a[len(_new_t) - 1] = s
+                for _bt_k, _pk in _fillers:
+                    _new_t.append((_bt_k, _bt_k + 1)); _new_a[len(_new_t) - 1] = _pk
+                _split_cnt += 1
+                continue
+        _new_t.append((a, b)); _new_a[len(_new_t) - 1] = assign[i]
+    if _split_cnt:
+        tmpl, assign, n = _new_t, _new_a, len(_new_t)
+        second_drop = next((i for i, (a, b) in enumerate(tmpl) if a == 113), None)
+        print(f'drop style: split {_split_cnt} non-top-20% holds into 1-beat cuts', flush=True)
+    # Enforce >= 80% of cuts above ep p70 act
+    _p70_share = sum(_fight_eligible(assign[i]) for i in range(n)) / max(1, n)
+    if _p70_share < 0.80:
+        _on_p = _track_on()
+        _uses_p = {}
+        for _s in assign.values():
+            _uses_p[(_s['ep'], _s.get('orig', _s['s']))] = _uses_p.get((_s['ep'], _s.get('orig', _s['s'])), 0) + 1
+        _weak_idx = sorted([i for i in range(n) if not _fight_eligible(assign[i])], key=lambda i: assign[i].get('act', 0.0))
+        _rep = 0
+        for i in _weak_idx:
+            if sum(_fight_eligible(assign[k_]) for k_ in range(n)) / max(1, n) >= 0.80:
+                break
+            d_ = (tmpl[i][1] - tmpl[i][0]) * P
+            _want_h = (i < n - 1 and tmpl[i][1] - tmpl[i][0] >= 2)
+            _cand = next((x for x in sorted(pool, key=lambda z_: -z_['impact'])
+                          if id(x) not in taken and (_hold_eligible(x) if _want_h else _fight_eligible(x))), None)
+            if _cand is not None:
+                taken.add(id(_cand))
+            else:
+                for x in sorted(pool, key=lambda z_: -z_['impact']):
+                    if x is not FIN and (not _want_h or _hold_eligible(x)):
+                        _cand = _unused_piece(x, d_, _on_p, _uses_p, max_uses=4, gap=2.0)
+                        if _cand is not None:
+                            _uses_p[(x['ep'], x.get('orig', x['s']))] = _uses_p.get((x['ep'], x.get('orig', x['s'])), 0) + 1
+                            _on_p.setdefault(_cand['ep'], []).append(_shown_span(_cand, d_))
+                            break
+            if _cand is not None:
+                assign[i] = _cand; _rep += 1
+        print(f'drop style: upgraded {_rep} cuts to > ep p70 ({sum(_fight_eligible(assign[k_]) for k_ in range(n))}/{n} = '
+              f'{sum(_fight_eligible(assign[k_]) for k_ in range(n)) / max(1, n):.0%})', flush=True)
+_hold_ok_swap = lambda i, j: (
+    (not DROP_STYLE or (tmpl[i][1] - tmpl[i][0] < 2) or _hold_eligible(assign[j]))
+    and (not DROP_STYLE or (tmpl[j][1] - tmpl[j][0] < 2) or _hold_eligible(assign[i]))
+)
 if DROP_STYLE and n > 3:                                              # pieces of one long shot never sit within 8 cuts of each other
     near_ = lambda x, y: x['ep'] == y['ep'] and x['s'] < y['e'] + 6 and y['s'] < x['e'] + 6   # (reads as a frozen hold / a repeat)
     SPACE = int(os.environ.get('DROP_REPEAT_SPACE', 8))
     clash = lambda shot, pos, skip: any(near_(shot, assign[x]) for x in range(pos - SPACE, pos + SPACE + 1)
                                         if 0 <= x < n and x != pos and x not in skip)
-    for i in range(2, n):
+    for i in range(2, n - 1):
         if any(near_(assign[i], assign[x]) for x in range(max(0, i - SPACE), i)):
-            for j in list(range(i + 1, n)) + list(range(1, i - 1)):
-                if not clash(assign[j], i, {i, j}) and not clash(assign[i], j, {i, j}):
+            for j in list(range(i + 1, n - 1)) + list(range(1, i - 1)):
+                if _hold_ok_swap(i, j) and not clash(assign[j], i, {i, j}) and not clash(assign[i], j, {i, j}):
                     assign[i], assign[j] = assign[j], assign[i]; break
     rep = sum(1 for i in range(1, n) if any(near_(assign[i], assign[x]) for x in range(max(0, i - SPACE), i)))
     print(f'drop style: {len({(s_["ep"], s_.get("orig", s_["s"])) for s_ in assign.values()})} distinct shots for {n} cuts, '
@@ -1114,13 +1452,14 @@ if DROP_STYLE and n > 2:                                              # end on t
     fin = next((i for i in range(n) if FIN is not None and assign[i] is FIN), None)
     if fin is None:
         fin = max(range(1, n), key=lambda i: assign[i]['impact'])
-    assign[fin], assign[n - 1] = assign[n - 1], assign[fin]
+    if fin != n - 1:
+        assign[fin], assign[n - 1] = assign[n - 1], assign[fin]
     _f = assign[n - 1]
     _seen = sum(1 for i in range(n - 1) if (assign[i]['ep'], assign[i].get('orig', assign[i]['s'])) == (_f['ep'], _f.get('orig', _f['s'])))
     print(f"drop style: finisher {_f['ep']} {_f['s']:.1f}s impact {_f['impact']:.3f} (top of pool "
           f"{max(s['impact'] for s in pool):.3f}), shown earlier {_seen}x", flush=True)
 if DROP_STYLE:
-    _d = len({(s_['ep'], s_.get('orig', s_['s'])) for s_ in assign.values()})
+    _d = len({(s_['ep'], s_.get('orig', s_["s"])) for s_ in assign.values()})
     print(f'drop style: distinct shots per cut {_d}/{n} = {_d / max(1, n):.0%} (target >= 85%), impact gate p{purity_pct:.0f}', flush=True)
 impact_cut = np.percentile([s['impact'] for s in pool], 85)
 if DROP_STYLE and PRO_CUT and n > 4:                                  # shot flow: two look-alike frames back to back read as a
@@ -1135,7 +1474,7 @@ if DROP_STYLE and PRO_CUT and n > 4:                                  # shot flo
     for i in range(1, n - 1):
         if _alike(assign[i - 1], assign[i]):
             for j in range(i + 1, n - 1):
-                if not _alike(assign[i - 1], assign[j]) and not _alike(assign[j], assign[i + 1] if i + 1 != j else assign[i]):
+                if _hold_ok_swap(i, j) and not _alike(assign[i - 1], assign[j]) and not _alike(assign[j], assign[i + 1] if i + 1 != j else assign[i]):
                     assign[i], assign[j] = assign[j], assign[i]; _sw += 1; break
     print(f'pro cut: shot flow swapped {_sw} look-alike neighbours', flush=True)
 
@@ -1259,13 +1598,35 @@ for k_, (a, b) in enumerate(tmpl):
         pass                                                          # no fade to black: a hard last cut loops back into the talk
     elif k_ == n - 1:
         fd = min(0.6, dur * 0.5); vf += f',fade=out:st={max(0.0, dur - fd):.2f}:d={fd:.2f}'
-    plan.append(dict(beats=[a, b], ep=s['ep'], start=round(st, 3), fx=fx, speed=round(spd, 3), cx=round(cx_, 3), ramp=ramp_))
+    plan.append(dict(beats=[a, b], ep=s['ep'], start=round(st, 3), dur=round(dur, 3), fx=fx, speed=round(spd, 3), cx=round(cx_, 3), ramp=ramp_,
+                     act=round(float(s.get('act', 0.0)), 4), ep_act_p70=round(float(s.get('ep_act_p70', 0.0)), 4),
+                     ep_act_p80=round(float(s.get('ep_act_p80', 0.0)), 4), card=bool(s.get('card', False)), ban_drop=s.get('ban_drop')))
     jobs.append(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{st:.3f}', '-i', SRC(s['ep']), '-an',
                  '-vf', vf, '-frames:v', str(nf), '-r', str(FPS), '-fps_mode', 'cfr',
                  '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', f'segfx/{k_:03d}.mp4'])
 json.dump(dict(pick=PICK, anime=series, song=song, episodes=eps, tempo=tempo, song_start=song_start, drop_t=drop_t,
                style='drop' if DROP_STYLE else 'template', impact_pct=purity_pct, character=CHAR_NAME, plan=plan),
           open('work/edit_plan.json', 'w'), indent=1)
+_cz_path = 'work/credit_zones.json'
+try:
+    _cz = json.load(open(_cz_path)) if os.path.exists(_cz_path) else {}
+except Exception:
+    _cz = {}
+for _e in set(eps) | {p['ep'] for p in plan}:
+    _zs = list(_cz.get(_e) or [])
+    _op_z = hist.get('openings2', {}).get(_e) or []
+    if _op_z and not isinstance(_op_z[0], list):
+        _op_z = [_op_z]
+    for _z in _op_z:
+        if _z not in _zs:
+            _zs.append(_z)
+    for _ce, _ca, _cb in CREDITS:
+        if _ce == _e:
+            _zpair = [float(_ca), float(_cb)]
+            if _zpair not in _zs:
+                _zs.append(_zpair)
+    _cz[_e] = _zs
+json.dump(_cz, open(_cz_path, 'w'), indent=1)
 
 
 def run(c):
