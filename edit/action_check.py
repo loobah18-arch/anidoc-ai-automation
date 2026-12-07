@@ -19,20 +19,23 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 ACTION_PROMPTS = [
-    'a sword slash',
-    'a glowing energy attack',
-    'an explosion with debris',
-    'a high-speed punch',
-    'a magic technique with fire, water or lightning',
-    'a character leaping to attack',
-    'a character bleeding in battle',
+    'a dynamic anime sword or weapon slash with motion trails',
+    'a glowing anime energy blast or cursed technique impact',
+    'an explosive combat clash with sparks, shockwaves and flying debris',
+    'a high-speed anime punch, kick or mid-air lunge attack',
+    'an anime battle technique unleashing fire, water, lightning or aura',
+    'an anime fighter charging forward through the air to strike',
+    'a dramatic close-up of an anime fighter powering up with fierce glowing eyes',
 ]
 
 NON_ACTION_PROMPTS = [
     'two characters calmly talking',
     'a character standing still',
+    'a character standing with arms crossed staring calmly',
     'a landscape with no people',
     'a close-up of a character eating or smiling',
+    'a wounded character lying motionless on the ground',
+    'a wide shot with a tiny distant figure in empty sky or ground',
     'a dark blank frame or title card',
     'a screen of japanese text',
     'vertical japanese writing over a blue sky',
@@ -43,20 +46,39 @@ NON_ACTION_PROMPTS = [
     'a character sitting by a campfire',
     'a group standing and listening',
     'a close-up of a hand',
+    'a close-up of feet, shoes or lower legs',
     'a person seen from behind on a sofa',
     'a plain bright yellow screen',
 ]
 
 # Post-drop visual bans (scored from the same image embeddings at negligible cost).
 BAN_PROMPTS = {
-    'hand': 'a close-up of a hand',
-    'back': 'a character seen from behind or the back of a head',
-    'scenery': 'an empty landscape or scenery with no people',
+    'hand': 'a close-up of a hand or fingers gripping a weapon hilt without fighting',
+    'limb': 'a close-up of feet, shoes, sandals or trouser legs on the ground',
+    'back': 'a character seen purely from behind or the back of a head',
+    'scenery': 'an empty landscape, beach or scenery with no prominent character',
+    'distant': 'a very wide shot with a tiny distant dot figure in empty sky or sand',
+    'aftermath': 'an injured character lying motionless or slumped in blood on the floor',
+    'pose': 'a character standing still facing the camera without aura or combat motion',
     'crying': 'a close-up of a character crying with tears',
+    'clutter': 'a dark muddy blurry frame of unreadable shadows and abstract shapes',
 }
 
+HERO_PROMPTS = [
+    'an iconic medium or close-up shot of an anime fighter unleashing glowing power or aura',
+    'a sharp dynamic anime combat frame with a clearly visible fighter lunging or slashing',
+    'a dramatic close-up of an intense anime warrior surrounded by bright elemental sparks or energy',
+]
+
+WEAK_EDIT_PROMPTS = [
+    'a tiny distant figure lost in a vast empty beach, desert or sky',
+    'a close-up of disembodied feet, legs or a stationary hand',
+    'a dark murky cluttered frame hard to make out on a small screen',
+    'a motionless character lying on the ground or standing calmly looking at the camera',
+]
+
 PROMPT_SIG = hashlib.sha1(
-    json.dumps([ACTION_PROMPTS, NON_ACTION_PROMPTS, BAN_PROMPTS], sort_keys=True).encode()
+    json.dumps([ACTION_PROMPTS, NON_ACTION_PROMPTS, BAN_PROMPTS, HERO_PROMPTS, WEAK_EDIT_PROMPTS], sort_keys=True).encode()
 ).hexdigest()[:12]
 
 CACHE_PATH = os.path.join(HERE, 'work', 'action_cache.json')
@@ -83,7 +105,9 @@ def _text_embeddings():
         tn = charvis.embed_text(NON_ACTION_PROMPTS)
         ban_keys = list(BAN_PROMPTS.keys())
         tb = charvis.embed_text([BAN_PROMPTS[k] for k in ban_keys])
-        _TEXT_EMB = (ta, tn, ban_keys, tb)
+        th = charvis.embed_text(HERO_PROMPTS)
+        tw = charvis.embed_text(WEAK_EDIT_PROMPTS)
+        _TEXT_EMB = (ta, tn, ban_keys, tb, th, tw)
     return _TEXT_EMB
 
 
@@ -196,21 +220,25 @@ def score_frames(src: str, times: list[float], cmax: float | None = None,
         ims = _extract_frames(src, [m[1] for m in missing])
         valid = [(m, im) for m, im in zip(missing, ims) if im is not None]
         if valid:
-            ta, tn, ban_keys, tb = _text_embeddings()
+            ta, tn, ban_keys, tb, th, tw = _text_embeddings()
             E = charvis.embed_images([im for _, im in valid], batch=48)
             sa = (E @ ta.T).max(axis=1)
             sn = (E @ tn.T).max(axis=1)
+            sh = (E @ th.T).max(axis=1)
+            sw = (E @ tw.T).max(axis=1)
             sb_mat = E @ tb.T
             for row, ((idx, t_val, ck), _) in enumerate(valid):
                 max_a = float(sa[row])
                 max_n = float(sn[row])
                 act = max_a - max_n
+                hero = float(sh[row] - sw[row])
                 b_idx = int(np.argmax(sb_mat[row]))
                 max_ban = float(sb_mat[row, b_idx])
                 ban_kind = ban_keys[b_idx] if (max_ban - max_a) >= bmarg else ''
                 rec = dict(
                     t=round(t_val, 3),
                     act=round(act, 5),
+                    hero=round(hero, 5),
                     max_act=round(max_a, 5),
                     max_non=round(max_n, 5),
                     ban_score=round(max_ban - max_a, 5),
@@ -233,7 +261,7 @@ def shot_sample_times(s: float, e: float) -> list[float]:
 
 def score_shots(shots: list[dict], src_fn, cmax: float | None = None,
                 cache_path: str = CACHE_PATH, log=print) -> list[dict]:
-    """Attach `act`, `act_min`, `card`, `ban_drop`, `ban_kind` to each shot dict."""
+    """Attach `act`, `act_min`, `hero`, `hero_min`, `card`, `ban_drop`, `ban_kind`, `ban_score` to each shot."""
     if not shots:
         return shots
     cmax = card_max() if cmax is None else float(cmax)
@@ -241,9 +269,12 @@ def score_shots(shots: list[dict], src_fn, cmax: float | None = None,
         for s in shots:
             s.setdefault('act', 0.0)
             s.setdefault('act_min', 0.0)
+            s.setdefault('hero', 0.0)
+            s.setdefault('hero_min', 0.0)
             s.setdefault('card', False)
             s.setdefault('ban_drop', False)
             s.setdefault('ban_kind', '')
+            s.setdefault('ban_score', -1.0)
         return shots
 
     by_ep = {}
@@ -264,16 +295,22 @@ def score_shots(shots: list[dict], src_fn, cmax: float | None = None,
             if not vals:
                 sh['act'] = 0.0
                 sh['act_min'] = 0.0
+                sh['hero'] = 0.0
+                sh['hero_min'] = 0.0
                 sh['card'] = False
                 sh['ban_drop'] = False
                 sh['ban_kind'] = ''
+                sh['ban_score'] = -1.0
                 continue
             acts = [v['act'] for v in vals]
+            heroes = [float(v.get('hero', 0.0)) for v in vals]
             sh['act'] = float(np.mean(acts))
             sh['act_min'] = float(min(acts))
+            sh['hero'] = float(np.mean(heroes))
+            sh['hero_min'] = float(min(heroes))
             sh['card'] = any(v['card'] for v in vals)
             bans = [v for v in vals if v.get('ban_kind')]
-            # Ban post-drop when majority/all sampled frames read as hand/back/scenery/crying
+            # Ban post-drop when majority/all sampled frames read as non-hero/weak-composition
             # OR any frame strongly reads as one while mean act is not clearly high combat.
             strong_ban = max(vals, key=lambda v: v['ban_score'])
             sh['ban_drop'] = bool(
@@ -376,6 +413,210 @@ def calibrate(ep_codes: list[str]) -> None:
                 print(f'Focus {label} ({len(sub)} shots):', flush=True)
                 for sh in sub[:35]:
                     print(f"  {sh['s']:7.1f}-{sh['e']:7.1f}s act={sh['act']:+.4f} min={sh['act_min']:+.4f} card={sh['card']} ban={sh.get('ban_kind') or '-'}({sh.get('ban_score',0):+.3f})", flush=True)
+
+
+def _z(vals: list[float]) -> np.ndarray:
+    arr = np.asarray(vals, dtype=float)
+    if arr.size == 0:
+        return arr
+    return (arr - arr.mean()) / (arr.std() + 1e-6)
+
+
+def expand_fight_scene(
+    ep_shots: list[dict],
+    ia: float,
+    ib: float,
+    ep_p70: float,
+    min_need: int = 48,
+    init_maxpad: int = 120,
+    wide_maxpad: int = 210,
+    act_min: float = 0.025,
+    best_win_bounds: tuple[float, float] | None = None,
+) -> tuple[list[dict], int, str]:
+    """Expand an episode fight window cleanly without starving the impact pool.
+
+    Prefers high-action non-banned shots within [ia - pad, ib + pad]. If that leaves too
+    few shots for meaningful top-percent curation, bridges connected fight blocks in the
+    same episode (gap <= 45s) and same-episode peak action shots before relaxing bans.
+    """
+    if not ep_shots:
+        return [], 0, 'empty'
+
+    cmax = card_max()
+    thr = max(float(ep_p70), float(act_min))
+    clean_fight = lambda s: (
+        not s.get('ban_drop')
+        and s.get('act', 0.0) >= thr
+        and s.get('act_min', s.get('act', 0.0)) >= cmax
+    )
+
+    scene, final_pad = [], 0
+    for pad in range(0, int(init_maxpad) + 1, 30):
+        scene = [
+            s for s in ep_shots
+            if s['s'] >= ia - pad and s['e'] <= ib + pad and clean_fight(s)
+        ]
+        final_pad = pad
+        if len(scene) >= min_need:
+            return scene, final_pad, 'local-pad'
+
+    for pad in range(final_pad + 30, int(wide_maxpad) + 1, 30):
+        scene = [
+            s for s in ep_shots
+            if s['s'] >= ia - pad and s['e'] <= ib + pad and clean_fight(s)
+        ]
+        final_pad = pad
+        if len(scene) >= min_need:
+            return scene, final_pad, 'wide-pad'
+
+    # Still thin: absorb contiguous fight blocks connected to the window or best_win.
+    seen = {id(s) for s in scene}
+    hot = sorted((s for s in ep_shots if clean_fight(s) and s.get('hero', 0.0) >= -0.025), key=lambda x: x['s'])
+    blocks = []
+    for s in hot:
+        if blocks and s['s'] - blocks[-1][1] <= 45.0:
+            blocks[-1][1] = max(blocks[-1][1], s['e'])
+            blocks[-1][2].append(s)
+        else:
+            blocks.append([s['s'], s['e'], [s]])
+    w_lo, w_hi = ia - final_pad, ib + final_pad
+    bw_lo, bw_hi = best_win_bounds if best_win_bounds else (ia, ib)
+    note = 'wide-pad'
+    for ba, bb, bs in blocks:
+        touches_talk = bb >= w_lo and ba <= w_hi
+        touches_bw = bb >= bw_lo and ba <= bw_hi
+        if touches_talk or touches_bw:
+            for s in bs:
+                if id(s) not in seen:
+                    scene.append(s)
+                    seen.add(id(s))
+            note = 'bridged-fight'
+
+    # If still under target, take remaining clean peak action shots from the same episode.
+    target_floor = max(28, int(round(min_need * 0.75)))
+    if len(scene) < target_floor:
+        extra = [s for s in hot if id(s) not in seen]
+        extra.sort(key=lambda s: (s.get('act', 0.0) + max(-0.05, s.get('hero', 0.0))), reverse=True)
+        for s in extra:
+            scene.append(s)
+            seen.add(id(s))
+            note = 'ep-clean-fight'
+            if len(scene) >= min_need:
+                break
+
+    # Thin constrained safety: only relax bans inside window if clean shots < 18.
+    if len(scene) < 18:
+        soft = [
+            s for s in ep_shots
+            if id(s) not in seen
+            and s['s'] >= ia - final_pad and s['e'] <= ib + final_pad
+            and (s.get('act', 0.0) > ep_p70 or (ia <= s['s'] and s['e'] <= ib))
+        ]
+        soft.sort(key=lambda s: (not s.get('ban_drop'), -s.get('ban_score', 0.0), s.get('act', 0.0) + s.get('hero', 0.0)), reverse=True)
+        for s in soft:
+            scene.append(s)
+            seen.add(id(s))
+            note = 'soft-fallback'
+            if len(scene) >= 24:
+                break
+
+    scene.sort(key=lambda s: s['s'])
+    return scene, final_pad, note
+
+
+def select_impact_pool(
+    pool: list[dict],
+    impact_pct: float = 85.0,
+    constrained: bool = False,
+    min_keep: int = 18,
+    soft_ban_floor: int = 12,
+) -> tuple[list[dict], float, str]:
+    """Filter banned shots cleanly and enforce an actual top-fraction impact cut."""
+    if not pool:
+        return [], 0.0, 'empty'
+
+    clean = [s for s in pool if not s.get('ban_drop')]
+    if len(clean) >= soft_ban_floor:
+        work = clean
+        mode = 'clean'
+    else:
+        banned = sorted(
+            (s for s in pool if s.get('ban_drop')),
+            key=lambda s: (s.get('ban_score', 0.0), -(s.get('act', 0.0) + s.get('hero', 0.0))),
+        )
+        need = max(0, min(len(pool), soft_ban_floor) - len(clean))
+        work = clean + banned[:need]
+        mode = f'clean+{need}soft'
+
+    if len(work) <= min_keep:
+        lo = min((s.get('impact', 0.0) for s in work), default=0.0)
+        return work, float(lo), mode
+
+    pct = min(float(impact_pct), 50.0) if constrained else float(impact_pct)
+    gate = float(np.percentile([s.get('impact', 0.0) for s in work], pct))
+    gated = [s for s in work if s.get('impact', 0.0) >= gate]
+    if len(gated) >= min_keep:
+        return gated, gate, f'{mode}-p{pct:.0f}'
+
+    # Percentile yielded fewer than min_keep (e.g. pool ~29): take top max(min_keep, 60%) instead of aborting!
+    keep_n = max(min_keep, int(round(len(work) * 0.60)))
+    keep_n = min(keep_n, len(work))
+    ranked = sorted(work, key=lambda s: s.get('impact', 0.0), reverse=True)
+    kept = ranked[:keep_n]
+    eff_gate = float(kept[-1].get('impact', 0.0)) if kept else gate
+    return kept, eff_gate, f'{mode}-top{keep_n}'
+
+
+def select_finisher(candidates: list[dict], card_max_val: float | None = None) -> dict | None:
+    """Choose the climax final shot prioritizing visual hero framing + dynamic combat over pan noise."""
+    if not candidates:
+        return None
+    cmax = card_max() if card_max_val is None else float(card_max_val)
+
+    non_ban = [s for s in candidates if not s.get('ban_drop')]
+    pool = non_ban or list(candidates)
+
+    consistent = [s for s in pool if s.get('act_min', s.get('act', 0.0)) >= cmax]
+    if consistent:
+        pool = consistent
+
+    if len(pool) >= 4:
+        hero_cut = min(0.0, float(np.percentile([s.get('hero', 0.0) for s in pool], 35)))
+        hero_cands = [s for s in pool if s.get('hero', 0.0) >= hero_cut]
+        if hero_cands:
+            pool = hero_cands
+
+        mot_cut = float(np.percentile([s.get('motion', 0.0) for s in pool], 25))
+        kin = [s for s in pool if s.get('motion', 0.0) >= mot_cut]
+        if kin:
+            pool = kin
+
+    if len(pool) == 1:
+        return pool[0]
+
+    hz = _z([s.get('hero', 0.0) for s in pool])
+    az = _z([s.get('act', 0.0) for s in pool])
+    amz = _z([s.get('act_min', s.get('act', 0.0)) for s in pool])
+    sz = _z([s.get('sat', 0.0) for s in pool])
+    iz = _z([s.get('impact', 0.0) for s in pool])
+    scores = 1.25 * hz + 0.90 * az + 0.30 * amz + 0.25 * sz + 0.40 * iz
+    return pool[int(np.argmax(scores))]
+
+
+def ordered_slice_offsets(s_start: float, s_end: float, dur: float, pk_t: float | None = None, step: float = 0.25) -> list[float]:
+    """Return candidate slice starts within [s_start, s_end - dur], ordered closest to peak action pk_t."""
+    if s_end - s_start < dur - 1e-6:
+        return []
+    pk = (s_start + s_end) / 2.0 if pk_t is None else float(pk_t)
+    lead = min(0.08, dur * 0.3)
+    target_st = min(max(pk - lead, s_start), s_end - dur)
+    starts = []
+    t = float(s_start)
+    while t + dur <= s_end + 1e-6:
+        starts.append(round(t, 3))
+        t += step
+    starts.sort(key=lambda x: abs(x - target_st))
+    return starts
 
 
 if __name__ == '__main__':

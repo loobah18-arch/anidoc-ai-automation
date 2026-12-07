@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "edit"))
 
 import meta_utils as mu
+import action_check
 import edit.gate as gate
 
 
@@ -308,6 +309,50 @@ class TestEditQualityV2(unittest.TestCase):
             self.assertEqual(gate.c_captions(str(p_face), lines_meta=bad_face_meta)["status"], "fail")
             good_face_meta = [{"t": "Hello", "y": 1100, "h": 112, "face_box": [300, 750, 260, 260]}]
             self.assertEqual(gate.c_captions(str(p_face), lines_meta=good_face_meta)["status"], "pass")
+
+    def test_scene_selection_and_finisher_quality(self):
+        # 1. expand_fight_scene bridges connected episode fight shots when 210s radius is starved (< 48 shots)
+        ep_shots = []
+        # 20 clean shots inside 980..1150 (within 210s of talk 1177..1198)
+        for idx in range(20):
+            t0 = 985.0 + idx * 7.5
+            ep_shots.append({"ep": "jujutsu-kaisen:S2E14", "s": t0, "e": t0 + 2.0, "act": 0.04, "act_min": 0.03, "hero": 0.02, "ban_drop": False})
+        # 30 more connected fight shots earlier in the battle (620..945, gaps <= 40s)
+        for idx in range(30):
+            t0 = 620.0 + idx * 10.5
+            ep_shots.append({"ep": "jujutsu-kaisen:S2E14", "s": t0, "e": t0 + 2.5, "act": 0.05, "act_min": 0.04, "hero": 0.04, "ban_drop": False})
+        # Weak banned shots inside radius must be ignored cleanly
+        ep_shots.append({"ep": "jujutsu-kaisen:S2E14", "s": 1160.5, "e": 1162.5, "act": 0.03, "act_min": 0.02, "hero": -0.05, "ban_drop": True, "ban_kind": "distant"})
+
+        scene, _, note = action_check.expand_fight_scene(
+            ep_shots, ia=1177.4, ib=1197.6, ep_p70=0.022, min_need=48, init_maxpad=120, wide_maxpad=210, act_min=0.025
+        )
+        self.assertGreaterEqual(len(scene), 48)
+        self.assertTrue(all(not s.get("ban_drop") for s in scene))
+        self.assertIn(note, ("bridged-fight", "ep-clean-fight"))
+
+        # 2. select_impact_pool must NEVER abort when len(pool) ~ 29 and percentile < min_keep (old 29-of-30 bug)
+        small_pool = [
+            {"s": float(i), "impact": float(i), "act": 0.04, "hero": 0.01, "ban_drop": False}
+            for i in range(29)
+        ]
+        kept, _, _ = action_check.select_impact_pool(small_pool, impact_pct=85.0, constrained=True, min_keep=18)
+        self.assertEqual(len(kept), 18)
+        self.assertGreaterEqual(min(s["impact"] for s in kept), 11.0)
+
+        # 3. select_finisher must reject distant low-hero bright pan noise in favor of iconic combat sakuga
+        cands = [
+            {"s": 1160.5, "impact": 2.35, "act": 0.04, "act_min": 0.02, "hero": -0.04, "sat": 60.0, "motion": 25.0, "ban_drop": False},
+            {"s": 1220.0, "impact": 1.85, "act": 0.08, "act_min": 0.06, "hero": 0.07, "sat": 85.0, "motion": 18.0, "ban_drop": False},
+            {"s": 1180.0, "impact": 1.60, "act": 0.03, "act_min": -0.01, "hero": -0.03, "sat": 50.0, "motion": 2.0, "ban_drop": True},
+        ]
+        fin = action_check.select_finisher(cands)
+        self.assertEqual(fin["s"], 1220.0)
+
+        # 4. ordered_slice_offsets centers slices nearest pk_t instead of boring shot start
+        offs = action_check.ordered_slice_offsets(100.0, 106.0, dur=1.0, pk_t=104.2, step=0.25)
+        self.assertTrue(offs)
+        self.assertLess(abs(offs[0] - 104.12), 0.35)
 
 
 if __name__ == "__main__":

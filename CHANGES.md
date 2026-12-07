@@ -6,7 +6,8 @@ Summary of pipeline fixes addressing all 19 quality issues identified in runs 74
 - Added `edit/action_check.py` using the shared `ViT-B-32` (`charvis.model()`) CLIP model to score shots and frames against calibrated combat/aura vs. calm/title-card/credits prompts.
 - Added post-drop `BAN_PROMPTS` (`back`, `hand`, `crying`, `scenery`) so passive close-ups and backs are excluded before cut selection.
 - Added disk caching (`edit/work/action_cache.json`) keyed by `(ep, s, e)` and a `--calibrate` CLI mode.
-- Integrated `action_check` into `edit/auto.py` impact scoring (`+ ACTION_WEIGHT * z(act)`), pre-drop card removal (`act < CARD_MAX`), and `ep_act_p70` / `ep_act_p80` thresholds.
+- Added `expand_fight_scene`, `select_impact_pool`, `select_finisher`, and `ordered_slice_offsets` in `edit/action_check.py` (used by `edit/auto.py`) with `HERO_PROMPTS`/`WEAK_EDIT_PROMPTS` and expanded `BAN_PROMPTS` (`limb`, `distant`, `aftermath`, `pose`, `clutter`) to bridge starved same-episode fight windows, prevent impact-gate bypass on ~30-shot pools, avoid distant specks/limbs/static stares, center sub-slices on `pk_t`, and pick iconic close/medium hero finishers (`HERO_WEIGHT=0.75`, `ACTION_WEIGHT=0.85`).
+- Updated `convo.py` `SAME_FIGHT_SHOTS=48` / `SAME_FIGHT_MAXPAD=120` and upgraded `auto.py` 480x270 readability filter for dark smudged frames and static non-human poses.
 
 ## 2. Same-Fight Guard & Episode Fallback (`edit/auto.py`, `edit/convo.py`)
 - In `SAME_FIGHT` mode, `auto.py` compares `talk +/- 60s` against every 120s window (step 10s, `>= 12` shots) using better-half `act` scores.

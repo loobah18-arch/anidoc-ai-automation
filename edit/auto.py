@@ -379,18 +379,24 @@ ep_all = list(allshots)
 CHAR_NAME = os.environ.get('CHAR_NAME', '')
 ACTION_GAP = float(os.environ.get('ACTION_GAP', 0.015))
 FIGHT_WIN_MIN_ACT = float(os.environ.get('FIGHT_WIN_MIN_ACT', 0.045))
-ACTION_WEIGHT = float(os.environ.get('ACTION_WEIGHT', 0.6))
+ACTION_WEIGHT = float(os.environ.get('ACTION_WEIGHT', 0.85))
+HERO_WEIGHT = float(os.environ.get('HERO_WEIGHT', 0.75))
 FALLBACK_EPS = [e for e in os.environ.get('FALLBACK_EPS', '').split(',') if e and e in EPISODES]
 FALLBACK_CHAR_NAME = os.environ.get('FALLBACK_CHAR_NAME', '').strip()
 FALLBACK_CHAR_SLUG = os.environ.get('FALLBACK_CHAR_SLUG', '').strip()
 FALLBACK_AUTO_WINS = {}
 
+_best_win_bounds = None
 if INCLUDE and action_check.is_enabled():
     iep, ia, ib = INCLUDE.rsplit('|', 2)
     ia, ib = float(ia), float(ib)
     ep_shots = [s for s in allshots if s['ep'] == iep]
     talk_win_shots = [s for s in ep_shots if s['e'] >= ia - 60 and s['s'] <= ib + 60]
     talk_act = _better_half_act(talk_win_shots)
+    _talk_clean = sum(
+        not s.get('ban_drop') and s.get('act', 0.0) >= max(ep_act_p70.get(iep, 0.0), float(os.environ.get('GATE_ACT_MIN', 0.025)))
+        for s in talk_win_shots
+    )
     best_win = None
     if ep_shots:
         s_min = int(min(s['s'] for s in ep_shots))
@@ -401,6 +407,8 @@ if INCLUDE and action_check.is_enabled():
                 bh = _better_half_act(ws)
                 if best_win is None or bh > best_win[0]:
                     best_win = (bh, w0, w0 + 120, ws)
+    if best_win is not None:
+        _best_win_bounds = (float(best_win[1]), float(best_win[2]))
     bw_score = best_win[0] if best_win else -1.0
     bw_p70_cnt = sum(s['act'] > ep_act_p70.get(iep, 0.0) for s in (best_win[3] if best_win else []))
     has_real_fight = (
@@ -447,35 +455,50 @@ if INCLUDE and action_check.is_enabled():
                 if not FALLBACK_AUTO_WINS:
                     FALLBACK_AUTO_WINS = _series_auto_windows(series, exclude_ep=iep)
                 print(f'same-fight fallback -> series auto fight windows {sorted(FALLBACK_AUTO_WINS) or eps}', flush=True)
-    elif best_win is not None and bw_score > talk_act + ACTION_GAP:
+    elif best_win is not None and (
+        bw_score > talk_act + ACTION_GAP
+        or (bw_score > talk_act and bw_score >= FIGHT_WIN_MIN_ACT and _talk_clean < 18)
+    ):
         _, bw0, bw1, _ = best_win
         print(
             f'same-fight guard: {iep} best 120s window {bw0}-{bw1}s (act={bw_score:+.4f}) beats '
-            f'talk+/-60s (act={talk_act:+.4f}) by {bw_score - talk_act:+.4f} > {ACTION_GAP:.3f} -> using {bw0}-{bw1}s',
+            f'talk+/-60s (act={talk_act:+.4f}, clean={_talk_clean}) -> using {bw0}-{bw1}s',
             flush=True,
         )
         INCLUDE = f'{iep}|{bw0:.1f}|{bw1:.1f}'
     else:
         print(
             f'same-fight guard: keeping talk window {iep} {ia:.0f}-{ib:.0f}s '
-            f'(talk act={talk_act:+.4f}, best 120s act={bw_score:+.4f})',
+            f'(talk act={talk_act:+.4f}, clean={_talk_clean}, best 120s act={bw_score:+.4f})',
             flush=True,
         )
 
 if INCLUDE:                                                           # widen around the scene only as far as needed
     iep, ia, ib = INCLUDE.rsplit('|', 2); ia, ib = float(ia), float(ib)
-    for pad in range(0, int(os.environ.get('INCLUDE_MAXPAD', 420)) + 1, 30):
-        scene = [s for s in allshots if s['ep'] == iep and s['s'] >= ia - pad and s['e'] <= ib + pad
-                 and (pad == 0 or s.get('act', 0.0) > ep_act_p70.get(iep, -9.0) or (ia <= s['s'] and s['e'] <= ib))]
-        if len(scene) >= int(os.environ.get('INCLUDE_NEED', 45)):
-            break
-    if DROP_STYLE and PRO_CUT and len(scene) < int(os.environ.get('INCLUDE_MIN', 60)):
-        for pad in range(pad + 30, int(os.environ.get('INCLUDE_WIDEPAD', 210)) + 1, 30):
+    if action_check.is_enabled():
+        _ep_only = [s for s in allshots if s['ep'] == iep]
+        scene, pad, _win_mode = action_check.expand_fight_scene(
+            _ep_only, ia, ib, ep_act_p70.get(iep, -9.0),
+            min_need=int(os.environ.get('INCLUDE_MIN', os.environ.get('INCLUDE_NEED', 48))),
+            init_maxpad=int(os.environ.get('INCLUDE_MAXPAD', 120)),
+            wide_maxpad=int(os.environ.get('INCLUDE_WIDEPAD', 210)),
+            act_min=float(os.environ.get('GATE_ACT_MIN', 0.025)),
+            best_win_bounds=_best_win_bounds,
+        )
+        print(f'scene shots {len(scene)} ({_win_mode}, pad {pad} s) of {INCLUDE}', flush=True)
+    else:
+        for pad in range(0, int(os.environ.get('INCLUDE_MAXPAD', 420)) + 1, 30):
             scene = [s for s in allshots if s['ep'] == iep and s['s'] >= ia - pad and s['e'] <= ib + pad
-                     and (s.get('act', 0.0) > ep_act_p70.get(iep, -9.0) or (ia <= s['s'] and s['e'] <= ib))]
-            if len(scene) >= int(os.environ.get('INCLUDE_MIN', 60)):
+                     and (pad == 0 or s.get('act', 0.0) > ep_act_p70.get(iep, -9.0) or (ia <= s['s'] and s['e'] <= ib))]
+            if len(scene) >= int(os.environ.get('INCLUDE_NEED', 45)):
                 break
-    print('scene shots', len(scene), 'within', pad, 's of', INCLUDE, flush=True)
+        if DROP_STYLE and PRO_CUT and len(scene) < int(os.environ.get('INCLUDE_MIN', 60)):
+            for pad in range(pad + 30, int(os.environ.get('INCLUDE_WIDEPAD', 210)) + 1, 30):
+                scene = [s for s in allshots if s['ep'] == iep and s['s'] >= ia - pad and s['e'] <= ib + pad
+                         and (s.get('act', 0.0) > ep_act_p70.get(iep, -9.0) or (ia <= s['s'] and s['e'] <= ib))]
+                if len(scene) >= int(os.environ.get('INCLUDE_MIN', 60)):
+                    break
+        print('scene shots', len(scene), 'within', pad, 's of', INCLUDE, flush=True)
     allshots = scene
 
 # ---------------------------------------------------------------- 4. filter used shots
@@ -498,8 +521,18 @@ def z(v):
 
 M, P_, C, S, B = (z([s[k] for s in pool]) for k in ('motion', 'peak', 'contrast', 'sat', 'bright'))
 Az_pool = z([s.get('act', 0.0) for s in pool]) if action_check.is_enabled() else np.zeros(len(pool))
+Az_min_pool = z([s.get('act_min', s.get('act', 0.0)) for s in pool]) if action_check.is_enabled() else np.zeros(len(pool))
+Hz_pool = z([s.get('hero', 0.0) for s in pool]) if action_check.is_enabled() else np.zeros(len(pool))
+_cmax_imp = action_check.card_max()
 for i, s in enumerate(pool):
-    s['impact'] = float(0.55 * M[i] + 0.35 * P_[i] + 0.25 * C[i] + 0.2 * S[i] + 0.15 * min(B[i], 1.0) + ACTION_WEIGHT * Az_pool[i])
+    s['impact'] = float(
+        0.40 * M[i] + 0.35 * P_[i] + 0.20 * C[i] + 0.25 * S[i] + 0.05 * min(B[i], 0.5)
+        + ACTION_WEIGHT * Az_pool[i] + 0.25 * Az_min_pool[i] + HERO_WEIGHT * Hz_pool[i]
+    )
+    if action_check.is_enabled() and s.get('act_min', s.get('act', 0.0)) < _cmax_imp:
+        s['impact'] -= 0.35
+    if s.get('ban_drop'):
+        s['impact'] -= 1.0
     s['calm'] = float(-0.6 * abs(M[i] + 0.3) + 0.4 * C[i] + 0.3 * S[i] + 0.3 * min(2.5, s['e'] - s['s']))
 for s in pool:
     if s.get('reused'):
@@ -520,12 +553,10 @@ if DROP_STYLE:                                                        # action o
             non_ban = [s for s in pool if not s.get('ban_drop')]
             if len(non_ban) >= 8:
                 pool = non_ban
-    if len(pool) > 24:
-        gate = float(np.percentile([s['impact'] for s in pool], min(IMPACT_PCT, 50.0) if (INCLUDE or len(pool) < len(full_pool)) else IMPACT_PCT))
-        gated = [s for s in pool if s['impact'] >= gate]
-        if len(gated) >= 18:
-            pool = gated
-        print(f'drop style: impact gate = {gate:.3f}, {len(pool)} of {len(full_pool)} shots pass', flush=True)
+    pool, gate, _imp_mode = action_check.select_impact_pool(
+        pool, IMPACT_PCT, constrained=bool(INCLUDE or len(pool) < len(full_pool)), min_keep=18, soft_ban_floor=12,
+    )
+    print(f'drop style: impact gate = {gate:.3f} ({_imp_mode}), {len(pool)} of {len(full_pool)} shots pass', flush=True)
 
 # ---------------------------------------------------------------- 4b. keep only shots where the topic character is on screen, fighting
 _PROMPTS_ADDED = []
@@ -1035,12 +1066,13 @@ elif CHAR_NAME:
     except Exception as ex:                                           # fail-safe: motion-only picks
         print('character filter failed, motion-only picks:', ex, flush=True)
 
-if DROP_STYLE:                                                        # talking heads: a big still face is never a combat shot
+if DROP_STYLE:                                                        # talking heads: a big still face / muddy frame / static stare is never a combat shot
     try:
         import cv2
         _casc = cv2.CascadeClassifier('lbpcascade_animeface.xml')
         mot_hi = float(np.percentile([s['motion'] for s in pool], 60)) if pool else 0
-        kept, _q = [], []
+        mot_p20 = float(np.percentile([s['motion'] for s in pool], 20)) if pool else 0
+        kept, kept_strict, _q = [], [], []
         for s in pool:
             raw = sh_bytes(['ffmpeg', '-nostdin', '-v', 'error', '-ss', f"{(s['s'] + s['e']) / 2:.2f}", '-i', SRC(s['ep']),
                             '-frames:v', '1', '-vf', 'scale=480:270,format=gray', '-f', 'rawvideo', '-'])
@@ -1049,16 +1081,18 @@ if DROP_STYLE:                                                        # talking 
             big = max((w * h for x, y, w, h in faces), default=0) / (480 * 270)
             if big > 0.07 and s['motion'] < mot_hi:
                 continue
-            _q.append((s, float(img.mean()), float(cv2.Laplacian(img, cv2.CV_64F).var())))
+            _q.append((s, float(img.mean()), float(cv2.Laplacian(img, cv2.CV_64F).var()), float((img < 32).mean())))
         _sh20 = float(np.percentile([q[2] for q in _q], 20)) if _q else 0.0
-        for s, lum, shp in _q:                                         # too dark or too soft to read on a phone
-            if lum < 38 or (shp < _sh20 and lum < 70):
+        for s, lum, shp, dk in _q:                                     # too dark, blurry smudge, or calm static stare
+            if lum < 38 or (shp < _sh20 and lum < 70) or (dk > 0.72 and lum < 58):
                 continue
             kept.append(s)
-        print(f'drop style: dark / soft frames dropped {len(_q) - len(kept)}', flush=True)
-        print(f'drop style: talking-head check dropped {len(pool) - len(kept)} of {len(pool)}', flush=True)
-        if len(kept) >= 6:
-            pool = kept
+            if not (s['motion'] < mot_p20 and s.get('hero', 0.0) < 0.005 and s.get('act', 0.0) < s.get('ep_act_p80', 0.04)):
+                kept_strict.append(s)
+        _chosen = kept_strict if len(kept_strict) >= 10 else kept
+        print(f'drop style: dark / soft / static frames dropped {len(pool) - len(_chosen)} of {len(pool)}', flush=True)
+        if len(_chosen) >= 6:
+            pool = _chosen
     except Exception as ex:
         print('talking-head check skipped', ex, flush=True)
 
@@ -1192,12 +1226,22 @@ take(pre + build2, 'calm', 0.8)                                      # build-ups
 _pool_imp_p80 = float(np.percentile([x['impact'] for x in pool], 80)) if pool else 0.0
 _act_min_g = float(os.environ.get('GATE_ACT_MIN', 0.025))
 _use_gate_floor = action_check.is_enabled() and sum(not x.get('ban_drop') and x.get('act', 0.0) >= _act_min_g for x in pool) >= 10
+_hero_hold_floor = min(0.0, float(np.percentile([x.get('hero', 0.0) for x in pool], 35))) if pool else -0.02
+_use_hero_holds = action_check.is_enabled() and sum(
+    not x.get('ban_drop') and x.get('act', 0.0) >= x.get('ep_act_p80', -9.0)
+    and x.get('act_min', x.get('act', 0.0)) >= action_check.card_max()
+    and x.get('hero', 0.0) >= _hero_hold_floor
+    for x in pool
+) >= 4
 
 
 def _hold_eligible(s):
     if not action_check.is_enabled():
         return s['impact'] >= _pool_imp_p80
-    return (not s.get('ban_drop')) and s.get('act', 0.0) >= s.get('ep_act_p80', -9.0)
+    base = (not s.get('ban_drop')) and s.get('act', 0.0) >= s.get('ep_act_p80', -9.0)
+    if _use_hero_holds:
+        return base and s.get('act_min', s.get('act', 0.0)) >= action_check.card_max() and s.get('hero', 0.0) >= _hero_hold_floor
+    return base
 
 
 def _fight_eligible(s):
@@ -1209,11 +1253,11 @@ def _fight_eligible(s):
 
 
 FIN = None
-if DROP_STYLE and n > 2 and pool:                                     # the finisher: the character's single highest-impact shot,
+if DROP_STYLE and n > 2 and pool:                                     # the finisher: the strongest hero combat/aura shot,
     _fin_cands = ([s for s in pool if id(s) not in taken and _hold_eligible(s)]
                   or [s for s in pool if id(s) not in taken and _fight_eligible(s)]
                   or [s for s in pool if id(s) not in taken])
-    FIN = max(_fin_cands, key=lambda s: s['impact'], default=None)    # kept for the last cut only
+    FIN = action_check.select_finisher(_fin_cands, card_max_val=action_check.card_max())
     if FIN is not None:
         assign[n - 1] = FIN; taken.add(id(FIN))
 heroes = [next(i for i, (a, b) in enumerate(tmpl) if a == DROP_BEAT)]
@@ -1287,11 +1331,9 @@ def _unused_piece(s, d, on, uses, max_uses=4, gap=2.0, min_len=2.5):
     if DROP_STYLE and (s['e'] - s['s'] <= min_len or not _fight_eligible(s)):
         return None
     spans = on.get(s['ep'], [])
-    t = s['s']
-    while t + d <= s['e'] + 1e-6:
+    for t in action_check.ordered_slice_offsets(s['s'], s['e'], d, s.get('pk_t'), step=0.25):
         if all(t + d <= x - gap or t >= y + gap for x, y in spans):
             return dict(s, s=round(t, 3), e=round(t + d, 3), orig=s.get('orig', s['s']), _sliced=True)
-        t += 0.25
     return None
 
 
@@ -1470,7 +1512,7 @@ if DROP_STYLE and n > 2:                                              # end on t
         assign[fin], assign[n - 1] = assign[n - 1], assign[fin]
     _f = assign[n - 1]
     _seen = sum(1 for i in range(n - 1) if (assign[i]['ep'], assign[i].get('orig', assign[i]['s'])) == (_f['ep'], _f.get('orig', _f['s'])))
-    print(f"drop style: finisher {_f['ep']} {_f['s']:.1f}s impact {_f['impact']:.3f} (top of pool "
+    print(f"drop style: finisher {_f['ep']} {_f['s']:.1f}s impact {_f['impact']:.3f} act={_f.get('act', 0.0):+.3f} hero={_f.get('hero', 0.0):+.3f} (top of pool "
           f"{max(s['impact'] for s in pool):.3f}), shown earlier {_seen}x", flush=True)
 if DROP_STYLE:
     _d = len({(s_['ep'], s_.get('orig', s_["s"])) for s_ in assign.values()})
@@ -1634,8 +1676,10 @@ for k_, (a, b) in enumerate(tmpl):
     elif k_ == n - 1:
         fd = min(0.6, dur * 0.5); vf += f',fade=out:st={max(0.0, dur - fd):.2f}:d={fd:.2f}'
     plan.append(dict(beats=[a, b], ep=s['ep'], start=round(st, 3), dur=round(dur, 3), fx=fx, speed=round(spd, 3), cx=round(cx_, 3), ramp=ramp_,
-                     act=round(float(s.get('act', 0.0)), 4), ep_act_p70=round(float(s.get('ep_act_p70', 0.0)), 4),
-                     ep_act_p80=round(float(s.get('ep_act_p80', 0.0)), 4), card=bool(s.get('card', False)), ban_drop=s.get('ban_drop')))
+                     act=round(float(s.get('act', 0.0)), 4), hero=round(float(s.get('hero', 0.0)), 4),
+                     ep_act_p70=round(float(s.get('ep_act_p70', 0.0)), 4),
+                     ep_act_p80=round(float(s.get('ep_act_p80', 0.0)), 4), card=bool(s.get('card', False)),
+                     ban_drop=s.get('ban_drop'), ban_kind=s.get('ban_kind') or ''))
     jobs.append(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{st:.3f}', '-i', SRC(s['ep']), '-an',
                  '-vf', vf, '-frames:v', str(nf), '-r', str(FPS), '-fps_mode', 'cfr',
                  '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', f'segfx/{k_:03d}.mp4'])
