@@ -1652,14 +1652,14 @@ fc = (
     _hook +
     (f"[1:v]setpts=PTS-STARTPTS,fps={FPS}[cv0];" + _canvas('cv0', 'cv1') + "[cv1]ass=work/convo/captions_shift.ass[cv];" if FIT else
      f"[1:v]setpts=PTS-STARTPTS,fps={FPS},ass=work/convo/captions_shift.ass[cv];") +
-    f"[2:a]asetpts=PTS-STARTPTS,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[dl];"
+    f"[2:a]asetpts=PTS-STARTPTS,loudnorm=I=-15:TP=-2.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[dl];"
     f"[3:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={BED_VOL},afade=t=in:d=1.0[bd];"
     f"[dl][bd]amix=inputs=2:duration=first:normalize=0[ca];" +
     (f"[0:v]setpts=PTS-STARTPTS,fps={FPS}[av0];" + _canvas('av0', 'av') if FIT else f"[0:v]setpts=PTS-STARTPTS,fps={FPS}[av];") +
     f"[0:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
-    f"loudnorm=I={os.environ.get('EDIT_LUFS', '-12')}:TP=-2:LRA=9,aresample=48000[aa];"   # run 67: raw song = -8.7 LUFS, +0.5 dBTP
+    f"loudnorm=I={os.environ.get('EDIT_LUFS', '-13')}:TP=-2.5:LRA=9,aresample=48000[aa];"   # keep integrated loudness ~ -13 LUFS with true-peak headroom
     + (f"[hv][ha][cv][ca][av][aa]concat=n=3:v=1:a=1[v][a0];" if HOOK > 0 else f"[cv][ca][av][aa]concat=n=2:v=1:a=1[v][a0];")
-    + "[a0]alimiter=limit=0.78:attack=3:release=60:level=false,aresample=48000[a]"   # keep true peak safely <= -1.0 dBTP
+    + "[a0]alimiter=limit=0.70:attack=2:release=50:level=false,aresample=48000[a]"   # -3.1 dBFS peak so AAC true peak stays <= -1.0 dBTP
 )
 # captions were timed from the start of the short (hook included); the conversation clip starts at 0
 txt = open('work/convo/captions.ass').read()
