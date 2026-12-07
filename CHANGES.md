@@ -36,7 +36,7 @@ Summary of pipeline fixes addressing all 19 quality issues identified in runs 74
 - Clamped translated/transcribed word timings cleanly inside each segment (`mu.clamp_caption_lines_and_words`) so no two subtitle events ever overlap.
 - Added `action_check` card filtering + `charvis.identify_frames` speaker/listener matching to `BROLL` cutaways (falling back to speaker zoom punch-in when no valid cutaway fits).
 - Positioned captions dynamically below detected anime faces (`mu.choose_caption_y` on rendered `work/convo/video.mp4`), clear of both faces and the pinned question bar.
-- Tightened final `alimiter=limit=0.78` so AAC true peak stays safely `<= -1.0 dBTP`.
+- Enforced `EDIT_LUFS=-13` (`TP=-2.5`) and tightened final `alimiter=limit=0.70` so AAC true peak stays safely `<= -1.0 dBTP`.
 
 ## 6. Hardened Quality Gate (`edit/gate.py`) & Workflow
 - Set `GATE_TP_MAX` default to `-1.0` dBTP.
