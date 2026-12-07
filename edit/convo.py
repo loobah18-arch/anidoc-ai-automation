@@ -1496,7 +1496,7 @@ json.dump(dict(
     title_name=(None if TOPIC_GUESS else topic_name),
     on_screen=present_chars, on_screen_display=present_display,
     talk_text=talk_all, talk_is_fight=TALK_IS_FIGHT, talk_act=round(float(talk_act), 4),
-    question=QUESTION_TXT,
+    question=QUESTION_TXT, question_bottom=round(float(_q_bot), 1),
     hook=dict(t=SEGS[SEL[0]]['t'], s=round(SEGS[SEL[0]]['s'], 2), e=round(SEGS[SEL[0]]['e'], 2)),
     build=[dict(t=SEGS[k]['t'], s=round(SEGS[k]['s'], 2), e=round(SEGS[k]['e'], 2)) for k in SEL[1:-1]],
     payoff=dict(t=SEGS[SEL[-1]]['t'], s=round(SEGS[SEL[-1]]['s'], 2), e=round(SEGS[SEL[-1]]['e'], 2)),

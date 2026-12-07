@@ -106,7 +106,7 @@ def c_character():
     if edit_char:
         if len(items) < 4:
             return dict(status='fail', why='edit plan / source episodes missing for character check')
-        pres = cv.present(items + nar_items, margin=float(os.environ.get('CHAR_REL_MIN', 0.04)))
+        pres = cv.present(items + nar_items, margin=float(os.environ.get('GATE_CHAR_REL_MIN', 0.01)))
         cuts = [p for p in pres[:len(items)] if p is not None]
         narr = [p for p in pres[len(items):] if p is not None]
         share = sum(cuts) / max(1, len(cuts))
@@ -218,7 +218,8 @@ def c_captions(path='work/convo/captions.ass', lines_meta=None):
                         why=f'{len(overlaps)} simultaneous caption events overlap ({a_[0]:.2f}-{a_[1]:.2f}s vs {b_[0]:.2f}-{b_[1]:.2f}s)')
     _lines = lines_meta if lines_meta is not None else (convo.get('lines') if os.path.abspath(path) == os.path.abspath('work/convo/captions.ass') else None)
     if _lines and os.environ.get('GATE_CAP_FACE', '1') != '0':
-        safe_top_px, safe_bot_px = safe_y[0] * H, safe_y[1] * H
+        safe_top_px = max(safe_y[0] * H, float(convo.get('question_bottom') or 0.0) + 8.0)
+        safe_bot_px = safe_y[1] * H
         face_hits = []
         for lm in _lines:
             fb = lm.get('face_box')

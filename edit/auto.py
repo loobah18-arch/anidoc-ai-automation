@@ -941,7 +941,7 @@ def _drop_char_pool(full_pool):
     if curated:
         ladder = [(0.01, 0.03), (0.0, 0.02), (0.0, 0.0), (-0.01, 0.01), (-0.01, 0.0), (-0.02, 0.0), (CUR_REL, -9.0)]
     else:
-        ladder = [(max(AUTO_REL, 0.02), 0.03), (AUTO_REL, 0.02), (AUTO_REL, 0.0), (AUTO_REL, -9.0)]
+        ladder = [(max(AUTO_REL, 0.04), 0.02), (max(AUTO_REL, 0.02), 0.03), (AUTO_REL, 0.02), (AUTO_REL, 0.0), (AUTO_REL, -9.0)]
     floor = int(os.environ.get('DROP_PURE_FLOOR', 24))               # below this even the loosest checked step is too thin
     g50, g75 = gate_of(50.0), gate_of(75.0)
     need_ = DROP_NEED
