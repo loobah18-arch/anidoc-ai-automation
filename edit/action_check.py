@@ -35,7 +35,7 @@ NON_ACTION_PROMPTS = [
     'a landscape with no people',
     'a close-up of a character eating or smiling',
     'a comedic anime gag scene or chibi cartoon face',
-    'a comedic anime chibi gag face with exaggerated goofy eyes or puffy cheeks',
+    'a funny chibi anime cartoon doodle, goofy slapstick gag or silly expression',
     'a wounded character lying motionless on the ground',
     'a wide shot with a tiny distant figure in empty sky or ground',
     'a dark blank frame or title card',
@@ -45,6 +45,7 @@ NON_ACTION_PROMPTS = [
     'an episode title card',
     'staff credits text over a dark background',
     'an empty building interior or staircase',
+    'an empty wooden room, tatami floor, hallway or interior wall with almost no person visible',
     'a character sitting by a campfire',
     'a group standing and listening',
     'a close-up of a hand',
@@ -59,12 +60,13 @@ BAN_PROMPTS = {
     'limb': 'a close-up or framing focused on feet, shoes, sandals, boots or dangling legs without faces',
     'back': 'a character seen purely from behind or the back of a head',
     'scenery': 'an empty landscape, beach or scenery with no prominent character',
+    'room': 'an empty wooden room, tatami floor, shoji screen, dark corridor or wall with almost no person visible',
     'distant': 'a very wide shot with a tiny distant dot figure in empty sky or sand',
     'aftermath': 'an injured character lying motionless or slumped in blood on the floor',
     'pose': 'a character standing still facing the camera without aura or combat motion',
     'crying': 'a close-up of a character crying with tears',
     'clutter': 'a dark muddy blurry frame of unreadable shadows and abstract shapes',
-    'comedy': 'a super-deformed chibi anime gag, simplified slapstick cartoon body, puffy cheeks or comical silly expression',
+    'comedy': 'a funny chibi anime cartoon doodle, goofy cartoon gag face or slapstick comedy character',
 }
 
 HERO_PROMPTS = [
@@ -77,7 +79,8 @@ WEAK_EDIT_PROMPTS = [
     'a tiny distant figure lost in a vast empty beach, desert or sky',
     'a close-up of disembodied feet, legs or a stationary hand',
     'a dark murky cluttered frame hard to make out on a small screen',
-    'a super-deformed chibi anime gag doodle or comical cartoon relief shot',
+    'an empty indoor room, dark wooden floor, corridor or wall with almost no person visible',
+    'a funny chibi anime cartoon doodle, goofy slapstick gag or cartoon comic relief',
     'a motionless character lying on the ground or standing calmly looking at the camera',
 ]
 
@@ -237,6 +240,7 @@ def score_frames(src: str, times: list[float], cmax: float | None = None,
             sw = (E @ tw.T).max(axis=1)
             sb_mat = E @ tb.T
             comedy_idx = ban_keys.index('comedy') if 'comedy' in ban_keys else -1
+            room_idx = ban_keys.index('room') if 'room' in ban_keys else -1
             for row, ((idx, t_val, ck), _) in enumerate(valid):
                 max_a = float(sa[row])
                 max_n = float(sn[row])
@@ -247,9 +251,14 @@ def score_frames(src: str, times: list[float], cmax: float | None = None,
                 ban_kind = ban_keys[b_idx] if (max_ban - max_a) >= bmarg else ''
                 if not ban_kind and comedy_idx >= 0:
                     com_sim = float(sb_mat[row, comedy_idx])
-                    if (com_sim - max_a) >= cmarg and com_sim >= float(sh[row]) - 0.015:
+                    if (com_sim - max_a) >= cmarg and com_sim >= float(sh[row]) - 0.02:
                         ban_kind = 'comedy'
                         max_ban = com_sim
+                if not ban_kind and room_idx >= 0:
+                    rm_sim = float(sb_mat[row, room_idx])
+                    if (rm_sim - max_a) >= -0.005 and rm_sim >= float(sh[row]) - 0.005:
+                        ban_kind = 'room'
+                        max_ban = rm_sim
                 rec = dict(
                     t=round(t_val, 3),
                     act=round(act, 5),
@@ -269,7 +278,9 @@ def score_frames(src: str, times: list[float], cmax: float | None = None,
 
 def shot_sample_times(s: float, e: float) -> list[float]:
     dur = max(0.0, float(e) - float(s))
-    if dur >= 0.75:
+    if dur >= 1.0:
+        return [round(float(s) + p * dur, 3) for p in (0.15, 0.50, 0.82)]
+    if dur >= 0.70:
         return [round(float(s) + 0.35 * dur, 3), round(float(s) + 0.70 * dur, 3)]
     return [round(float(s) + 0.50 * dur, 3)]
 
@@ -331,7 +342,7 @@ def score_shots(shots: list[dict], src_fn, cmax: float | None = None,
             strong_ban = max(vals, key=lambda v: v['ban_score'])
             has_comedy = any(v.get('ban_kind') == 'comedy' for v in vals)
             hard_frame_ban = any(
-                v.get('ban_kind') in ('distant', 'limb', 'scenery', 'aftermath', 'clutter')
+                v.get('ban_kind') in ('distant', 'limb', 'scenery', 'room', 'aftermath', 'clutter')
                 for v in vals
             )
             sh['ban_drop'] = bool(

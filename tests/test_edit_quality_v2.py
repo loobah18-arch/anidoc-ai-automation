@@ -428,6 +428,22 @@ class TestEditQualityV2(unittest.TestCase):
         self.assertEqual(res[0]["ban_kind"], "comedy")
         self.assertAlmostEqual(res[0]["ban_score"], -0.01, places=4)
 
+        # Empty wooden room ban + 3-frame sampling on >=1.0s shots
+        r_idx = ban_keys.index("room")
+        emb2 = np.zeros((1, dim), dtype=float)
+        emb2[0, 0] = 0.28
+        emb2[0, 1] = 0.22
+        emb2[0, 2] = 0.24
+        emb2[0, r_idx] = 0.278
+        fake_charvis2 = types.SimpleNamespace(embed_images=lambda ims, batch=48: emb2)
+        with tempfile.TemporaryDirectory() as tmpdir, \
+                mock.patch.dict(sys.modules, {"charvis": fake_charvis2}), \
+                mock.patch.object(action_check, "_extract_frames", return_value=[object()]), \
+                mock.patch.object(action_check, "_text_embeddings", return_value=(ta, tn, ban_keys, tb, th, tw)):
+            res2 = action_check.score_frames("fake_ep.mp4", [45.0], cache_path=f"{tmpdir}/cache2.json", use_cache=False)
+        self.assertEqual(res2[0]["ban_kind"], "room")
+        self.assertEqual(len(action_check.shot_sample_times(10.0, 11.2)), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

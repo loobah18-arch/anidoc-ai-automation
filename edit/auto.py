@@ -607,7 +607,7 @@ if DROP_STYLE:                                                        # action o
             if len(non_ban) >= 8:
                 pool = non_ban
     pool = _filter_readable_shots(pool, label='pre-gate ')
-    if len(pool) < 24 and INCLUDE:
+    if len(pool) < 26 and INCLUDE:
         _sup_eps = [e for e in FALLBACK_EPS if e not in eps][:2]
         if _sup_eps:
             print(f'drop style: only {len(pool)} readable clean shots in {eps[0]} -> topping up from {_sup_eps}', flush=True)
@@ -1303,7 +1303,47 @@ def _fight_eligible(s):
     return (not s.get('ban_drop')) and s.get('act', 0.0) > s.get('ep_act_p70', -9.0)
 
 
-_FIN_BAD_BANS = ('scenery', 'distant', 'clutter', 'comedy', 'limb', 'aftermath')
+def _shown_span(s, d, is_hold=False):
+    L = s['e'] - s['s']
+    if s.get('_sliced'):
+        return (s['s'], min(s['e'], s['s'] + d))
+    if '_fin_st' in s and L >= d:
+        st = min(max(s['_fin_st'], s['s']), s['e'] - d)
+        return (st, st + d)
+    if DROP_STYLE and PRO_CUT and L >= d:
+        pk_ = min(max(s.get('pk_t', (s['s'] + s['e']) / 2), s['s']), s['e'])
+        lead = min(0.08, d * 0.3)
+        st = min(max(pk_ - lead, s['s']), s['e'] - d)
+        en = st + d
+        if is_hold and d > P * 1.5:
+            u1 = min(pk_ - s['s'], 3.0 * P)
+            if u1 / P >= 1.3 and s['e'] - (pk_ - u1) >= u1 + (d - P) * 0.3:
+                st = min(st, pk_ - u1)
+                en = max(en, pk_ + (d - P) * 0.3)
+        return (st, min(s['e'], en))
+    return (s['s'] + (L - d) / 2, s['s'] + (L + d) / 2) if L >= d else (s['s'], s['e'])
+
+
+_FIN_BAD_BANS = ('scenery', 'room', 'distant', 'clutter', 'comedy', 'limb', 'aftermath')
+
+
+def _shot_slice_clean(s: dict, st0: float, dur: float, scores_map: dict | None = None) -> bool:
+    """Check whether opening (+0.12s) and mid (+0.55*play) frames of a shot slice read cleanly."""
+    play_d = min(max(0.0, s['e'] - s['s']), dur)
+    lt = round(min(s['e'] - 0.05, st0 + 0.12), 3)
+    mt = round(min(s['e'] - 0.05, st0 + 0.55 * play_d), 3)
+    if scores_map is None:
+        try:
+            rl, rm = action_check.score_frames(SRC(s['ep']), [lt, mt])
+        except Exception:
+            return True
+    else:
+        rl = scores_map.get((s['ep'], lt))
+        rm = scores_map.get((s['ep'], mt))
+    cmax_val = action_check.card_max()
+    bad_l = rl is None or rl.get('card') or rl.get('ban_kind') in _FIN_BAD_BANS or float(rl.get('hero', 0.0)) < -0.025 or float(rl.get('act', 0.0)) < cmax_val
+    bad_m = rm is None or rm.get('card') or rm.get('ban_kind') in _FIN_BAD_BANS or float(rm.get('hero', 0.0)) < -0.025
+    return not bad_l and not bad_m
 
 
 def _pick_verified_finisher(cands: list[dict], fin_dur: float) -> dict | None:
@@ -1316,7 +1356,6 @@ def _pick_verified_finisher(cands: list[dict], fin_dur: float) -> dict | None:
     if not action_check.is_enabled():
         return ranked[0]
     probe = ranked[:8]
-    cmax_val = action_check.card_max()
     specs = []
     by_ep_times = {}
     for s in probe:
@@ -1334,7 +1373,7 @@ def _pick_verified_finisher(cands: list[dict], fin_dur: float) -> dict | None:
             lt = round(min(s['e'] - 0.05, c_ + 0.12), 3)
             mt = round(min(s['e'] - 0.05, c_ + 0.55 * play_d), 3)
             by_ep_times.setdefault(s['ep'], []).extend([lt, mt])
-            specs.append((s, c_, lt, mt))
+            specs.append((s, c_))
     scores_map = {}
     try:
         for ep_k, ts_list in by_ep_times.items():
@@ -1345,12 +1384,8 @@ def _pick_verified_finisher(cands: list[dict], fin_dur: float) -> dict | None:
                     scores_map[(ep_k, t_k)] = res_k
     except Exception:
         return ranked[0]
-    for s, c_, lt, mt in specs:
-        rl = scores_map.get((s['ep'], lt))
-        rm = scores_map.get((s['ep'], mt))
-        bad_l = rl is None or rl.get('card') or rl.get('ban_kind') in _FIN_BAD_BANS or float(rl.get('hero', 0.0)) < -0.025 or float(rl.get('act', 0.0)) < cmax_val
-        bad_m = rm is None or rm.get('card') or rm.get('ban_kind') in _FIN_BAD_BANS or float(rm.get('hero', 0.0)) < -0.025
-        if not bad_l and not bad_m:
+    for s, c_ in specs:
+        if _shot_slice_clean(s, c_, fin_dur, scores_map=scores_map):
             if (s['e'] - s['s']) >= fin_dur:
                 s['_fin_st'] = c_
             return s
@@ -1392,9 +1427,19 @@ if DROP_STYLE:
     _hold_slots = [i for i in rest if tmpl[i][1] - tmpl[i][0] >= 2]
     _fast_slots = [i for i in rest if tmpl[i][1] - tmpl[i][0] < 2]
     _top_holds = sorted([s for s in top if _hold_eligible(s)], key=lambda s: -s['impact'])
+    if action_check.is_enabled() and _hold_slots and _top_holds:
+        _avg_hd = float(np.mean([(tmpl[i][1] - tmpl[i][0]) * P for i in _hold_slots]))
+        _clean_holds = [s for s in _top_holds if _shot_slice_clean(s, _shown_span(s, _avg_hd, is_hold=True)[0], _avg_hd)]
+        if len(_clean_holds) >= len(_hold_slots):
+            _top_holds = _clean_holds
+        else:
+            _top_hold_ids = {id(x) for x in _top_holds}
+            _extra_h = [s for s in sorted(_avail, key=lambda s: -s['impact']) if id(s) not in _top_hold_ids and _hold_eligible(s) and _shot_slice_clean(s, _shown_span(s, _avg_hd, is_hold=True)[0], _avg_hd)]
+            _top_holds = _clean_holds + _extra_h
     for i, s in zip(_hold_slots, _top_holds):
         assign[i] = s; taken.add(id(s))
-    _rem_top = sorted([s for s in top if id(s) not in taken], key=lambda s: (s['ep'], s['s']))
+    _rem_top = sorted([s for s in _avail if id(s) not in taken], key=lambda s: -s['impact'])[:len([i for i in rest if i not in assign])]
+    _rem_top.sort(key=lambda s: (s['ep'], s['s']))
     _rem_slots = [i for i in rest if i not in assign]
     for i, s in zip(_rem_slots, _rem_top):
         assign[i] = s; taken.add(id(s))
@@ -1402,27 +1447,6 @@ else:
     top.sort(key=lambda s: (s['ep'], s['s']))                            # story order through the fights
     for i, s in zip(rest, top):
         assign[i] = s; taken.add(id(s))
-
-
-def _shown_span(s, d, is_hold=False):
-    L = s['e'] - s['s']
-    if s.get('_sliced'):
-        return (s['s'], min(s['e'], s['s'] + d))
-    if '_fin_st' in s and L >= d:
-        st = min(max(s['_fin_st'], s['s']), s['e'] - d)
-        return (st, st + d)
-    if DROP_STYLE and PRO_CUT and L >= d:
-        pk_ = min(max(s.get('pk_t', (s['s'] + s['e']) / 2), s['s']), s['e'])
-        lead = min(0.08, d * 0.3)
-        st = min(max(pk_ - lead, s['s']), s['e'] - d)
-        en = st + d
-        if is_hold and d > P * 1.5:
-            u1 = min(pk_ - s['s'], 3.0 * P)
-            if u1 / P >= 1.3 and s['e'] - (pk_ - u1) >= u1 + (d - P) * 0.3:
-                st = min(st, pk_ - u1)
-                en = max(en, pk_ + (d - P) * 0.3)
-        return (st, min(s['e'], en))
-    return (s['s'] + (L - d) / 2, s['s'] + (L + d) / 2) if L >= d else (s['s'], s['e'])
 
 
 def _track_on():
@@ -1449,14 +1473,12 @@ def _unused_piece(s, d, on, uses, max_uses=4, gap=2.0, min_len=2.5):
     if action_check.is_enabled():
         try:
             probe_ts = free_ts[:5]
-            lt_list = [min(s['e'] - 0.05, t + 0.12) for t in probe_ts]
-            mt_list = [min(s['e'] - 0.05, t + 0.55 * d) for t in probe_ts]
-            sl = action_check.score_frames(SRC(s['ep']), lt_list)
-            sm = action_check.score_frames(SRC(s['ep']), mt_list)
-            for t, rl, rm in zip(probe_ts, sl, sm):
-                bad_l = not rl or rl.get('card') or rl.get('ban_kind') in _FIN_BAD_BANS or float(rl.get('hero', 0.0)) < -0.025
-                bad_m = rm and (rm.get('card') or rm.get('ban_kind') in _FIN_BAD_BANS)
-                if not bad_l and not bad_m:
+            lt_list = [round(min(s['e'] - 0.05, t + 0.12), 3) for t in probe_ts]
+            mt_list = [round(min(s['e'] - 0.05, t + 0.55 * min(max(0.0, s['e'] - s['s']), d)), 3) for t in probe_ts]
+            scored = action_check.score_frames(SRC(s['ep']), lt_list + mt_list)
+            smap = {(s['ep'], tk): rv for tk, rv in zip(lt_list + mt_list, scored) if rv is not None}
+            for t in probe_ts:
+                if _shot_slice_clean(s, t, d, scores_map=smap):
                     return dict(s, s=round(t, 3), e=round(t + d, 3), orig=s.get('orig', s['s']), _sliced=True)
             return None
         except Exception:
