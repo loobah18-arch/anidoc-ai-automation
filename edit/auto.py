@@ -627,7 +627,7 @@ if DROP_STYLE:                                                        # action o
             _sup_clean = _filter_readable_shots(_sup_clean, label='sup-ep ')
             pool.extend(_sup_clean[:max(16, 36 - len(pool))])
             _score_pool_impact(pool)
-    _eff_keep = min(len(pool), max(24, min(30, int(round(len(pool) * 0.72)))))
+    _eff_keep = min(len(pool), max(26, min(32, int(round(len(pool) * 0.78)))))
     pool, gate, _imp_mode = action_check.select_impact_pool(
         pool, IMPACT_PCT, constrained=bool(INCLUDE or len(pool) < len(full_pool)), min_keep=_eff_keep, soft_ban_floor=12,
     )
@@ -1440,10 +1440,29 @@ def _unused_piece(s, d, on, uses, max_uses=4, gap=2.0, min_len=2.5):
     if DROP_STYLE and (s['e'] - s['s'] <= min_len or not _fight_eligible(s)):
         return None
     spans = on.get(s['ep'], [])
-    for t in action_check.ordered_slice_offsets(s['s'], s['e'], d, s.get('pk_t'), step=0.25):
-        if all(t + d <= x - gap or t >= y + gap for x, y in spans):
-            return dict(s, s=round(t, 3), e=round(t + d, 3), orig=s.get('orig', s['s']), _sliced=True)
-    return None
+    free_ts = [
+        t for t in action_check.ordered_slice_offsets(s['s'], s['e'], d, s.get('pk_t'), step=0.25)
+        if all(t + d <= x - gap or t >= y + gap for x, y in spans)
+    ]
+    if not free_ts:
+        return None
+    if action_check.is_enabled():
+        try:
+            probe_ts = free_ts[:5]
+            lt_list = [min(s['e'] - 0.05, t + 0.12) for t in probe_ts]
+            mt_list = [min(s['e'] - 0.05, t + 0.55 * d) for t in probe_ts]
+            sl = action_check.score_frames(SRC(s['ep']), lt_list)
+            sm = action_check.score_frames(SRC(s['ep']), mt_list)
+            for t, rl, rm in zip(probe_ts, sl, sm):
+                bad_l = not rl or rl.get('card') or rl.get('ban_kind') in _FIN_BAD_BANS or float(rl.get('hero', 0.0)) < -0.025
+                bad_m = rm and (rm.get('card') or rm.get('ban_kind') in _FIN_BAD_BANS)
+                if not bad_l and not bad_m:
+                    return dict(s, s=round(t, 3), e=round(t + d, 3), orig=s.get('orig', s['s']), _sliced=True)
+            return None
+        except Exception:
+            pass
+    t0 = free_ts[0]
+    return dict(s, s=round(t0, 3), e=round(t0 + d, 3), orig=s.get('orig', s['s']), _sliced=True)
 
 
 if len(assign) < n:                                                   # small pool: never show the same footage twice
@@ -1789,11 +1808,11 @@ for k_, (a, b) in enumerate(tmpl):
                     st = round(_t_try, 3); break
                 _t_try += 0.2
     _prior_spans = list(_rendered_spans.get(s['ep'], []))
-    if action_check.is_enabled() and (k_ == n - 1 or dur >= 1.1) and (not s.get('_sliced')) and L >= dur + 0.08 and ramp_ is None:
-        # Avoid starting a held/finisher cut on empty sky or wide-distant frames before the hero enters.
+    if action_check.is_enabled() and L >= dur + 0.06 and ramp_ is None:
+        # Avoid starting any cut on empty rooms/sky, dangling limbs, or chibi gags before action enters.
         try:
             _has_prev_ov = lambda st_: any(min(st_ + _play_d, u_[1]) - max(st_, u_[0]) > 0.15 for u_ in _prior_spans)
-            _step = max(0.08, (L - dur) / 4.0)
+            _step = max(0.06, (L - dur) / 4.0)
             _cand_sts = [round(min(s['e'] - dur, s['s'] + i_ * _step), 3) for i_ in range(5)]
             if round(st, 3) not in _cand_sts:
                 _cand_sts.insert(0, round(st, 3))
@@ -1802,15 +1821,22 @@ for k_, (a, b) in enumerate(tmpl):
             _mid_ts = [min(s['e'] - 0.05, c_ + 0.55 * dur) for c_ in _cand_sts]
             _sc_l = action_check.score_frames(SRC(s['ep']), _lead_ts)
             _sc_m = action_check.score_frames(SRC(s['ep']), _mid_ts)
-            if _sc_l and _sc_l[0] and (
+            _bad0_l = _sc_l and _sc_l[0] and (
                 _sc_l[0].get('card')
                 or _sc_l[0].get('ban_kind') in _FIN_BAD_BANS
                 or float(_sc_l[0].get('hero', 0.0)) < -0.02
-            ):
+            )
+            _bad0_m = _sc_m and _sc_m[0] and (
+                _sc_m[0].get('card')
+                or _sc_m[0].get('ban_kind') in _FIN_BAD_BANS
+            )
+            if _bad0_l or _bad0_m:
                 _best_c, _best_val = st, -999.0
                 for _ci, _cs in enumerate(_cand_sts):
                     _rl, _rm = _sc_l[_ci], _sc_m[_ci]
                     if not _rl or _rl.get('card') or _rl.get('ban_kind') in _FIN_BAD_BANS:
+                        continue
+                    if _rm and (_rm.get('card') or _rm.get('ban_kind') in _FIN_BAD_BANS):
                         continue
                     _v = float(_rl.get('hero', 0.0)) + 0.7 * float(_rl.get('act', 0.0))
                     if _rm:

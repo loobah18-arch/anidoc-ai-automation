@@ -1665,7 +1665,7 @@ env = dict(os.environ,
            FALLBACK_CHAR_SLUG='' if TOPIC_GUESS else (topic_slug or ''),
            CREDITS=';'.join([x for x in (os.environ.get('CREDITS', ''), _conv_credits) if x]),
            INCLUDE=f'{conv_ep}|{fight_a:.1f}|{fight_b:.1f}' if SAME_FIGHT else '',
-           INCLUDE_NEED=os.environ.get('SAME_FIGHT_SHOTS', '48'), INCLUDE_MAXPAD=os.environ.get('SAME_FIGHT_MAXPAD', '120'),   # bridged via action_check fight filter so calm scenes never sneak in
+           INCLUDE_NEED=os.environ.get('SAME_FIGHT_SHOTS', '84'), INCLUDE_MAXPAD=os.environ.get('SAME_FIGHT_MAXPAD', '120'),   # bridged via action_check fight filter so calm scenes never sneak in
            START_BEAT='17', MAX_SECONDS=f'{amv_len:.2f}', W=str(W), H=str(CH),
            AMV_STYLE='drop',                                        # the edit opens ON the drop (beat 17), one cut per beat
            MIN_SONG_START=f'{CONV + 0.6:.2f}',                      # room before the drop for the song bed under the talk

@@ -56,7 +56,7 @@ NON_ACTION_PROMPTS = [
 # Post-drop visual bans (scored from the same image embeddings at negligible cost).
 BAN_PROMPTS = {
     'hand': 'a close-up of a hand or fingers gripping a weapon hilt without fighting',
-    'limb': 'a close-up of feet, shoes, sandals or trouser legs on the ground',
+    'limb': 'a close-up or framing focused on feet, shoes, sandals, boots or dangling legs without faces',
     'back': 'a character seen purely from behind or the back of a head',
     'scenery': 'an empty landscape, beach or scenery with no prominent character',
     'distant': 'a very wide shot with a tiny distant dot figure in empty sky or sand',
@@ -64,7 +64,7 @@ BAN_PROMPTS = {
     'pose': 'a character standing still facing the camera without aura or combat motion',
     'crying': 'a close-up of a character crying with tears',
     'clutter': 'a dark muddy blurry frame of unreadable shadows and abstract shapes',
-    'comedy': 'a comedic anime chibi cartoon gag face with exaggerated eyes, puffy cheeks or silly expression',
+    'comedy': 'a super-deformed chibi anime gag, simplified slapstick cartoon body, puffy cheeks or comical silly expression',
 }
 
 HERO_PROMPTS = [
@@ -77,7 +77,7 @@ WEAK_EDIT_PROMPTS = [
     'a tiny distant figure lost in a vast empty beach, desert or sky',
     'a close-up of disembodied feet, legs or a stationary hand',
     'a dark murky cluttered frame hard to make out on a small screen',
-    'a comedic anime chibi cartoon gag expression or exaggerated funny face',
+    'a super-deformed chibi anime gag doodle or comical cartoon relief shot',
     'a motionless character lying on the ground or standing calmly looking at the camera',
 ]
 
@@ -102,7 +102,7 @@ def ban_margin() -> float:
 
 
 def comedy_ban_margin() -> float:
-    return float(os.environ.get('COMEDY_BAN_MARGIN', -0.015))
+    return float(os.environ.get('COMEDY_BAN_MARGIN', -0.025))
 
 
 def _text_embeddings():
