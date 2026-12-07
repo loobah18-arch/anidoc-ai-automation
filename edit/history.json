@@ -13,7 +13,7 @@
   "nxxkz_loucura_letal_funk_slowed": 4,
   "montagem_vozes_profundas": 4,
   "cotneus_stereo_love_funk": 4,
-  "zxvren_montagem_delirio_slowed": 4,
+  "zxvren_montagem_delirio_slowed": 5,
   "poker_face": 4,
   "atlxs_passo_bem_solto_slowed": 4,
   "ashreveal_manasha_phonk": 4,
@@ -114,7 +114,8 @@
   "demon-slayer-kimetsu-no-yaiba:S1E05": 1,
   "jujutsu-kaisen:S2E21": 1,
   "demon-slayer-kimetsu-no-yaiba:S5E02": 1,
-  "jujutsu-kaisen:S2E14": 1
+  "jujutsu-kaisen:S2E14": 1,
+  "jujutsu-kaisen:S3E12": 1
  },
  "shots": [
   {
@@ -11808,6 +11809,94 @@
   {
    "ep": "jujutsu-kaisen:S2E14",
    "s": 1169.81
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 1275.21
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 437.087
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 564.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 592.67
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 625.67
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 1300.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 709.67
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 1395.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 872.376
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 952.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 1018.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 1075.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 1249.46
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 628.123
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 1379.087
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 711.67
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 1296.3
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 1042.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 1370.16
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 931.123
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 1232.29
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 933.003
   }
  ],
  "runs": [
@@ -12662,6 +12751,16 @@
    "song": "andromeda_montagem_coma",
    "episodes": [
     "jujutsu-kaisen:S2E14"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-07 21:32 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "zxvren_montagem_delirio_slowed",
+   "episodes": [
+    "jujutsu-kaisen:S3E12"
    ],
    "file": "_amv_part.mp4"
   }
@@ -13762,10 +13861,26 @@
     1334.0,
     1431.0
    ]
+  ],
+  "jujutsu-kaisen:S3E12": [
+   [
+    1623.0,
+    1714.0
+   ]
+  ],
+  "jujutsu-kaisen:S1E15": [
+   [
+    146.0,
+    238.0
+   ],
+   [
+    1241.0,
+    1342.0
+   ]
   ]
  },
  "series": {
-  "jujutsu-kaisen": 37,
+  "jujutsu-kaisen": 38,
   "demon-slayer-kimetsu-no-yaiba": 37
  },
  "known": [
@@ -14482,6 +14597,15 @@
    "question": "Who would dominate: Nanami or Sukuna?",
    "file": "Jujutsu_Kaisen_convo_andromeda_montagem_coma.mp4",
    "time": "2026-12-06 21:26 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E12",
+   "s": 1314.9333333333334,
+   "e": 1346.1,
+   "topic": "yuta",
+   "question": "Is this the ultimate Domain Expansion?",
+   "file": "Jujutsu_Kaisen_convo_zxvren_montagem_delirio_slowed.mp4",
+   "time": "2026-12-07 21:33 UTC"
   }
  ],
  "styles": [
@@ -14688,6 +14812,12 @@
    "ep": "jujutsu-kaisen:S2E14",
    "file": "Jujutsu_Kaisen_convo_andromeda_montagem_coma.mp4",
    "time": "2026-12-06 21:26 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S3E12",
+   "file": "Jujutsu_Kaisen_convo_zxvren_montagem_delirio_slowed.mp4",
+   "time": "2026-12-07 21:33 UTC"
   }
  ],
  "narr_chars": {
