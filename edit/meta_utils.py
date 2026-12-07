@@ -53,6 +53,7 @@ _COMMON_EN = set(
     'use used uses using very wait waiting walk wall want wants was water way we well '
     'went were what when where whether which while who whom whose why will wind with '
     'within without wont word words work world worse worst would wrong yes yesterday '
+    'breathing curses domain expansion hashira kakushi kasugai nichirin shikigami shinobi sorcery tsuguko '
     'yet yo you your yours yourself'.split()
 )
 
@@ -190,11 +191,12 @@ def correct_cast_names(
             pool = hon_cands
 
         best_sc, best_rep = 0.0, None
+        eff_min = ratio_min if has_hon else max(ratio_min, 86.0)
         for key, rep in pool.items():
-            if abs(len(key) - len(low)) > 3:
+            if abs(len(key) - len(low)) > (3 if has_hon else 2):
                 continue
             sc = _fuzzy_ratio(low, key)
-            if sc >= ratio_min:
+            if sc >= eff_min:
                 # Prefer higher ratio, then closer length, then hyphenated match.
                 rank = (sc, -abs(len(key) - len(low)), '-' in key)
                 if best_rep is None or rank > best_sc:
@@ -332,7 +334,7 @@ def present_characters(
         if share < present_share:
             continue
         if nm not in vocs and ep_trust_fn is not None:
-            is_clear_dominant = (cnt == top_v and share >= 0.35 and (top_v / max(1, run_v)) >= 1.6)
+            is_clear_dominant = share >= 0.35 or (cnt == top_v and share >= 0.30 and (top_v / max(1, run_v)) >= 1.6)
             if not ep_trust_fn(nm, is_clear_dominant):
                 continue
         seen.append(nm)

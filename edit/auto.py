@@ -507,8 +507,13 @@ for s in pool:
 full_pool = list(pool)
 if DROP_STYLE:                                                        # action only: fight-filtered first, then impact gate
     if action_check.is_enabled():
+        _act_min_g = float(os.environ.get('GATE_ACT_MIN', 0.025))
+        _gate_fight = [s for s in pool if not s.get('ban_drop') and s.get('act', 0.0) >= max(s.get('ep_act_p70', -9.0), _act_min_g)]
         clean_fight = [s for s in pool if not s.get('ban_drop') and s.get('act', 0.0) > s.get('ep_act_p70', -9.0)]
-        if len(clean_fight) >= 12:
+        if len(_gate_fight) >= 12:
+            pool = _gate_fight
+            print(f'drop style: action_check kept {len(pool)} non-banned shots >= max(ep p70, {_act_min_g:.3f}) (of {len(full_pool)})', flush=True)
+        elif len(clean_fight) >= 12:
             pool = clean_fight
             print(f'drop style: action_check kept {len(pool)} non-banned shots > ep p70 (of {len(full_pool)})', flush=True)
         else:
@@ -518,7 +523,7 @@ if DROP_STYLE:                                                        # action o
     if len(pool) > 24:
         gate = float(np.percentile([s['impact'] for s in pool], min(IMPACT_PCT, 50.0) if (INCLUDE or len(pool) < len(full_pool)) else IMPACT_PCT))
         gated = [s for s in pool if s['impact'] >= gate]
-        if len(gated) >= 12:
+        if len(gated) >= 18:
             pool = gated
         print(f'drop style: impact gate = {gate:.3f}, {len(pool)} of {len(full_pool)} shots pass', flush=True)
 
@@ -1185,6 +1190,8 @@ except Exception as ex:
     print('face check skipped', ex, flush=True)
 take(pre + build2, 'calm', 0.8)                                      # build-ups: steady, readable shots
 _pool_imp_p80 = float(np.percentile([x['impact'] for x in pool], 80)) if pool else 0.0
+_act_min_g = float(os.environ.get('GATE_ACT_MIN', 0.025))
+_use_gate_floor = action_check.is_enabled() and sum(not x.get('ban_drop') and x.get('act', 0.0) >= _act_min_g for x in pool) >= 10
 
 
 def _hold_eligible(s):
@@ -1196,6 +1203,8 @@ def _hold_eligible(s):
 def _fight_eligible(s):
     if not action_check.is_enabled():
         return True
+    if _use_gate_floor:
+        return (not s.get('ban_drop')) and s.get('act', 0.0) >= max(s.get('ep_act_p70', -9.0), _act_min_g)
     return (not s.get('ban_drop')) and s.get('act', 0.0) > s.get('ep_act_p70', -9.0)
 
 
@@ -1245,29 +1254,43 @@ else:
         assign[i] = s; taken.add(id(s))
 
 
-def _shown_span(s, d):
+def _shown_span(s, d, is_hold=False):
     L = s['e'] - s['s']
+    if s.get('_sliced'):
+        return (s['s'], min(s['e'], s['s'] + d))
+    if DROP_STYLE and PRO_CUT and L >= d:
+        pk_ = min(max(s.get('pk_t', (s['s'] + s['e']) / 2), s['s']), s['e'])
+        lead = min(0.08, d * 0.3)
+        st = min(max(pk_ - lead, s['s']), s['e'] - d)
+        en = st + d
+        if is_hold and d > P * 1.5:
+            u1 = min(pk_ - s['s'], 3.0 * P)
+            if u1 / P >= 1.3 and s['e'] - (pk_ - u1) >= u1 + (d - P) * 0.3:
+                st = min(st, pk_ - u1)
+                en = max(en, pk_ + (d - P) * 0.3)
+        return (st, min(s['e'], en))
     return (s['s'] + (L - d) / 2, s['s'] + (L + d) / 2) if L >= d else (s['s'], s['e'])
 
 
 def _track_on():
     on = {}
     for i, s in assign.items():
-        d_ = (tmpl[i][1] - tmpl[i][0]) * P
-        on.setdefault(s['ep'], []).append(_shown_span(s, d_))
+        beats_i = tmpl[i][1] - tmpl[i][0]
+        d_ = beats_i * P
+        on.setdefault(s['ep'], []).append(_shown_span(s, d_, is_hold=(beats_i >= 2)))
     return on
 
 
-def _unused_piece(s, d, on, uses, max_uses=3, gap=2.0):
-    if uses.get((s['ep'], s['s']), 0) >= max_uses:
+def _unused_piece(s, d, on, uses, max_uses=4, gap=2.0, min_len=2.5):
+    if uses.get((s['ep'], s.get('orig', s['s'])), 0) >= max_uses:
         return None
-    if DROP_STYLE and (s['e'] - s['s'] <= 3.0 or not _fight_eligible(s)):
+    if DROP_STYLE and (s['e'] - s['s'] <= min_len or not _fight_eligible(s)):
         return None
     spans = on.get(s['ep'], [])
     t = s['s']
     while t + d <= s['e'] + 1e-6:
         if all(t + d <= x - gap or t >= y + gap for x, y in spans):
-            return dict(s, s=round(t, 3), e=round(t + d, 3), orig=s.get('orig', s['s']))
+            return dict(s, s=round(t, 3), e=round(t + d, 3), orig=s.get('orig', s['s']), _sliced=True)
         t += 0.25
     return None
 
@@ -1279,71 +1302,62 @@ if len(assign) < n:                                                   # small po
     free = lambda ep, a, b: all(b <= x - 0.3 or a >= y + 0.3 for x, y in on.get(ep, []))
     near = sorted((s for s in ep_all if id(s) not in taken and all(id(s) != id(p) for p in pool)),
                   key=lambda s: abs((s['s'] + s['e']) / 2 - (float(INCLUDE.rsplit('|', 2)[1]) if INCLUDE else s['s'])))
-    MAX_USES = int(os.environ.get('DROP_MAX_USES', 3 if DROP_STYLE else 99))
+    MAX_USES = int(os.environ.get('DROP_MAX_USES', 4 if DROP_STYLE else 99))
     uses = {}
     for s in assign.values():
-        uses[(s['ep'], s['s'])] = uses.get((s['ep'], s['s']), 0) + 1
+        uses[(s['ep'], s.get('orig', s['s']))] = uses.get((s['ep'], s.get('orig', s['s'])), 0) + 1
     if FIN is not None:                                               # the finisher is never shown before the end
-        uses[(FIN['ep'], FIN['s'])] = 10 ** 6
+        uses[(FIN['ep'], FIN.get('orig', FIN['s']))] = 10 ** 6
     budget = len([x for x in range(n) if x not in assign]) if DROP_STYLE else 10 ** 9
     if DROP_STYLE and not PRO_CUT:
         m_, total_ = len(assign), tmpl[-1][1] - tmpl[0][0]
         hold = 3 if 3 * P <= 1.2 and m_ * 2 < total_ and m_ / max(1, -(-total_ // 2)) < 0.85 else 2
         budget = max(budget, -(-total_ // hold) - m_)
-    for i in [x for x in range(n) if x not in assign]:
-        d = sd(i); got = None
-        if budget <= 0:
-            break
-        _want_hold = tmpl[i][1] - tmpl[i][0] >= 2
-        _cands_u = sorted(pool, key=lambda s: (1 if (not _want_hold or _hold_eligible(s)) else 0, s['impact']), reverse=True)
-        for s in _cands_u:                                            # 1. same fight, a spaced >=2.0s part of a >3.0s >p70 shot
-            if DROP_STYLE:
-                got = _unused_piece(s, d, on, uses, max_uses=MAX_USES, gap=2.0)
-            elif uses.get((s['ep'], s['s']), 0) < MAX_USES:
-                spans_ = on.get(s['ep'], [])
-                t = s['s']
-                while t + d <= s['e'] + 1e-6:
-                    if all(t + d <= x - 0.3 or t >= y + 0.3 for x, y in spans_):
-                        got = dict(s, s=round(t, 3), e=round(t + d, 3), orig=s.get('orig', s['s'])); break
-                    t += 0.25
-            if got:
-                uses[(s['ep'], s['s'])] = uses.get((s['ep'], s['s']), 0) + 1
+    for _pass_gap, _pass_min_len, _pass_max_uses in ((2.0, 2.5, MAX_USES), (0.6, 1.2, MAX_USES + 2)):
+        for i in [x for x in range(n) if x not in assign]:
+            d = sd(i); got = None
+            if budget <= 0:
                 break
-        if got is None and not CHAR_NAME and not DROP_STYLE:
-            for s in near:
-                if id(s) not in taken and s['e'] - s['s'] >= min(d * 0.6, 2.0) and free(s['ep'], s['s'], s['e']):
-                    got = s; taken.add(id(s))
-                    _lo = min((p['impact'] for p in pool), default=0.0)
-                    for k_, v_ in (('impact', _lo), ('calm', 0.0)):
-                        got.setdefault(k_, v_)
+            _want_hold = tmpl[i][1] - tmpl[i][0] >= 2
+            _cands_u = sorted(pool, key=lambda s: (1 if (not _want_hold or _hold_eligible(s)) else 0, s['impact']), reverse=True)
+            for s in _cands_u:
+                if DROP_STYLE:
+                    got = _unused_piece(s, d, on, uses, max_uses=_pass_max_uses, gap=_pass_gap, min_len=_pass_min_len)
+                elif uses.get((s['ep'], s.get('orig', s['s'])), 0) < MAX_USES:
+                    spans_ = on.get(s['ep'], [])
+                    t = s['s']
+                    while t + d <= s['e'] + 1e-6:
+                        if all(t + d <= x - 0.3 or t >= y + 0.3 for x, y in spans_):
+                            got = dict(s, s=round(t, 3), e=round(t + d, 3), orig=s.get('orig', s['s']), _sliced=True); break
+                        t += 0.25
+                if got:
+                    uses[(s['ep'], s.get('orig', s['s']))] = uses.get((s['ep'], s.get('orig', s['s'])), 0) + 1
                     break
-        if got is not None:
-            assign[i] = got; on.setdefault(got['ep'], []).append(_shown_span(got, d)); budget -= 1
+            if got is None and not CHAR_NAME and not DROP_STYLE:
+                for s in near:
+                    if id(s) not in taken and s['e'] - s['s'] >= min(d * 0.6, 2.0) and free(s['ep'], s['s'], s['e']):
+                        got = s; taken.add(id(s))
+                        _lo = min((p['impact'] for p in pool), default=0.0)
+                        for k_, v_ in (('impact', _lo), ('calm', 0.0)):
+                            got.setdefault(k_, v_)
+                        break
+            if got is not None:
+                assign[i] = got; on.setdefault(got['ep'], []).append(_shown_span(got, d, is_hold=_want_hold)); budget -= 1
     miss = [x for x in range(n) if x not in assign]
-    if miss and DROP_STYLE:                                           # still short: cap merges at max_hold_beats so no cut exceeds ~2.0s
+    if miss and DROP_STYLE:                                           # still short: trim unassigned slots cleanly (NEVER exceed _max_hb_f)
         _max_hb_f = max(1, min(4, int(np.floor((float(os.environ.get('DROP_HOLD_MAX', 2.0)) - 0.02) / P))))
-        print(f'drop style: {len(miss)} unassigned beat slots, compacting within {_max_hb_f} beats', flush=True)
+        print(f'drop style: {len(miss)} unassigned beat slots, packing assigned cuts within {_max_hb_f} beats', flush=True)
+        _kept_idx = sorted(assign)
         new_t, new_a = [], {}
-        for i in range(n):
-            if i in assign:
-                new_t.append(list(tmpl[i])); new_a[len(new_t) - 1] = assign[i]
-            elif new_t and (tmpl[i][1] - new_t[-1][0]) <= _max_hb_f:
-                new_t[-1][1] = tmpl[i][1]
-            elif new_t:
-                # re-assign from highest impact unused fight slice (gap 1.5s fallback) or shift beats
-                _fb = None
-                for s in sorted(pool, key=lambda x: -x['impact']):
-                    if s is not FIN and _fight_eligible(s):
-                        _fb = _unused_piece(s, (tmpl[i][1] - tmpl[i][0]) * P, on, uses, max_uses=MAX_USES + 2, gap=1.5)
-                        if _fb:
-                            uses[(s['ep'], s['s'])] = uses.get((s['ep'], s['s']), 0) + 1
-                            on.setdefault(_fb['ep'], []).append(_shown_span(_fb, (tmpl[i][1] - tmpl[i][0]) * P))
-                            break
-                if _fb:
-                    new_t.append(list(tmpl[i])); new_a[len(new_t) - 1] = _fb
-                else:
-                    new_t[-1][1] = tmpl[i][1]
-        tmpl = [tuple(x) for x in new_t]; assign = new_a; n = len(tmpl)
+        _cur_b = tmpl[0][0]
+        for _pos, i in enumerate(_kept_idx):
+            _is_last = (_pos == len(_kept_idx) - 1)
+            _orig_len = tmpl[i][1] - tmpl[i][0]
+            _len_b = _orig_len if _is_last else min(_max_hb_f, _orig_len)
+            new_t.append((_cur_b, _cur_b + _len_b))
+            new_a[len(new_t) - 1] = assign[i]
+            _cur_b += _len_b
+        tmpl = new_t; assign = new_a; n = len(tmpl)
         second_drop = next((i for i, (a, b) in enumerate(tmpl) if a == 113), None)
         miss = []
     if miss:                                                          # 3. non-drop fallback: let the previous cut run longer
@@ -1531,6 +1545,9 @@ REF_GRADE = ("eq=contrast=1.16:saturation=1.28:gamma=0.95:brightness=-0.01,forma
              "unsharp=5:5:0.45:5:5:0,vignette=PI/6,format=yuv420p")
 os.makedirs('segfx', exist_ok=True)
 jobs, plan = [], []
+_rendered_spans = {}
+for _ex_ep, _ex_a, _ex_b in EXCLUDE:
+    _rendered_spans.setdefault(_ex_ep, []).append((float(_ex_a), float(_ex_b)))
 for k_, (a, b) in enumerate(tmpl):
     s = assign[k_]
     nf = fr(b) - fr(a); dur = nf / FPS
@@ -1568,8 +1585,10 @@ for k_, (a, b) in enumerate(tmpl):
     if not DROP_STYLE and s['impact'] >= impact_cut and a >= DROP_BEAT:
         fx.append('shake')
     L = s['e'] - s['s']; spd = 1.0; ramp_ = None; cx_ = 0.5
+    if s.get('_sliced'):
+        fx = [x_ for x_ in fx if x_ != 'ramp']
     pk_ = min(max(s.get('pk_t', (s['s'] + s['e']) / 2), s['s']), s['e'])
-    if DROP_STYLE and PRO_CUT and 'ramp' in fx and dur > P * 1.5:
+    if (not s.get('_sliced')) and DROP_STYLE and PRO_CUT and 'ramp' in fx and dur > P * 1.5:
         # velocity edit: rush the wind-up so the hit lands exactly on the NEXT beat, then hold it at ~0.3x for the rest
         u1 = min(pk_ - s['s'], 3.0 * P)                                # source before the hit we can use
         f_ = u1 / P                                                    # rush speed that spends one beat on it
@@ -1579,6 +1598,8 @@ for k_, (a, b) in enumerate(tmpl):
                 st = pk_ - u1; ramp_ = (u1, f_, 0.3)
     if ramp_ is not None:
         pass
+    elif s.get('_sliced') and L >= dur:
+        st = s['s']
     elif DROP_STYLE and PRO_CUT and L >= dur:                         # cut on the action: the hit lands just after the cut (on
         lead = min(0.08, dur * 0.3)                                   # the beat), not wherever the middle of the shot happens to be
         st = min(max(pk_ - lead, s['s']), s['e'] - dur)
@@ -1588,6 +1609,20 @@ for k_, (a, b) in enumerate(tmpl):
         st = s['s'] + (L - dur) / 2
     else:
         st = s['s']; spd = max(0.5, L / dur)
+    _play_d = (b - a) * P * spd
+    _used_here = _rendered_spans.get(s['ep'], [])
+    _has_ov = lambda st_: any(min(st_ + _play_d, u_[1]) - max(st_, u_[0]) > 0.15 for u_ in _used_here)
+    if _has_ov(st):
+        if ramp_ is not None:
+            ramp_ = None; fx = [x_ for x_ in fx if x_ != 'ramp']
+            st = s['s'] if s.get('_sliced') else (min(max(pk_ - min(0.08, dur * 0.3), s['s']), s['e'] - dur) if L >= dur else s['s'])
+        if _has_ov(st) and L >= _play_d:
+            _t_try = s['s']
+            while _t_try + _play_d <= s['e'] + 1e-6:
+                if not _has_ov(_t_try):
+                    st = round(_t_try, 3); break
+                _t_try += 0.2
+    _rendered_spans.setdefault(s['ep'], []).append((st, st + _play_d))
     if DROP_STYLE and PRO_CUT and H > W:
         cx_ = action_x(s['ep'], st, dur * (spd if ramp_ is None else 1.0))
     vf = build_shot_fx(dur, W, H, fx, beat=P, speed=spd, cx=cx_, ramp=ramp_)

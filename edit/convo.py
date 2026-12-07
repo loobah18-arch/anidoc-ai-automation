@@ -943,10 +943,11 @@ def _rc_entry(nm):
     if nm in _rc_chars:
         return _rc_chars[nm]
     nl = (nm or '').lower().strip()
-    ntoks = set(nl.split())
+    ntoks = {w for w in nl.split() if len(w) >= 3}
     for k_, v_ in _rc_chars.items():
         kl = k_.lower().strip()
-        if kl == nl or (ntoks and set(kl.split()) == ntoks):
+        ktoks = {w for w in kl.split() if len(w) >= 3}
+        if kl == nl or (ntoks and ktoks and (ktoks == ntoks or ktoks <= ntoks or ntoks <= ktoks)):
             return v_
     return None
 

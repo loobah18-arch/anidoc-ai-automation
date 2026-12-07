@@ -169,9 +169,9 @@ class TestEditQualityV2(unittest.TestCase):
         fixed_uni = mu.correct_cast_names("Can Tanjirou and Inoske save Gyuu\u2011san?", self.ds_known, self.ds_lore)
         self.assertEqual(fixed_uni, "Can Tanjiro and Inosuke save Giyu-san?")
 
-        # Must preserve exact known cast name Tanjuro and common English words (ruin, making)
-        safe = mu.correct_cast_names("Tanjuro stopped making ruin of our home.", self.ds_known, self.ds_lore)
-        self.assertEqual(safe, "Tanjuro stopped making ruin of our home.")
+        # Must preserve exact known cast name Tanjuro, series ranks (Hashira), and common English words (ruin, making)
+        safe = mu.correct_cast_names("Tanjuro stopped making ruin of Hashira in battle.", self.ds_known, self.ds_lore)
+        self.assertEqual(safe, "Tanjuro stopped making ruin of Hashira in battle.")
 
     def test_speaker_smoothing_and_short_fragment_merge(self):
         # Two sentences separated by 0.5s (< 1.0s) cannot flip speaker mid-exchange.
