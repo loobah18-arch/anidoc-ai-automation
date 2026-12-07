@@ -35,7 +35,7 @@ NON_ACTION_PROMPTS = [
     'a landscape with no people',
     'a close-up of a character eating or smiling',
     'a comedic anime gag scene or chibi cartoon face',
-    'a funny chibi anime cartoon doodle, goofy slapstick gag or silly expression',
+    'a goofy cartoon chibi anime character with stubby limbs, wide blank eyes or comical pose',
     'a wounded character lying motionless on the ground',
     'a wide shot with a tiny distant figure in empty sky or ground',
     'a dark blank frame or title card',
@@ -66,7 +66,7 @@ BAN_PROMPTS = {
     'pose': 'a character standing still facing the camera without aura or combat motion',
     'crying': 'a close-up of a character crying with tears',
     'clutter': 'a dark muddy blurry frame of unreadable shadows and abstract shapes',
-    'comedy': 'a funny chibi anime cartoon doodle, goofy cartoon gag face or slapstick comedy character',
+    'comedy': 'a goofy cartoon chibi anime character with stubby limbs, wide blank eyes or funny comical pose',
 }
 
 HERO_PROMPTS = [
@@ -80,7 +80,7 @@ WEAK_EDIT_PROMPTS = [
     'a close-up of disembodied feet, legs or a stationary hand',
     'a dark murky cluttered frame hard to make out on a small screen',
     'an empty indoor room, dark wooden floor, corridor or wall with almost no person visible',
-    'a funny chibi anime cartoon doodle, goofy slapstick gag or cartoon comic relief',
+    'a goofy cartoon chibi anime gag, stubby silhouette or comical funny reaction',
     'a motionless character lying on the ground or standing calmly looking at the camera',
 ]
 
@@ -105,7 +105,7 @@ def ban_margin() -> float:
 
 
 def comedy_ban_margin() -> float:
-    return float(os.environ.get('COMEDY_BAN_MARGIN', -0.025))
+    return float(os.environ.get('COMEDY_BAN_MARGIN', -0.035))
 
 
 def _text_embeddings():
@@ -251,12 +251,12 @@ def score_frames(src: str, times: list[float], cmax: float | None = None,
                 ban_kind = ban_keys[b_idx] if (max_ban - max_a) >= bmarg else ''
                 if not ban_kind and comedy_idx >= 0:
                     com_sim = float(sb_mat[row, comedy_idx])
-                    if (com_sim - max_a) >= cmarg and com_sim >= float(sh[row]) - 0.02:
+                    if (com_sim - max_a) >= cmarg and com_sim >= float(sh[row]) - 0.03:
                         ban_kind = 'comedy'
                         max_ban = com_sim
                 if not ban_kind and room_idx >= 0:
                     rm_sim = float(sb_mat[row, room_idx])
-                    if (rm_sim - max_a) >= -0.005 and rm_sim >= float(sh[row]) - 0.005:
+                    if (rm_sim - max_a) >= -0.015 and rm_sim >= float(sh[row]) - 0.015:
                         ban_kind = 'room'
                         max_ban = rm_sim
                 rec = dict(
@@ -348,8 +348,8 @@ def score_shots(shots: list[dict], src_fn, cmax: float | None = None,
             sh['ban_drop'] = bool(
                 len(bans) == len(vals)
                 or (bans and sh['act'] < 0.06)
-                or (hard_frame_ban and sh['hero'] < 0.025)
-                or (has_comedy and sh['hero'] < 0.045)
+                or (hard_frame_ban and sh['hero'] < 0.035)
+                or (has_comedy and sh['hero'] < 0.06)
             )
             sh['ban_kind'] = strong_ban.get('ban_kind', '') if sh['ban_drop'] else ''
             sh['ban_score'] = float(strong_ban['ban_score'])

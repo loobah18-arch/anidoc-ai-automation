@@ -565,19 +565,22 @@ def _filter_readable_shots(cand_pool, label=''):
                 img = np.frombuffer(raw, np.uint8).reshape(270, 480)
                 faces = _casc.detectMultiScale(img, 1.1, 4, minSize=(40, 40))
                 big = max((w * h for x, y, w, h in faces), default=0) / (480 * 270)
+                mid_crop = img[67:202, 120:360]
                 s['_read_metrics'] = (
                     float(big),
                     float(img.mean()),
                     float(cv2.Laplacian(img, cv2.CV_64F).var()),
                     float((img < 32).mean()),
+                    float(mid_crop.mean()),
+                    float(mid_crop.std()),
                 )
-            big, lum, shp, dk = s['_read_metrics']
+            big, lum, shp, dk, c_lum, c_std = s['_read_metrics']
             if big > 0.07 and s['motion'] < mot_hi:
                 continue
-            _q.append((s, lum, shp, dk))
+            _q.append((s, lum, shp, dk, c_lum, c_std))
         _sh20 = float(np.percentile([q[2] for q in _q], 20)) if _q else 0.0
-        for s, lum, shp, dk in _q:
-            if lum < 38 or (shp < _sh20 and lum < 70) or (dk > 0.72 and lum < 58):
+        for s, lum, shp, dk, c_lum, c_std in _q:
+            if lum < 38 or (shp < _sh20 and lum < 70) or (dk > 0.72 and lum < 58) or (c_lum < 34 and c_std < 20):
                 continue
             kept.append(s)
             if not (s['motion'] < mot_p20 and s.get('hero', 0.0) < 0.005 and s.get('act', 0.0) < s.get('ep_act_p80', 0.04)):
@@ -607,7 +610,7 @@ if DROP_STYLE:                                                        # action o
             if len(non_ban) >= 8:
                 pool = non_ban
     pool = _filter_readable_shots(pool, label='pre-gate ')
-    if len(pool) < 26 and INCLUDE:
+    if len(pool) < 28 and INCLUDE:
         _sup_eps = [e for e in FALLBACK_EPS if e not in eps][:2]
         if _sup_eps:
             print(f'drop style: only {len(pool)} readable clean shots in {eps[0]} -> topping up from {_sup_eps}', flush=True)
@@ -1429,12 +1432,23 @@ if DROP_STYLE:
     _top_holds = sorted([s for s in top if _hold_eligible(s)], key=lambda s: -s['impact'])
     if action_check.is_enabled() and _hold_slots and _top_holds:
         _avg_hd = float(np.mean([(tmpl[i][1] - tmpl[i][0]) * P for i in _hold_slots]))
-        _clean_holds = [s for s in _top_holds if _shot_slice_clean(s, _shown_span(s, _avg_hd, is_hold=True)[0], _avg_hd)]
+        _clean_holds = []
+        for s in _top_holds:
+            _ok_h = _shot_slice_clean(s, _shown_span(s, _avg_hd, is_hold=True)[0], _avg_hd)
+            s['_clean_hold'] = _ok_h
+            if _ok_h:
+                _clean_holds.append(s)
         if len(_clean_holds) >= len(_hold_slots):
             _top_holds = _clean_holds
         else:
             _top_hold_ids = {id(x) for x in _top_holds}
-            _extra_h = [s for s in sorted(_avail, key=lambda s: -s['impact']) if id(s) not in _top_hold_ids and _hold_eligible(s) and _shot_slice_clean(s, _shown_span(s, _avg_hd, is_hold=True)[0], _avg_hd)]
+            _extra_h = []
+            for s in sorted(_avail, key=lambda s: -s['impact']):
+                if id(s) not in _top_hold_ids and _hold_eligible(s):
+                    _ok_h = _shot_slice_clean(s, _shown_span(s, _avg_hd, is_hold=True)[0], _avg_hd)
+                    s['_clean_hold'] = _ok_h
+                    if _ok_h:
+                        _extra_h.append(s)
             _top_holds = _clean_holds + _extra_h
     for i, s in zip(_hold_slots, _top_holds):
         assign[i] = s; taken.add(id(s))
@@ -1442,6 +1456,9 @@ if DROP_STYLE:
     _rem_top.sort(key=lambda s: (s['ep'], s['s']))
     _rem_slots = [i for i in rest if i not in assign]
     for i, s in zip(_rem_slots, _rem_top):
+        if tmpl[i][1] - tmpl[i][0] >= 2 and s.get('_clean_hold') is None and action_check.is_enabled():
+            _avg_d = (tmpl[i][1] - tmpl[i][0]) * P
+            s['_clean_hold'] = _shot_slice_clean(s, _shown_span(s, _avg_d, is_hold=True)[0], _avg_d)
         assign[i] = s; taken.add(id(s))
 else:
     top.sort(key=lambda s: (s['ep'], s['s']))                            # story order through the fights
@@ -1574,12 +1591,12 @@ if DROP_STYLE and action_check.is_enabled() and any(_fight_eligible(s) for s in 
     for i in range(n):
         a, b = tmpl[i]
         s = assign[i]
-        if i < n - 1 and (b - a) >= 2 and not _hold_eligible(s):
-            _swap_j = next((j for j in range(n - 1) if (tmpl[j][1] - tmpl[j][0]) < 2 and _hold_eligible(assign[j])), None)
+        if i < n - 1 and (b - a) >= 2 and (not _hold_eligible(s) or s.get('_clean_hold') is False):
+            _swap_j = next((j for j in range(n - 1) if (tmpl[j][1] - tmpl[j][0]) < 2 and _hold_eligible(assign[j]) and assign[j].get('_clean_hold') is not False), None)
             if _swap_j is not None:
                 assign[i], assign[_swap_j] = assign[_swap_j], assign[i]
                 s = assign[i]
-        if i < n - 1 and (b - a) >= 2 and not _hold_eligible(s):
+        if i < n - 1 and (b - a) >= 2 and (not _hold_eligible(s) or s.get('_clean_hold') is False):
             _fillers = []
             for _bt_k in range(a + 1, b):
                 _pick = next((x for x in sorted(pool, key=lambda z_: -z_['impact'])
@@ -1638,8 +1655,8 @@ if DROP_STYLE and action_check.is_enabled() and any(_fight_eligible(s) for s in 
         print(f'drop style: upgraded {_rep} cuts to > ep p70 ({sum(_fight_eligible(assign[k_]) for k_ in range(n))}/{n} = '
               f'{sum(_fight_eligible(assign[k_]) for k_ in range(n)) / max(1, n):.0%})', flush=True)
 _hold_ok_swap = lambda i, j: (
-    (not DROP_STYLE or (tmpl[i][1] - tmpl[i][0] < 2) or _hold_eligible(assign[j]))
-    and (not DROP_STYLE or (tmpl[j][1] - tmpl[j][0] < 2) or _hold_eligible(assign[i]))
+    (not DROP_STYLE or (tmpl[i][1] - tmpl[i][0] < 2) or (_hold_eligible(assign[j]) and assign[j].get('_clean_hold') is not False))
+    and (not DROP_STYLE or (tmpl[j][1] - tmpl[j][0] < 2) or (_hold_eligible(assign[i]) and assign[i].get('_clean_hold') is not False))
 )
 if DROP_STYLE and n > 3:                                              # pieces of one long shot never sit within 8 cuts of each other
     near_ = lambda x, y: x['ep'] == y['ep'] and x['s'] < y['e'] + 6 and y['s'] < x['e'] + 6   # (reads as a frozen hold / a repeat)
