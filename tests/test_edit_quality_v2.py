@@ -390,6 +390,44 @@ class TestEditQualityV2(unittest.TestCase):
         self.assertAlmostEqual(seg0_w[-1]["e"], 12.0, places=3)
         self.assertEqual([w["w"] for w in new_words if w["seg"] == 11], ["Wait", "for", "me."])
 
+    def test_comedy_ban_and_finisher_ranking(self):
+        from unittest import mock
+        import types
+        import numpy as np
+
+        ranked = action_check.rank_finisher_candidates([
+            {"s": 10.0, "e": 10.6, "impact": 2.9, "act": 0.09, "act_min": 0.08, "hero": 0.09, "sat": 90.0, "motion": 20.0, "ban_drop": False},
+            {"s": 20.0, "e": 22.5, "impact": 2.0, "act": 0.07, "act_min": 0.05, "hero": 0.08, "sat": 80.0, "motion": 18.0, "ban_drop": False},
+            {"s": 30.0, "e": 32.5, "impact": 2.4, "act": 0.05, "act_min": 0.04, "hero": 0.02, "sat": 70.0, "motion": 15.0, "ban_drop": False},
+        ], min_len=1.2)
+        self.assertEqual([s["s"] for s in ranked], [20.0, 30.0])
+
+        ban_keys = list(action_check.BAN_PROMPTS.keys())
+        c_idx = ban_keys.index("comedy")
+        dim = len(ban_keys)
+        ta = np.zeros((1, dim), dtype=float); ta[0, 0] = 1.0
+        tn = np.zeros((1, dim), dtype=float); tn[0, 1] = 1.0
+        tb = np.eye(dim, dtype=float)
+        th = np.zeros((1, dim), dtype=float); th[0, 2] = 1.0
+        tw = np.zeros((1, dim), dtype=float); tw[0, 3] = 1.0
+
+        # Chibi gag frame: comedy_sim=0.29 is slightly below action_sim=0.30 (-0.010 >= -0.015), and > hero=0.25 - 0.015
+        emb = np.zeros((1, dim), dtype=float)
+        emb[0, 0] = 0.30
+        emb[0, 1] = 0.22
+        emb[0, 2] = 0.25
+        emb[0, c_idx] = 0.29
+
+        fake_charvis = types.SimpleNamespace(embed_images=lambda ims, batch=48: emb)
+        with tempfile.TemporaryDirectory() as tmpdir, \
+                mock.patch.dict(sys.modules, {"charvis": fake_charvis}), \
+                mock.patch.object(action_check, "_extract_frames", return_value=[object()]), \
+                mock.patch.object(action_check, "_text_embeddings", return_value=(ta, tn, ban_keys, tb, th, tw)):
+            res = action_check.score_frames("fake_ep.mp4", [12.34], cache_path=f"{tmpdir}/cache.json", use_cache=False)
+
+        self.assertEqual(res[0]["ban_kind"], "comedy")
+        self.assertAlmostEqual(res[0]["ban_score"], -0.01, places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

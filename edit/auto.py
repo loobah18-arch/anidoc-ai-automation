@@ -386,6 +386,25 @@ FALLBACK_CHAR_NAME = os.environ.get('FALLBACK_CHAR_NAME', '').strip()
 FALLBACK_CHAR_SLUG = os.environ.get('FALLBACK_CHAR_SLUG', '').strip()
 FALLBACK_AUTO_WINS = {}
 
+def _load_fallback_ep_shots(fb_eps: list[str]) -> list[dict]:
+    """Fetch, scan, and score fallback action episodes excluding EXCLUDE/CREDITS windows."""
+    fb_refs = []
+    for e in fb_eps:
+        if e in hist['openings2'] or any(op_group(o) == op_group(e) and o != e for o in fb_eps + fb_refs):
+            continue
+        sib = sorted((o for o in EPISODES if op_group(o) == op_group(e) and o not in fb_eps),
+                     key=lambda o: abs(EPISODES[o]['ep'] - EPISODES[e]['ep']))
+        if sib:
+            fb_refs.append(sib[0])
+    with ThreadPoolExecutor(3) as ex:
+        list(ex.map(fetch, fb_eps + fb_refs))
+        fb_scans = list(ex.map(scan, fb_eps + fb_refs))
+    fb_shots = sum((sh_ for c, sh_, _ in fb_scans if c in fb_eps), [])
+    fb_shots = [s for s in fb_shots if not any(s['ep'] == ep and s['e'] > float(a) - 2 and s['s'] < float(b) + 2 for ep, a, b in EXCLUDE)]
+    fb_shots = [s for s in fb_shots if not any(s['ep'] == ep and s['e'] > float(a) - 1 and s['s'] < float(b) + 1 for ep, a, b in CREDITS)]
+    return _mark_openings_and_dups(fb_shots, fb_scans, fb_eps)
+
+
 _best_win_bounds = None
 if INCLUDE and action_check.is_enabled():
     iep, ia, ib = INCLUDE.rsplit('|', 2)
@@ -429,21 +448,7 @@ if INCLUDE and action_check.is_enabled():
             fb_eps = [k for k, v in EPISODES.items() if v['series'] == series and k != iep][:3]
         if fb_eps:
             eps = fb_eps
-            fb_refs = []
-            for e in eps:
-                if e in hist['openings2'] or any(op_group(o) == op_group(e) and o != e for o in eps + fb_refs):
-                    continue
-                sib = sorted((o for o in EPISODES if op_group(o) == op_group(e) and o not in eps),
-                             key=lambda o: abs(EPISODES[o]['ep'] - EPISODES[e]['ep']))
-                if sib:
-                    fb_refs.append(sib[0])
-            with ThreadPoolExecutor(3) as ex:
-                list(ex.map(fetch, eps + fb_refs))
-                fb_scans = list(ex.map(scan, eps + fb_refs))
-            fb_shots = sum((sh_ for c, sh_, _ in fb_scans if c in eps), [])
-            fb_shots = [s for s in fb_shots if not any(s['ep'] == ep and s['e'] > float(a) - 2 and s['s'] < float(b) + 2 for ep, a, b in EXCLUDE)]
-            fb_shots = [s for s in fb_shots if not any(s['ep'] == ep and s['e'] > float(a) - 1 and s['s'] < float(b) + 1 for ep, a, b in CREDITS)]
-            fb_shots = _mark_openings_and_dups(fb_shots, fb_scans, eps)
+            fb_shots = _load_fallback_ep_shots(eps)
             allshots, ep_act_p70, ep_act_p80 = _score_and_filter_cards(fb_shots)
             ep_all = list(allshots)
             INCLUDE = ''
@@ -479,7 +484,7 @@ if INCLUDE:                                                           # widen ar
         _ep_only = [s for s in allshots if s['ep'] == iep]
         scene, pad, _win_mode = action_check.expand_fight_scene(
             _ep_only, ia, ib, ep_act_p70.get(iep, -9.0),
-            min_need=int(os.environ.get('INCLUDE_MIN', os.environ.get('INCLUDE_NEED', 48))),
+            min_need=int(os.environ.get('INCLUDE_MIN', os.environ.get('INCLUDE_NEED', 84))),
             init_maxpad=int(os.environ.get('INCLUDE_MAXPAD', 120)),
             wide_maxpad=int(os.environ.get('INCLUDE_WIDEPAD', 210)),
             act_min=float(os.environ.get('GATE_ACT_MIN', 0.025)),
@@ -519,24 +524,29 @@ def z(v):
     v = np.asarray(v, float); return (v - v.mean()) / (v.std() + 1e-6)
 
 
-M, P_, C, S, B = (z([s[k] for s in pool]) for k in ('motion', 'peak', 'contrast', 'sat', 'bright'))
-Az_pool = z([s.get('act', 0.0) for s in pool]) if action_check.is_enabled() else np.zeros(len(pool))
-Az_min_pool = z([s.get('act_min', s.get('act', 0.0)) for s in pool]) if action_check.is_enabled() else np.zeros(len(pool))
-Hz_pool = z([s.get('hero', 0.0) for s in pool]) if action_check.is_enabled() else np.zeros(len(pool))
-_cmax_imp = action_check.card_max()
-for i, s in enumerate(pool):
-    s['impact'] = float(
-        0.40 * M[i] + 0.35 * P_[i] + 0.20 * C[i] + 0.25 * S[i] + 0.05 * min(B[i], 0.5)
-        + ACTION_WEIGHT * Az_pool[i] + 0.25 * Az_min_pool[i] + HERO_WEIGHT * Hz_pool[i]
-    )
-    if action_check.is_enabled() and s.get('act_min', s.get('act', 0.0)) < _cmax_imp:
-        s['impact'] -= 0.35
-    if s.get('ban_drop'):
-        s['impact'] -= 1.0
-    s['calm'] = float(-0.6 * abs(M[i] + 0.3) + 0.4 * C[i] + 0.3 * S[i] + 0.3 * min(2.5, s['e'] - s['s']))
-for s in pool:
-    if s.get('reused'):
-        s['impact'] -= 0.25
+def _score_pool_impact(target_pool):
+    if not target_pool:
+        return
+    M, P_, C, S, B = (z([s[k] for s in target_pool]) for k in ('motion', 'peak', 'contrast', 'sat', 'bright'))
+    Az_pool = z([s.get('act', 0.0) for s in target_pool]) if action_check.is_enabled() else np.zeros(len(target_pool))
+    Az_min_pool = z([s.get('act_min', s.get('act', 0.0)) for s in target_pool]) if action_check.is_enabled() else np.zeros(len(target_pool))
+    Hz_pool = z([s.get('hero', 0.0) for s in target_pool]) if action_check.is_enabled() else np.zeros(len(target_pool))
+    _cmax_imp = action_check.card_max()
+    for i, s in enumerate(target_pool):
+        s['impact'] = float(
+            0.40 * M[i] + 0.35 * P_[i] + 0.20 * C[i] + 0.25 * S[i] + 0.05 * min(B[i], 0.5)
+            + ACTION_WEIGHT * Az_pool[i] + 0.25 * Az_min_pool[i] + HERO_WEIGHT * Hz_pool[i]
+        )
+        if action_check.is_enabled() and s.get('act_min', s.get('act', 0.0)) < _cmax_imp:
+            s['impact'] -= 0.35
+        if s.get('ban_drop'):
+            s['impact'] -= 1.0
+        s['calm'] = float(-0.6 * abs(M[i] + 0.3) + 0.4 * C[i] + 0.3 * S[i] + 0.3 * min(2.5, s['e'] - s['s']))
+        if s.get('reused'):
+            s['impact'] -= 0.25
+
+
+_score_pool_impact(pool)
 def _filter_readable_shots(cand_pool, label=''):
     """Filter out big talking heads, very dark/blurry smudges, and static calm poses cleanly."""
     if not cand_pool:
@@ -597,7 +607,27 @@ if DROP_STYLE:                                                        # action o
             if len(non_ban) >= 8:
                 pool = non_ban
     pool = _filter_readable_shots(pool, label='pre-gate ')
-    _eff_keep = max(18, min(26, int(round(len(pool) * 0.65)))) if len(pool) >= 28 else 18
+    if len(pool) < 24 and INCLUDE:
+        _sup_eps = [e for e in FALLBACK_EPS if e not in eps][:2]
+        if _sup_eps:
+            print(f'drop style: only {len(pool)} readable clean shots in {eps[0]} -> topping up from {_sup_eps}', flush=True)
+            _sup_raw = _load_fallback_ep_shots(_sup_eps)
+            _sup_scored, _sup_p70, _sup_p80 = _score_and_filter_cards(_sup_raw)
+            eps.extend(_sup_eps)
+            ep_act_p70.update(_sup_p70)
+            ep_act_p80.update(_sup_p80)
+            ep_all.extend(_sup_scored)
+            _sup_clean = [
+                s for s in _sup_scored
+                if not s.get('ban_drop')
+                and s.get('act', 0.0) >= max(s.get('ep_act_p70', -9.0), _act_min_g)
+                and s.get('act_min', s.get('act', 0.0)) >= action_check.card_max()
+            ]
+            _score_pool_impact(_sup_clean)
+            _sup_clean = _filter_readable_shots(_sup_clean, label='sup-ep ')
+            pool.extend(_sup_clean[:max(16, 36 - len(pool))])
+            _score_pool_impact(pool)
+    _eff_keep = min(len(pool), max(24, min(30, int(round(len(pool) * 0.72)))))
     pool, gate, _imp_mode = action_check.select_impact_pool(
         pool, IMPACT_PCT, constrained=bool(INCLUDE or len(pool) < len(full_pool)), min_keep=_eff_keep, soft_ban_floor=12,
     )
@@ -1273,12 +1303,67 @@ def _fight_eligible(s):
     return (not s.get('ban_drop')) and s.get('act', 0.0) > s.get('ep_act_p70', -9.0)
 
 
+_FIN_BAD_BANS = ('scenery', 'distant', 'clutter', 'comedy', 'limb', 'aftermath')
+
+
+def _pick_verified_finisher(cands: list[dict], fin_dur: float) -> dict | None:
+    """Select the highest-ranked finisher whose actual leading and mid frames are clean combat sakuga."""
+    ranked = action_check.rank_finisher_candidates(
+        cands, card_max_val=action_check.card_max(), min_len=max(0.9, fin_dur * 0.65),
+    )
+    if not ranked:
+        return None
+    if not action_check.is_enabled():
+        return ranked[0]
+    probe = ranked[:8]
+    cmax_val = action_check.card_max()
+    specs = []
+    by_ep_times = {}
+    for s in probe:
+        L = max(0.0, s['e'] - s['s'])
+        pk = min(max(s.get('pk_t', (s['s'] + s['e']) / 2), s['s']), s['e'])
+        lead = min(0.08, fin_dur * 0.3)
+        if L >= fin_dur + 0.08:
+            st0 = min(max(pk - lead, s['s']), s['e'] - fin_dur)
+            cand_sts = [round(st0, 3), round(s['s'] + 0.45 * (L - fin_dur), 3), round(s['e'] - fin_dur, 3)]
+            cand_sts = [c_ for c_ in dict.fromkeys(cand_sts) if s['s'] <= c_ and c_ + fin_dur <= s['e'] + 1e-4]
+        else:
+            cand_sts = [round(s['s'], 3)]
+        play_d = min(L, fin_dur)
+        for c_ in cand_sts:
+            lt = round(min(s['e'] - 0.05, c_ + 0.12), 3)
+            mt = round(min(s['e'] - 0.05, c_ + 0.55 * play_d), 3)
+            by_ep_times.setdefault(s['ep'], []).extend([lt, mt])
+            specs.append((s, c_, lt, mt))
+    scores_map = {}
+    try:
+        for ep_k, ts_list in by_ep_times.items():
+            uniq_ts = list(dict.fromkeys(ts_list))
+            scored = action_check.score_frames(SRC(ep_k), uniq_ts)
+            for t_k, res_k in zip(uniq_ts, scored):
+                if res_k is not None:
+                    scores_map[(ep_k, t_k)] = res_k
+    except Exception:
+        return ranked[0]
+    for s, c_, lt, mt in specs:
+        rl = scores_map.get((s['ep'], lt))
+        rm = scores_map.get((s['ep'], mt))
+        bad_l = rl is None or rl.get('card') or rl.get('ban_kind') in _FIN_BAD_BANS or float(rl.get('hero', 0.0)) < -0.025 or float(rl.get('act', 0.0)) < cmax_val
+        bad_m = rm is None or rm.get('card') or rm.get('ban_kind') in _FIN_BAD_BANS or float(rm.get('hero', 0.0)) < -0.025
+        if not bad_l and not bad_m:
+            if (s['e'] - s['s']) >= fin_dur:
+                s['_fin_st'] = c_
+            return s
+    return ranked[0]
+
+
 FIN = None
 if DROP_STYLE and n > 2 and pool:                                     # the finisher: the strongest hero combat/aura shot,
+    _fin_dur = (tmpl[n - 1][1] - tmpl[n - 1][0]) * P
     _fin_cands = ([s for s in pool if id(s) not in taken and _hold_eligible(s)]
                   or [s for s in pool if id(s) not in taken and _fight_eligible(s)]
                   or [s for s in pool if id(s) not in taken])
-    FIN = action_check.select_finisher(_fin_cands, card_max_val=action_check.card_max())
+    FIN = _pick_verified_finisher(_fin_cands, _fin_dur)
     if FIN is not None:
         assign[n - 1] = FIN; taken.add(id(FIN))
 heroes = [next(i for i, (a, b) in enumerate(tmpl) if a == DROP_BEAT)]
@@ -1323,6 +1408,9 @@ def _shown_span(s, d, is_hold=False):
     L = s['e'] - s['s']
     if s.get('_sliced'):
         return (s['s'], min(s['e'], s['s'] + d))
+    if '_fin_st' in s and L >= d:
+        st = min(max(s['_fin_st'], s['s']), s['e'] - d)
+        return (st, st + d)
     if DROP_STYLE and PRO_CUT and L >= d:
         pk_ = min(max(s.get('pk_t', (s['s'] + s['e']) / 2), s['s']), s['e'])
         lead = min(0.08, d * 0.3)
@@ -1676,6 +1764,8 @@ for k_, (a, b) in enumerate(tmpl):
         pass
     elif s.get('_sliced') and L >= dur:
         st = s['s']
+    elif k_ == n - 1 and '_fin_st' in s and L >= dur:
+        st = min(max(s['_fin_st'], s['s']), s['e'] - dur)
     elif DROP_STYLE and PRO_CUT and L >= dur:                         # cut on the action: the hit lands just after the cut (on
         lead = min(0.08, dur * 0.3)                                   # the beat), not wherever the middle of the shot happens to be
         st = min(max(pk_ - lead, s['s']), s['e'] - dur)
@@ -1699,11 +1789,11 @@ for k_, (a, b) in enumerate(tmpl):
                     st = round(_t_try, 3); break
                 _t_try += 0.2
     _prior_spans = list(_rendered_spans.get(s['ep'], []))
-    if action_check.is_enabled() and (k_ == n - 1 or dur >= 1.1) and (not s.get('_sliced')) and L >= dur + 0.25 and ramp_ is None:
+    if action_check.is_enabled() and (k_ == n - 1 or dur >= 1.1) and (not s.get('_sliced')) and L >= dur + 0.08 and ramp_ is None:
         # Avoid starting a held/finisher cut on empty sky or wide-distant frames before the hero enters.
         try:
             _has_prev_ov = lambda st_: any(min(st_ + _play_d, u_[1]) - max(st_, u_[0]) > 0.15 for u_ in _prior_spans)
-            _step = max(0.25, (L - dur) / 4.0)
+            _step = max(0.08, (L - dur) / 4.0)
             _cand_sts = [round(min(s['e'] - dur, s['s'] + i_ * _step), 3) for i_ in range(5)]
             if round(st, 3) not in _cand_sts:
                 _cand_sts.insert(0, round(st, 3))
@@ -1714,13 +1804,13 @@ for k_, (a, b) in enumerate(tmpl):
             _sc_m = action_check.score_frames(SRC(s['ep']), _mid_ts)
             if _sc_l and _sc_l[0] and (
                 _sc_l[0].get('card')
-                or _sc_l[0].get('ban_kind') in ('scenery', 'distant', 'clutter')
+                or _sc_l[0].get('ban_kind') in _FIN_BAD_BANS
                 or float(_sc_l[0].get('hero', 0.0)) < -0.02
             ):
                 _best_c, _best_val = st, -999.0
                 for _ci, _cs in enumerate(_cand_sts):
                     _rl, _rm = _sc_l[_ci], _sc_m[_ci]
-                    if not _rl or _rl.get('card') or _rl.get('ban_kind') in ('scenery', 'distant', 'clutter'):
+                    if not _rl or _rl.get('card') or _rl.get('ban_kind') in _FIN_BAD_BANS:
                         continue
                     _v = float(_rl.get('hero', 0.0)) + 0.7 * float(_rl.get('act', 0.0))
                     if _rm:

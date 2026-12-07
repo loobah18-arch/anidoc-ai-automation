@@ -35,6 +35,7 @@ NON_ACTION_PROMPTS = [
     'a landscape with no people',
     'a close-up of a character eating or smiling',
     'a comedic anime gag scene or chibi cartoon face',
+    'a comedic anime chibi gag face with exaggerated goofy eyes or puffy cheeks',
     'a wounded character lying motionless on the ground',
     'a wide shot with a tiny distant figure in empty sky or ground',
     'a dark blank frame or title card',
@@ -63,7 +64,7 @@ BAN_PROMPTS = {
     'pose': 'a character standing still facing the camera without aura or combat motion',
     'crying': 'a close-up of a character crying with tears',
     'clutter': 'a dark muddy blurry frame of unreadable shadows and abstract shapes',
-    'comedy': 'a comedic anime gag scene, chibi cartoon expression, goofy wide smile or casual slice of life',
+    'comedy': 'a comedic anime chibi cartoon gag face with exaggerated eyes, puffy cheeks or silly expression',
 }
 
 HERO_PROMPTS = [
@@ -76,7 +77,7 @@ WEAK_EDIT_PROMPTS = [
     'a tiny distant figure lost in a vast empty beach, desert or sky',
     'a close-up of disembodied feet, legs or a stationary hand',
     'a dark murky cluttered frame hard to make out on a small screen',
-    'a comedic chibi gag face or character smiling casually outside of battle',
+    'a comedic anime chibi cartoon gag expression or exaggerated funny face',
     'a motionless character lying on the ground or standing calmly looking at the camera',
 ]
 
@@ -98,6 +99,10 @@ def card_max() -> float:
 
 def ban_margin() -> float:
     return float(os.environ.get('ACTION_BAN_MARGIN', 0.01))
+
+
+def comedy_ban_margin() -> float:
+    return float(os.environ.get('COMEDY_BAN_MARGIN', -0.015))
 
 
 def _text_embeddings():
@@ -201,6 +206,7 @@ def score_frames(src: str, times: list[float], cmax: float | None = None,
         return []
     cmax = card_max() if cmax is None else float(cmax)
     bmarg = ban_margin()
+    cmarg = comedy_ban_margin()
     cache = _load_cache(cache_path) if use_cache else {'_sig': PROMPT_SIG, 'frames': {}}
     frames_cache = cache['frames']
     ep_key = os.path.basename(src)
@@ -230,6 +236,7 @@ def score_frames(src: str, times: list[float], cmax: float | None = None,
             sh = (E @ th.T).max(axis=1)
             sw = (E @ tw.T).max(axis=1)
             sb_mat = E @ tb.T
+            comedy_idx = ban_keys.index('comedy') if 'comedy' in ban_keys else -1
             for row, ((idx, t_val, ck), _) in enumerate(valid):
                 max_a = float(sa[row])
                 max_n = float(sn[row])
@@ -238,6 +245,11 @@ def score_frames(src: str, times: list[float], cmax: float | None = None,
                 b_idx = int(np.argmax(sb_mat[row]))
                 max_ban = float(sb_mat[row, b_idx])
                 ban_kind = ban_keys[b_idx] if (max_ban - max_a) >= bmarg else ''
+                if not ban_kind and comedy_idx >= 0:
+                    com_sim = float(sb_mat[row, comedy_idx])
+                    if (com_sim - max_a) >= cmarg and com_sim >= float(sh[row]) - 0.015:
+                        ban_kind = 'comedy'
+                        max_ban = com_sim
                 rec = dict(
                     t=round(t_val, 3),
                     act=round(act, 5),
@@ -317,14 +329,16 @@ def score_shots(shots: list[dict], src_fn, cmax: float | None = None,
             # any frame triggers while mean act < 0.06, OR severe framing defect ('distant'/'limb'/'scenery'/'aftermath'/'clutter')
             # appears while hero score is low (< 0.025).
             strong_ban = max(vals, key=lambda v: v['ban_score'])
+            has_comedy = any(v.get('ban_kind') == 'comedy' for v in vals)
             hard_frame_ban = any(
-                v.get('ban_kind') in ('distant', 'limb', 'scenery', 'aftermath', 'clutter', 'comedy')
+                v.get('ban_kind') in ('distant', 'limb', 'scenery', 'aftermath', 'clutter')
                 for v in vals
             )
             sh['ban_drop'] = bool(
                 len(bans) == len(vals)
                 or (bans and sh['act'] < 0.06)
                 or (hard_frame_ban and sh['hero'] < 0.025)
+                or (has_comedy and sh['hero'] < 0.045)
             )
             sh['ban_kind'] = strong_ban.get('ban_kind', '') if sh['ban_drop'] else ''
             sh['ban_score'] = float(strong_ban['ban_score'])
@@ -577,14 +591,19 @@ def select_impact_pool(
     return kept, eff_gate, f'{mode}-top{keep_n}'
 
 
-def select_finisher(candidates: list[dict], card_max_val: float | None = None) -> dict | None:
-    """Choose the climax final shot prioritizing visual hero framing + dynamic combat over pan noise."""
+def rank_finisher_candidates(candidates: list[dict], card_max_val: float | None = None, min_len: float = 0.0) -> list[dict]:
+    """Return finisher candidates ranked best-first, preferring hero combat framing & sufficient duration."""
     if not candidates:
-        return None
+        return []
     cmax = card_max() if card_max_val is None else float(card_max_val)
 
     non_ban = [s for s in candidates if not s.get('ban_drop')]
     pool = non_ban or list(candidates)
+
+    if min_len > 0.0:
+        long_enough = [s for s in pool if (s.get('e', 0.0) - s.get('s', 0.0)) >= min_len]
+        if long_enough:
+            pool = long_enough
 
     consistent = [s for s in pool if s.get('act_min', s.get('act', 0.0)) >= cmax]
     if consistent:
@@ -602,7 +621,7 @@ def select_finisher(candidates: list[dict], card_max_val: float | None = None) -
             pool = kin
 
     if len(pool) == 1:
-        return pool[0]
+        return pool
 
     hz = _z([s.get('hero', 0.0) for s in pool])
     az = _z([s.get('act', 0.0) for s in pool])
@@ -610,7 +629,14 @@ def select_finisher(candidates: list[dict], card_max_val: float | None = None) -
     sz = _z([s.get('sat', 0.0) for s in pool])
     iz = _z([s.get('impact', 0.0) for s in pool])
     scores = 1.25 * hz + 0.90 * az + 0.30 * amz + 0.25 * sz + 0.40 * iz
-    return pool[int(np.argmax(scores))]
+    order = np.argsort(-scores, kind='stable')
+    return [pool[int(i)] for i in order]
+
+
+def select_finisher(candidates: list[dict], card_max_val: float | None = None) -> dict | None:
+    """Choose the climax final shot prioritizing visual hero framing + dynamic combat over pan noise."""
+    ranked = rank_finisher_candidates(candidates, card_max_val=card_max_val)
+    return ranked[0] if ranked else None
 
 
 def ordered_slice_offsets(s_start: float, s_end: float, dur: float, pk_t: float | None = None, step: float = 0.25) -> list[float]:
