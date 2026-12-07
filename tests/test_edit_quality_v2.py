@@ -354,6 +354,20 @@ class TestEditQualityV2(unittest.TestCase):
         self.assertTrue(offs)
         self.assertLess(abs(offs[0] - 104.12), 0.35)
 
+    def test_rlha_question_styling_and_debate_fallback(self):
+        styled, rows = mu.style_question_ass("Is Giyu the strongest Water Hashira?", wrap_chars=22)
+        self.assertEqual(rows, ["IS GIYU THE STRONGEST", "WATER HASHIRA?"])
+        self.assertIn("{\\1c&H002626FF&}STRONGEST{\\1c&H00FFFFFF&}", styled)
+        self.assertIn("\\N", styled)
+
+        q_fb = mu.fallback_question(["Giyu"], talk_is_fight=True)
+        ok, why = mu.validate_question(q_fb, ["Giyu Tomioka"], self.ds_known)
+        self.assertTrue(ok, why)
+
+        q_empty = mu.fallback_question([], talk_is_fight=False)
+        ok2, why2 = mu.validate_question(q_empty, [], self.ds_known)
+        self.assertTrue(ok2, why2)
+
 
 if __name__ == "__main__":
     unittest.main()

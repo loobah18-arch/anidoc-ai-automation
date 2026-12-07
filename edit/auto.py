@@ -1163,15 +1163,16 @@ if DROP_STYLE:                                                        # fast sec
         _j0, _jn = max(START_BEAT, DROP_BEAT), max_beats
         _tail = max(1, int(np.round(float(os.environ.get('REF_END_HOLD', 2.0)) / P))) if REF else 0
         _fin_beat = max(_j0 + 1, _jn - _tail) if REF else _jn
+        _beat_cap = 1 if P >= 0.40 else min(2, _max_hb)
         for j, _ in tmpl:
             if REF and j >= _fin_beat:
                 break
-            if REF:                                                   # fast up front, slower holds later (capped <= 2.0 s), final image held ~2 s
+            if REF:                                                   # 4PZ0L5f8vmE energy + ANIMEX arc: punchy fast cuts up front, selective hero holds later, 2s white-out finish
                 fr_ = (j - _j0) / max(1, _fin_beat - _j0)
-                if fr_ < 0.3:
-                    ok_ = (j - DROP_BEAT) % 4 == 0 or _st[j] >= _med * 1.1 or (last_ is not None and j - last_ >= min(2, _max_hb))
-                elif fr_ < 0.7:
-                    ok_ = (j - DROP_BEAT) % 4 == 0 or ((j - DROP_BEAT) % 2 == 0 and _st[j] >= _med * 1.35) or (last_ is not None and j - last_ >= _max_hb)
+                if fr_ < 0.55:
+                    ok_ = _st[j] >= _med * 0.90 or (last_ is not None and j - last_ >= _beat_cap)
+                elif fr_ < 0.85:
+                    ok_ = (j - DROP_BEAT) % 4 == 0 or ((j - DROP_BEAT) % 2 == 0 and _st[j] >= _med * 1.15) or (last_ is not None and j - last_ >= min(2, _max_hb))
                 else:
                     ok_ = (j - DROP_BEAT) % 4 == 0 or (last_ is not None and j - last_ >= _max_hb)
                 if last_ is None or ok_:
@@ -1554,18 +1555,24 @@ def action_x(ep, st, dur):
 fr = lambda j: round((j - START_BEAT) * P * FPS)
 drop_i = next(i for i, (a, b) in enumerate(tmpl) if a == DROP_BEAT)
 kinds = default_transition_pattern(n, drop_i)
-if DROP_STYLE and PRO_CUT:                                            # hard cuts carry a human edit; effects mark the music only
+ACCENTS = os.environ.get('PRO_FX_ACCENTS', '1') != '0'
+if DROP_STYLE and PRO_CUT:                                            # 4PZ0L5f8vmE beat transitions + musical phrasing inside REF bloom grade
     kinds = []
     for b_ in range(1, n):
         a_ = tmpl[b_][0]
+        _pair_ok = (tmpl[b_ - 1][1] - tmpl[b_ - 1][0]) * P >= 0.36 and (tmpl[b_][1] - tmpl[b_][0]) * P >= 0.36
         if b_ == drop_i:
             kinds.append('flash')
+        elif ACCENTS and _pair_ok and b_ > drop_i and (a_ - DROP_BEAT) % 16 == 0:
+            kinds.append('zoom')                                      # phrase climax: zoom through
+        elif ACCENTS and _pair_ok and b_ > drop_i and (a_ - DROP_BEAT) % 8 == 0:
+            kinds.append('whip')                                      # half-phrase: directional whip slide
+        elif ACCENTS and b_ > drop_i and (b_ - drop_i) % 6 == 3 and (tmpl[b_][1] - tmpl[b_][0]) == 1:
+            kinds.append('glitch')                                    # crisp RGB pop on fast cut
+        elif ACCENTS and (tmpl[b_][1] - tmpl[b_][0]) == 1:
+            kinds.append('punch')                                     # punchy zoom snap on every beat cut
         elif REF:
-            kinds.append('cut')                                       # the reference edits use hard cuts only
-        elif b_ > drop_i and (a_ - DROP_BEAT) % 16 == 0:
-            kinds.append('zoom')                                      # a new 4-bar phrase: zoom through
-        elif b_ > drop_i and (a_ - DROP_BEAT) % 8 == 0:
-            kinds.append('whip')                                      # half-phrase: whip pan
+            kinds.append('cut')
         else:
             kinds.append('cut')
 if second_drop:
@@ -1594,12 +1601,19 @@ for k_, (a, b) in enumerate(tmpl):
     s = assign[k_]
     nf = fr(b) - fr(a); dur = nf / FPS
     fx = list(fxl[k_])
-    if DROP_STYLE and REF:                                            # reference look: flash the big hits, push in on the holds
+    if DROP_STYLE and REF:                                            # combine 4PZ0L5f8vmE impact energy + REF holds/bloom/white-out
         hit_ = beat_hit(a)
-        if k_ != drop_i and hit_ >= _hit_hi and s.get('peak', 0) >= heavy_cut and 'flash' not in fx:
-            fx += ['flash', 'punch']                                  # white impact frame on the heaviest hits
-        elif hit_ >= _hit_mid and b - a == 1 and 'punch' not in fx:
+        if k_ == drop_i or (hit_ >= _hit_hi and s.get('peak', 0) >= heavy_cut):
+            if 'flash' not in fx:
+                fx.append('flash')
+            if 'punch' not in fx:
+                fx.append('punch')
+            if ACCENTS and 'shake' not in fx:
+                fx.append('shake')                                    # visceral impact hit on drop and heaviest clashes
+        elif (hit_ >= _hit_mid or (ACCENTS and b - a == 1)) and 'punch' not in fx and 'zoom_in' not in fx and 'whip_in' not in fx:
             fx.append('punch')
+        if ACCENTS and (b - a >= 2 or dur >= 0.50) and k_ != n - 1 and 'pulse' not in fx:
+            fx.append('pulse')                                        # subtle beat pulse so cuts thump with the bass
         if b - a >= 2 and s['impact'] >= slow_cut and k_ != n - 1:
             fx.append('ramp')                                         # velocity ramp into the hit
         elif b - a >= 3 or k_ == n - 1:
@@ -1664,6 +1678,39 @@ for k_, (a, b) in enumerate(tmpl):
                 if not _has_ov(_t_try):
                     st = round(_t_try, 3); break
                 _t_try += 0.2
+    _prior_spans = list(_rendered_spans.get(s['ep'], []))
+    if action_check.is_enabled() and (k_ == n - 1 or dur >= 1.1) and (not s.get('_sliced')) and L >= dur + 0.25 and ramp_ is None:
+        # Avoid starting a held/finisher cut on empty sky or wide-distant frames before the hero enters.
+        try:
+            _has_prev_ov = lambda st_: any(min(st_ + _play_d, u_[1]) - max(st_, u_[0]) > 0.15 for u_ in _prior_spans)
+            _step = max(0.25, (L - dur) / 4.0)
+            _cand_sts = [round(min(s['e'] - dur, s['s'] + i_ * _step), 3) for i_ in range(5)]
+            if round(st, 3) not in _cand_sts:
+                _cand_sts.insert(0, round(st, 3))
+            _cand_sts = [c_ for c_ in dict.fromkeys(_cand_sts) if c_ >= s['s'] and c_ + dur <= s['e'] + 1e-4 and (c_ == round(st, 3) or not _has_prev_ov(c_))]
+            _lead_ts = [min(s['e'] - 0.05, c_ + 0.12) for c_ in _cand_sts]
+            _mid_ts = [min(s['e'] - 0.05, c_ + 0.55 * dur) for c_ in _cand_sts]
+            _sc_l = action_check.score_frames(SRC(s['ep']), _lead_ts)
+            _sc_m = action_check.score_frames(SRC(s['ep']), _mid_ts)
+            if _sc_l and _sc_l[0] and (
+                _sc_l[0].get('card')
+                or _sc_l[0].get('ban_kind') in ('scenery', 'distant', 'clutter')
+                or float(_sc_l[0].get('hero', 0.0)) < -0.02
+            ):
+                _best_c, _best_val = st, -999.0
+                for _ci, _cs in enumerate(_cand_sts):
+                    _rl, _rm = _sc_l[_ci], _sc_m[_ci]
+                    if not _rl or _rl.get('card') or _rl.get('ban_kind') in ('scenery', 'distant', 'clutter'):
+                        continue
+                    _v = float(_rl.get('hero', 0.0)) + 0.7 * float(_rl.get('act', 0.0))
+                    if _rm:
+                        _v += 0.6 * float(_rm.get('hero', 0.0)) + 0.4 * float(_rm.get('act', 0.0))
+                    if _v > _best_val:
+                        _best_val, _best_c = _v, _cs
+                if _best_c != st and _best_val > -900.0:
+                    st = _best_c
+        except Exception:
+            pass
     _rendered_spans.setdefault(s['ep'], []).append((st, st + _play_d))
     if DROP_STYLE and PRO_CUT and H > W:
         cx_ = action_x(s['ep'], st, dur * (spd if ramp_ is None else 1.0))

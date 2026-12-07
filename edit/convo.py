@@ -1095,7 +1095,11 @@ def make_question():
     if os.environ.get('QUESTION_TEXT', '').strip():
         return mu.clean_question(os.environ['QUESTION_TEXT'])
     who_txt = ', '.join(present_display) if present_display else 'none'
-    kind_hint = 'power debate or tactical question' if TALK_IS_FIGHT else 'dramatic why/choice/reaction question'
+    kind_hint = (
+        'bold fandom debate, power-ranking, or "is X actually the strongest / could anyone survive" question'
+        if TALK_IS_FIGHT
+        else 'bold fan debate or "was X actually right / holding back" challenge'
+    )
     try:
         groq = mu.load_groq()
         for attempt in range(3):
@@ -1103,15 +1107,19 @@ def make_question():
                 f"Anime: {series_title}. Scene type: {'combat exchange' if TALK_IS_FIGHT else 'emotional/story conversation'}.\n"
                 f"Characters ON SCREEN (use these exact short fan names): {who_txt}.\n"
                 f"Dialogue in this clip: {talk_all}\n\n"
-                "Write ONE punchy question (4 to 8 words, <=60 chars) pinned at the top of the Short.\n"
+                "Write ONE viral, scroll-stopping debate question (4 to 8 words, <=60 chars) pinned at the top of the Short.\n"
+                "Style target (spark fierce YES/NO comments, NEVER boring plot summary):\n"
+                "  Good: 'Is Giyu the strongest Water Hashira?', 'Could anyone survive that domain?',\n"
+                "        'Did Megumi surpass his limits here?', 'Was he holding back all along?'\n"
+                "  Bad: 'What happens next?', 'Can he escape?', neutral recap trivia.\n"
                 "Rules:\n"
                 "- ONLY name characters from the ON SCREEN list above. NEVER mention any other character from the series.\n"
-                f"- Aim for a {kind_hint} that sparks comments.\n"
+                f"- Aim for a {kind_hint} that triggers comment debates.\n"
                 "- If fewer than 2 characters are on screen, NEVER write a versus ('vs' / 'or') question.\n"
                 "- No emojis, no hashtags, no quotes, no hyphenated jargon. End with '?'.\n"
                 "Reply with the question only.",
-                temperature=0.7 if attempt == 0 else 0.4,
-                system='You write scroll-stopping on-screen questions for anime YouTube Shorts.',
+                temperature=0.75 if attempt == 0 else 0.45,
+                system='You write high-engagement debate hooks for anime YouTube Shorts.',
             )
             q_cand = mu.clean_question(out.strip().splitlines()[0] if out.strip() else '')
             ok, why = mu.validate_question(q_cand or '', present_chars, KNOWN_NAMES)
@@ -1129,16 +1137,13 @@ def make_question():
 QUESTION_TXT = make_question()
 print('top question:', QUESTION_TXT, flush=True)
 
-_qrows, _qfs, _qy, _q_bot = [], int(os.environ.get('QUESTION_SIZE', 72)), int(H * float(os.environ.get('QUESTION_Y', 0.11 if H >= 1800 else 0.06))), 0.0
+_qrows, _q_ass, _qfs, _qy, _q_bot = [], '', int(os.environ.get('QUESTION_SIZE', 74)), int(H * float(os.environ.get('QUESTION_Y', 0.11 if H >= 1800 else 0.06))), 0.0
 if QUESTION_TXT:
-    _qw = QUESTION_TXT.upper().split(); _cur_q = ''
-    for _wq in _qw:
-        if _cur_q and len(_cur_q) + 1 + len(_wq) > int(os.environ.get('QUESTION_WRAP', 18)):
-            _qrows.append(_cur_q); _cur_q = _wq
-        else:
-            _cur_q = (_cur_q + ' ' + _wq).strip()
-    if _cur_q:
-        _qrows.append(_cur_q)
+    _q_ass, _qrows = mu.style_question_ass(
+        QUESTION_TXT,
+        wrap_chars=int(os.environ.get('QUESTION_WRAP', 18)),
+        accent_bgr=os.environ.get('QUESTION_ACCENT_BGR', '&H002626FF&'),
+    )
     _q_bot = _qy + len(_qrows) * (_qfs * 1.15) + 12.0
 
 # ------------------------------------------------------------------ 4. sentence-level speaker diarization on clean vocals (VOICE) + line wrap
@@ -1664,11 +1669,10 @@ fc = (
 # captions were timed from the start of the short (hook included); the conversation clip starts at 0
 txt = open('work/convo/captions.ass').read()
 txt = re.sub(r'(\d+:\d\d:\d\d\.\d\d)', lambda m: ts(max(0, sum(float(x) * f for x, f in zip(m.group(1).split(':'), (3600, 60, 1))) - HOOK)), txt)
-if QUESTION_TXT and _qrows:                                          # top question: talk part only, never on the edit
-    _q = '\\N'.join(_qrows)
+if QUESTION_TXT and _q_ass:                                           # top question: talk part only, never on the edit
     txt = txt.rstrip('\n') + '\n' + (
-        f"Dialogue: 3,{ts(0)},{ts(CONV)},Cap,,0,0,0,,{{\\an8\\pos({W // 2},{_qy})\\fs{_qfs}\\bord7\\3c&H00000000&\\shad4"
-        f"\\4a&H60&\\1c&H00FFFFFF&\\fad(150,0)}}{_q}\n")
+        f"Dialogue: 3,{ts(0)},{ts(CONV)},Cap,,0,0,0,,{{\\an8\\pos({W // 2},{_qy})\\fs{_qfs}\\bord8\\3c&H00000000&\\shad4"
+        f"\\4a&H68&\\1c&H00FFFFFF&\\fad(150,0)}}{_q_ass}\n")
 open('work/convo/captions_shift.ass', 'w').write(txt)
 sh(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', amv, '-i', 'work/convo/video.mp4',
     '-i', VOICE,

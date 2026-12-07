@@ -310,12 +310,18 @@ def score_shots(shots: list[dict], src_fn, cmax: float | None = None,
             sh['hero_min'] = float(min(heroes))
             sh['card'] = any(v['card'] for v in vals)
             bans = [v for v in vals if v.get('ban_kind')]
-            # Ban post-drop when majority/all sampled frames read as non-hero/weak-composition
-            # OR any frame strongly reads as one while mean act is not clearly high combat.
+            # Ban post-drop when majority/all sampled frames read as non-hero/weak-composition,
+            # any frame triggers while mean act < 0.06, OR severe framing defect ('distant'/'limb'/'scenery'/'aftermath'/'clutter')
+            # appears while hero score is low (< 0.025).
             strong_ban = max(vals, key=lambda v: v['ban_score'])
+            hard_frame_ban = any(
+                v.get('ban_kind') in ('distant', 'limb', 'scenery', 'aftermath', 'clutter')
+                for v in vals
+            )
             sh['ban_drop'] = bool(
                 len(bans) == len(vals)
                 or (bans and sh['act'] < 0.06)
+                or (hard_frame_ban and sh['hero'] < 0.025)
             )
             sh['ban_kind'] = strong_ban.get('ban_kind', '') if sh['ban_drop'] else ''
             sh['ban_score'] = float(strong_ban['ban_score'])
@@ -552,14 +558,15 @@ def select_impact_pool(
         lo = min((s.get('impact', 0.0) for s in work), default=0.0)
         return work, float(lo), mode
 
-    pct = min(float(impact_pct), 50.0) if constrained else float(impact_pct)
+    eff_min_keep = max(min_keep, 22) if len(work) >= 48 else min_keep
+    pct = min(float(impact_pct), 60.0 if len(work) >= 48 else 50.0) if constrained else float(impact_pct)
     gate = float(np.percentile([s.get('impact', 0.0) for s in work], pct))
     gated = [s for s in work if s.get('impact', 0.0) >= gate]
-    if len(gated) >= min_keep:
+    if len(gated) >= eff_min_keep:
         return gated, gate, f'{mode}-p{pct:.0f}'
 
-    # Percentile yielded fewer than min_keep (e.g. pool ~29): take top max(min_keep, 60%) instead of aborting!
-    keep_n = max(min_keep, int(round(len(work) * 0.60)))
+    # Percentile yielded fewer than eff_min_keep: take top max(eff_min_keep, 60%) cleanly.
+    keep_n = max(eff_min_keep, int(round(len(work) * 0.60)))
     keep_n = min(keep_n, len(work))
     ranked = sorted(work, key=lambda s: s.get('impact', 0.0), reverse=True)
     kept = ranked[:keep_n]

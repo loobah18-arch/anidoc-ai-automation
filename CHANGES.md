@@ -14,7 +14,10 @@ Summary of pipeline fixes addressing all 19 quality issues identified in runs 74
 - If another window in the episode beats `talk +/- 60s` by more than `ACTION_GAP` and passes `FIGHT_WIN_MIN_ACT`, `auto.py` switches `INCLUDE` to that real fight scene (e.g. `S3E02` `427-547s`).
 - If no 120s window in the episode reaches `FIGHT_WIN_MIN_ACT` (e.g. calm episode `S5E02`), `auto.py` falls back to `FALLBACK_EPS` (`FALLBACK_CHAR_NAME` / `FALLBACK_CHAR_SLUG`) or `_series_auto_windows` fight scenes instead of cutting a flashback/talk into a fake fight AMV.
 
-## 3. Drop-Edit Pacing & Hold Discipline (`edit/auto.py`)
+## 3. Drop-Edit Pacing, `4PZ0L5f8vmE` Beat Energy & Hold Discipline (`edit/auto.py`)
+- Tuned drop-edit rhythm to keep the opening `55%` fast and beat-synced (1-beat cuts) before stepping into `<= 2.0s` top-20% hero holds (`85%` -> white-out climax) instead of stalling 60%+ of the edit on slow holds.
+- Combined `REF_STYLE=animex` bloom grade and 2s white-out ending with `4PZ0L5f8vmE`-style beat transitions (`PRO_FX_ACCENTS=1`: `punch` zooms on beat cuts, phrase `whip` / `zoom` / `glitch` accents, `flash` + `shake` on drop & peak impacts, subtle beat `pulse` on holds).
+- Guarded held/finisher cut start offsets (`auto.py`) against opening on empty sky (`scenery`/`distant`/`clutter`) and tightened severe framing bans (`distant`/`limb`/`scenery`/`aftermath`/`clutter`) in `action_check.py`.
 - Capped every pre-final cut duration at `DROP_HOLD_MAX` (`<= 2.0s`, eliminating 4.3s penultimate hangs).
 - Placed the final hero image hold explicitly at `fin_beat` (`~2.0s`, faded to white) with intermediate step cuts so penultimate gaps never exceed `max_hold_beats`.
 - Restricted non-final `>= 2`-beat holds strictly to top-20% action/aura shots (`act >= ep_act_p80`), splitting excess holds back into 1-beat cuts.
@@ -26,7 +29,7 @@ Summary of pipeline fixes addressing all 19 quality issues identified in runs 74
 - Added `"short"` fan-used names to all 42 entries in `edit/lore.json` (e.g. `Rengoku`, `Sukuna`, `Giyu`, `Yuta`).
 - Raised `charvis.validate_refs()` broad-match drop threshold from `0.20` to `0.35` so main characters aren't dropped in multi-character scenes.
 - Separated talked-about mentions from true direct address (`mu.detect_vocatives`), required `>= PRESENT_SHARE` (`0.15`) + episode research score (`CONV_TRUST_SCORE=2.5`) via `mu.present_characters`, and eliminated off-screen name leaks.
-- Rewrote question generation (`mu.validate_question` / `mu.fallback_question`) to forbid off-screen characters, emojis, hyphenated jargon, and "vs" prompts when `< 2` characters are on screen.
+- Rewrote question generation (`convo.py`, `mu.validate_question` / `mu.fallback_question`) into high-engagement debate/ranking hooks (`rlHaCrP1xio` style, e.g., *"Is Giyu the strongest Water Hashira?"*) with a red accent power word via `mu.style_question_ass`, forbidding off-screen names, emojis, hyphenated jargon, and invalid "vs" prompts.
 - Rewrote `edit/pipeline.py` title generation via Groq (`TITLE_GROQ=1`, preferring `openai/gpt-oss-120b`), `mu.validate_title`, and `mu.fallback_title`; formatted descriptions as whole sentences with single spaces (`<= 220` chars before hashtags); emitted `tags = [series, *on_screen_characters, 'animeedit', 'anime', 'phonk', 'amv', 'shorts']` in `out/meta.json`.
   - Note: `publish.py` keeps its existing upload-time franchise tag strip so `tests/test_autonomy_fixes.py` stays green without changes to `publish.py`.
 

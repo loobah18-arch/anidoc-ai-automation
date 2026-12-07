@@ -456,25 +456,86 @@ def validate_question(
     return True, ''
 
 
+_Q_ACCENT_WORDS = (
+    'STRONGEST', 'WEAKEST', 'STRONGER', 'SURPASS', 'SURPASSED', 'SURVIVE',
+    'BEAT', 'BEATS', 'STOP', 'ALONE', 'WIN', 'WINS', 'WRONG', 'RIGHT',
+    'TRUTH', 'TRULY', 'ACTUALLY', 'FASTER', 'HOLDING', 'FAKE', 'REAL',
+    'FATAL', 'MISTAKE', 'UNSTOPPABLE', 'DOMAIN', 'LIMITS', 'LIMIT', 'POWER',
+    'TOP', 'INSANE', 'DANGEROUS', 'GREATEST', 'EVER',
+)
+
+
+def style_question_ass(
+    question_text: str,
+    wrap_chars: int = 18,
+    accent_bgr: str = '&H002626FF&',
+    base_bgr: str = '&H00FFFFFF&',
+) -> tuple[str, list[str]]:
+    """Wrap uppercase pinned question cleanly and tint one debate/power word in accent color."""
+    words = (question_text or '').upper().split()
+    rows: list[list[str]] = []
+    cur: list[str] = []
+    cur_len = 0
+    for w in words:
+        add_len = len(w) if not cur else 1 + len(w)
+        if cur and cur_len + add_len > wrap_chars:
+            rows.append(cur)
+            cur = [w]
+            cur_len = len(w)
+        else:
+            cur.append(w)
+            cur_len += add_len
+    if cur:
+        rows.append(cur)
+
+    flat = [(r_i, w_i, tok) for r_i, row in enumerate(rows) for w_i, tok in enumerate(row)]
+    target = None
+    for r_i, w_i, tok in flat:
+        clean_tok = re.sub(r'[^A-Z0-9]', '', tok)
+        if clean_tok in _Q_ACCENT_WORDS:
+            target = (r_i, w_i)
+            break
+    if target is None and flat:
+        # Fall back to longest substantive word (>=4 chars) for visual punch.
+        cand = max(
+            flat,
+            key=lambda x: (len(re.sub(r'[^A-Z0-9]', '', x[2])), x[0] == 0),
+        )
+        if len(re.sub(r'[^A-Z0-9]', '', cand[2])) >= 4:
+            target = (cand[0], cand[1])
+
+    ass_rows = []
+    plain_rows = [' '.join(row) for row in rows]
+    for r_i, row in enumerate(rows):
+        styled = []
+        for w_i, tok in enumerate(row):
+            if target == (r_i, w_i):
+                styled.append(f'{{\\1c{accent_bgr}}}{tok}{{\\1c{base_bgr}}}')
+            else:
+                styled.append(tok)
+        ass_rows.append(' '.join(styled))
+    return '\\N'.join(ass_rows), plain_rows
+
+
 def fallback_question(display_names: list[str], talk_is_fight: bool = False, rng=None) -> str:
     import random
     r = rng or random
     if not display_names:
         pool = (
-            ['Who wins this fight?', 'Who survives this?', 'Can anyone stop this?']
+            ['Is this the strongest technique yet?', 'Could anyone actually survive this?', 'Was he holding back all along?']
             if talk_is_fight
-            else ['What happens after this moment?', 'Did they make the right choice?', 'Can they survive what comes next?']
+            else ['Was this the right decision?', 'Did they actually go too far?', 'Is anyone stronger than this?']
         )
         return r.choice(pool)
     who = display_names[0]
     pool = [
-        f'Did {who} just go too far?',
-        f'Was {who} right here?',
-        f'What choice does {who} have?',
-        f'Would you trust {who} here?',
+        f'Is {who} truly the strongest here?',
+        f'Did {who} just surpass everyone here?',
+        f'Was {who} holding back all along?',
+        f'Was {who} actually right here?',
     ]
     if talk_is_fight and len(display_names) >= 2:
-        pool.append(f'Who wins: {display_names[0]} or {display_names[1]}?')
+        pool.append(f'Who really wins: {display_names[0]} or {display_names[1]}?')
     return r.choice(pool)
 
 
