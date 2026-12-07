@@ -34,6 +34,7 @@ NON_ACTION_PROMPTS = [
     'a character standing with arms crossed staring calmly',
     'a landscape with no people',
     'a close-up of a character eating or smiling',
+    'a comedic anime gag scene or chibi cartoon face',
     'a wounded character lying motionless on the ground',
     'a wide shot with a tiny distant figure in empty sky or ground',
     'a dark blank frame or title card',
@@ -62,6 +63,7 @@ BAN_PROMPTS = {
     'pose': 'a character standing still facing the camera without aura or combat motion',
     'crying': 'a close-up of a character crying with tears',
     'clutter': 'a dark muddy blurry frame of unreadable shadows and abstract shapes',
+    'comedy': 'a comedic anime gag scene, chibi cartoon expression, goofy wide smile or casual slice of life',
 }
 
 HERO_PROMPTS = [
@@ -74,6 +76,7 @@ WEAK_EDIT_PROMPTS = [
     'a tiny distant figure lost in a vast empty beach, desert or sky',
     'a close-up of disembodied feet, legs or a stationary hand',
     'a dark murky cluttered frame hard to make out on a small screen',
+    'a comedic chibi gag face or character smiling casually outside of battle',
     'a motionless character lying on the ground or standing calmly looking at the camera',
 ]
 
@@ -315,7 +318,7 @@ def score_shots(shots: list[dict], src_fn, cmax: float | None = None,
             # appears while hero score is low (< 0.025).
             strong_ban = max(vals, key=lambda v: v['ban_score'])
             hard_frame_ban = any(
-                v.get('ban_kind') in ('distant', 'limb', 'scenery', 'aftermath', 'clutter')
+                v.get('ban_kind') in ('distant', 'limb', 'scenery', 'aftermath', 'clutter', 'comedy')
                 for v in vals
             )
             sh['ban_drop'] = bool(

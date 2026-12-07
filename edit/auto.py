@@ -537,8 +537,51 @@ for i, s in enumerate(pool):
 for s in pool:
     if s.get('reused'):
         s['impact'] -= 0.25
+def _filter_readable_shots(cand_pool, label=''):
+    """Filter out big talking heads, very dark/blurry smudges, and static calm poses cleanly."""
+    if not cand_pool:
+        return cand_pool
+    # Re-use per-shot readability evaluation cached directly on shot dicts to avoid duplicate ffmpeg calls.
+    try:
+        import cv2
+        _casc = cv2.CascadeClassifier('lbpcascade_animeface.xml')
+        mot_hi = float(np.percentile([s['motion'] for s in cand_pool], 60))
+        mot_p20 = float(np.percentile([s['motion'] for s in cand_pool], 20))
+        kept, kept_strict, _q = [], [], []
+        for s in sorted(cand_pool, key=lambda x_: -x_['impact'])[:120]:
+            if '_read_metrics' not in s:
+                raw = sh_bytes(['ffmpeg', '-nostdin', '-v', 'error', '-ss', f"{(s['s'] + s['e']) / 2:.2f}", '-i', SRC(s['ep']),
+                                '-frames:v', '1', '-vf', 'scale=480:270,format=gray', '-f', 'rawvideo', '-'])
+                img = np.frombuffer(raw, np.uint8).reshape(270, 480)
+                faces = _casc.detectMultiScale(img, 1.1, 4, minSize=(40, 40))
+                big = max((w * h for x, y, w, h in faces), default=0) / (480 * 270)
+                s['_read_metrics'] = (
+                    float(big),
+                    float(img.mean()),
+                    float(cv2.Laplacian(img, cv2.CV_64F).var()),
+                    float((img < 32).mean()),
+                )
+            big, lum, shp, dk = s['_read_metrics']
+            if big > 0.07 and s['motion'] < mot_hi:
+                continue
+            _q.append((s, lum, shp, dk))
+        _sh20 = float(np.percentile([q[2] for q in _q], 20)) if _q else 0.0
+        for s, lum, shp, dk in _q:
+            if lum < 38 or (shp < _sh20 and lum < 70) or (dk > 0.72 and lum < 58):
+                continue
+            kept.append(s)
+            if not (s['motion'] < mot_p20 and s.get('hero', 0.0) < 0.005 and s.get('act', 0.0) < s.get('ep_act_p80', 0.04)):
+                kept_strict.append(s)
+        _chosen = kept_strict if len(kept_strict) >= 12 else kept
+        print(f'drop style: {label}dark / soft / static dropped {len(cand_pool) - len(_chosen)} of {len(cand_pool)}', flush=True)
+        return _chosen if len(_chosen) >= 8 else cand_pool
+    except Exception as ex:
+        print(f'{label}talking-head check skipped', ex, flush=True)
+        return cand_pool
+
+
 full_pool = list(pool)
-if DROP_STYLE:                                                        # action only: fight-filtered first, then impact gate
+if DROP_STYLE:                                                        # action only: fight-filtered first, then readable check, then impact gate
     if action_check.is_enabled():
         _act_min_g = float(os.environ.get('GATE_ACT_MIN', 0.025))
         _gate_fight = [s for s in pool if not s.get('ban_drop') and s.get('act', 0.0) >= max(s.get('ep_act_p70', -9.0), _act_min_g)]
@@ -553,8 +596,10 @@ if DROP_STYLE:                                                        # action o
             non_ban = [s for s in pool if not s.get('ban_drop')]
             if len(non_ban) >= 8:
                 pool = non_ban
+    pool = _filter_readable_shots(pool, label='pre-gate ')
+    _eff_keep = max(18, min(26, int(round(len(pool) * 0.65)))) if len(pool) >= 28 else 18
     pool, gate, _imp_mode = action_check.select_impact_pool(
-        pool, IMPACT_PCT, constrained=bool(INCLUDE or len(pool) < len(full_pool)), min_keep=18, soft_ban_floor=12,
+        pool, IMPACT_PCT, constrained=bool(INCLUDE or len(pool) < len(full_pool)), min_keep=_eff_keep, soft_ban_floor=12,
     )
     print(f'drop style: impact gate = {gate:.3f} ({_imp_mode}), {len(pool)} of {len(full_pool)} shots pass', flush=True)
 
@@ -1066,35 +1111,8 @@ elif CHAR_NAME:
     except Exception as ex:                                           # fail-safe: motion-only picks
         print('character filter failed, motion-only picks:', ex, flush=True)
 
-if DROP_STYLE:                                                        # talking heads: a big still face / muddy frame / static stare is never a combat shot
-    try:
-        import cv2
-        _casc = cv2.CascadeClassifier('lbpcascade_animeface.xml')
-        mot_hi = float(np.percentile([s['motion'] for s in pool], 60)) if pool else 0
-        mot_p20 = float(np.percentile([s['motion'] for s in pool], 20)) if pool else 0
-        kept, kept_strict, _q = [], [], []
-        for s in pool:
-            raw = sh_bytes(['ffmpeg', '-nostdin', '-v', 'error', '-ss', f"{(s['s'] + s['e']) / 2:.2f}", '-i', SRC(s['ep']),
-                            '-frames:v', '1', '-vf', 'scale=480:270,format=gray', '-f', 'rawvideo', '-'])
-            img = np.frombuffer(raw, np.uint8).reshape(270, 480)
-            faces = _casc.detectMultiScale(img, 1.1, 4, minSize=(40, 40))
-            big = max((w * h for x, y, w, h in faces), default=0) / (480 * 270)
-            if big > 0.07 and s['motion'] < mot_hi:
-                continue
-            _q.append((s, float(img.mean()), float(cv2.Laplacian(img, cv2.CV_64F).var()), float((img < 32).mean())))
-        _sh20 = float(np.percentile([q[2] for q in _q], 20)) if _q else 0.0
-        for s, lum, shp, dk in _q:                                     # too dark, blurry smudge, or calm static stare
-            if lum < 38 or (shp < _sh20 and lum < 70) or (dk > 0.72 and lum < 58):
-                continue
-            kept.append(s)
-            if not (s['motion'] < mot_p20 and s.get('hero', 0.0) < 0.005 and s.get('act', 0.0) < s.get('ep_act_p80', 0.04)):
-                kept_strict.append(s)
-        _chosen = kept_strict if len(kept_strict) >= 10 else kept
-        print(f'drop style: dark / soft / static frames dropped {len(pool) - len(_chosen)} of {len(pool)}', flush=True)
-        if len(_chosen) >= 6:
-            pool = _chosen
-    except Exception as ex:
-        print('talking-head check skipped', ex, flush=True)
+if DROP_STYLE and any('_read_metrics' not in s for s in pool):
+    pool = _filter_readable_shots(pool)
 
 # ---------------------------------------------------------------- 5. music
 song_path = f'music/{song}.mp3'
@@ -1163,14 +1181,16 @@ if DROP_STYLE:                                                        # fast sec
         _j0, _jn = max(START_BEAT, DROP_BEAT), max_beats
         _tail = max(1, int(np.round(float(os.environ.get('REF_END_HOLD', 2.0)) / P))) if REF else 0
         _fin_beat = max(_j0 + 1, _jn - _tail) if REF else _jn
-        _beat_cap = 1 if P >= 0.40 else min(2, _max_hb)
+        _beat_cap = 1 if P >= 0.40 else (2 if len(pool) < max(26, int(0.75 * max(1, _fin_beat - _j0))) else min(2, _max_hb))
         for j, _ in tmpl:
             if REF and j >= _fin_beat:
                 break
             if REF:                                                   # 4PZ0L5f8vmE energy + ANIMEX arc: punchy fast cuts up front, selective hero holds later, 2s white-out finish
                 fr_ = (j - _j0) / max(1, _fin_beat - _j0)
-                if fr_ < 0.55:
-                    ok_ = _st[j] >= _med * 0.90 or (last_ is not None and j - last_ >= _beat_cap)
+                if fr_ < 0.25 or (_beat_cap == 1 and fr_ < 0.55):
+                    ok_ = _st[j] >= _med * 0.90 or (last_ is not None and j - last_ >= 1)
+                elif fr_ < 0.60:
+                    ok_ = _st[j] >= _med * 1.15 or (last_ is not None and j - last_ >= _beat_cap)
                 elif fr_ < 0.85:
                     ok_ = (j - DROP_BEAT) % 4 == 0 or ((j - DROP_BEAT) % 2 == 0 and _st[j] >= _med * 1.15) or (last_ is not None and j - last_ >= min(2, _max_hb))
                 else:

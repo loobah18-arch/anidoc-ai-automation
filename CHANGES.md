@@ -42,6 +42,9 @@ Summary of pipeline fixes addressing all 19 quality issues identified in runs 74
 - Positioned captions dynamically below detected anime faces (`mu.choose_caption_y` on rendered `work/convo/video.mp4`), clear of both faces and the pinned question bar.
 - Enforced `EDIT_LUFS=-13` (`TP=-2.5`) and tightened final `alimiter=limit=0.70` so AAC true peak stays safely `<= -1.0 dBTP`.
 
+- Added `comedy` gag ban to `action_check.py`, moved `auto.py`'s dark/soft/static filter `_filter_readable_shots` ahead of `select_impact_pool` so dim-shot pruning never starves fast BPM pools, and scaled beat grouping smoothly to available distinct shots.
+- Fixed weird cuts and glitches in `convo.py`: raised `TALK_TIGHT_GAP=2.6`, `TALK_MAX_SHOT=4.8`, min talk cut length `>=0.85s`, required same-location adjacency (`<=10s` and `abs(lum_diff)<=22`) before inserting `BROLL` cutaways (else gentle `1.16x` punch-in), added visual saliency fallback + `[0.22..0.78]` safe clamp for extreme close-ups, tightened speaker turn stability (`best_s=0.22`, `min_gap_sec=1.4`), lowered subtitle min font floor `56->44` to eliminate width overflow retries, and added Groq Whisper ja->en idiom/nonsense proofreading via `mu.rebuild_words_for_segs`.
+
 ## 6. Hardened Quality Gate (`edit/gate.py`) & Workflow
 - Set `GATE_TP_MAX` default to `-1.0` dBTP.
 - Fixed `c_character` and `c_credits` (no silent skip when episode zones or topic character exist).

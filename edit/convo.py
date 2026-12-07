@@ -31,7 +31,7 @@ CH = (int(round(W / float(os.environ.get('FIT_ASPECT', 16 / 9)) / 2)) * 2) if FI
 CAP_Y = int(((H + CH) / 2 + int(os.environ.get('CAP_GAP', 120))) if FIT else H * 0.53)   # captions under the picture
 TOTAL = float(os.environ.get('TOTAL_SECONDS', 42))                   # sweet spot: ~20 s talk with full context + ~22 s edit (was 59)
 MAXGAP = float(os.environ.get('CONV_MAXGAP', 6))
-TIGHT_GAP = float(os.environ.get('TALK_TIGHT_GAP', 1.3))           # a silence longer than this inside the talk is trimmed to
+TIGHT_GAP = float(os.environ.get('TALK_TIGHT_GAP', 2.6))           # natural 1.3-2.5 s pauses stay intact; only dead air > 2.6 s trims
                                                                      # ~0.4 s (every line stays; only dead air between lines goes)
 WHOLE_TALK = os.environ.get('TALK_WHOLE', '1') == '1'               # the talk never starts or stops mid-exchange                   # most screen time a cut inside the talk may skip
 CMIN, CMAX = float(os.environ.get('CONV_MIN', 16)), float(os.environ.get('CONV_MAX', 26))   # talk carries the whole story; edit can be short
@@ -780,6 +780,34 @@ if WHOLE_TALK:
             SEL = SEL[:SEL.index(_back[-1]) + 1]
     print(f'whole exchange: lines {SEL[0]}-{SEL[-1]}, {_len(SEL):.1f}s, ends on: {SEGS[SEL[-1]]["t"]} '
           f'(pause after {pause_after(SEL[-1]):.2f}s)', flush=True)
+if task == 'translate' and os.environ.get('TALK_TRANSLATE_POLISH', '1') != '0' and os.environ.get('GROQ_API_KEY', '').strip():
+    try:
+        _groq_tr = mu.load_groq()
+        _orig_lines = [SEGS[k_]['t'] for k_ in SEL]
+        _indexed = '\n'.join(f'{i_}: {t_}' for i_, t_ in enumerate(_orig_lines))
+        _tr_prompt = (
+            f"Anime series: {EPISODES[conv_ep]['series'].replace('-', ' ')}.\n"
+            f"Below are {len(_orig_lines)} consecutive Whisper English translations of Japanese anime dialogue:\n"
+            f"{_indexed}\n\n"
+            "Fix ONLY obvious Whisper machine-translation mistranslations, mangled Japanese idioms/titles, or nonsense words "
+            "(for example, 'chounan' mistranslated as 'ginnan'/'butterfly' -> 'eldest son'; cast names like Giyu/Tanjiro/Zenitsu/Gojo). "
+            "Leave already-natural English lines unchanged. Keep the EXACT same line count and order; preserve sentence boundaries "
+            "and roughly similar concise length.\n"
+            f'Reply with JSON only: {{"lines": ["line 0", ..., "line {len(_orig_lines) - 1}"]}}'
+        )
+        _out_tr, _mdl_tr = _groq_tr(_tr_prompt, temperature=0.1, system='You are a precise anime subtitle proofreader. Output valid JSON only.')
+        _js_tr = json.loads(re.search(r'\{.*\}', _out_tr, re.S).group(0))
+        _new_lines = _js_tr.get('lines') or []
+        if isinstance(_new_lines, list) and len(_new_lines) == len(_orig_lines):
+            _known_tmp = {}
+            for _nm_s, _d_s in (json.load(open('lore.json')) if os.path.exists('lore.json') else {}).get(EPISODES[conv_ep]['series'], {}).items():
+                _known_tmp[_nm_s] = list(_d_s.get('names') or []) + [_nm_s]
+            SEGS, words = mu.rebuild_words_for_segs(SEGS, words, SEL, _new_lines, known_names=_known_tmp)
+            for _i_p, _k_p in enumerate(SEL):
+                if SEGS[_k_p]['t'] != _orig_lines[_i_p]:
+                    print(f"subtitle fix ({_mdl_tr}): {_orig_lines[_i_p]!r} -> {SEGS[_k_p]['t']!r}", flush=True)
+    except Exception as _ex_tr:
+        print('subtitle translation polish skipped:', _ex_tr, flush=True)
 PIECES = pieces_of(SEL)
 OFFS = list(np.cumsum([0.0] + [L for _, L in PIECES])[:-1])
 _sel_ids = {SEGS[k]['id'] for k in SEL}
@@ -1167,21 +1195,21 @@ if len(sents) >= 4:
     from sklearn.metrics import silhouette_score
     X = np.array(s_feats)
     X = (X - X.mean(0)) / (X.std(0) + 1e-6)
-    best_k, best_s = 1, 0.08
+    best_k, best_s = 1, 0.22
     for k in (2, 3):
         if len(sents) > k + 1:
             lab = KMeans(k, n_init=10, random_state=0).fit_predict(X)
             sc_v = silhouette_score(X, lab)
-            if sc_v > best_s:
+            if sc_v > best_s and min(list(lab).count(c_) for c_ in set(lab)) >= 2:
                 best_k, best_s, raw_sent_spk = k, sc_v, list(lab)
-    if best_k == 1:
+    if best_k == 1 and len(present_chars) >= 2:
         c_t = 0
         for i_s in range(1, len(sents)):
-            if sents[i_s][0]['s'] - sents[i_s - 1][-1]['e'] > 0.8:
-                c_t = (c_t + 1) % 3
+            if sents[i_s][0]['s'] - sents[i_s - 1][-1]['e'] >= 1.5:
+                c_t = (c_t + 1) % 2
             raw_sent_spk[i_s] = c_t
-sent_spk = mu.smooth_speaker_turns(sents, raw_sent_spk, min_gap_sec=1.0)
-lines, spk = mu.split_and_merge_lines(sents, sent_spk, max_words=5, max_chars=22, min_words=3)
+sent_spk = mu.smooth_speaker_turns(sents, raw_sent_spk, min_gap_sec=1.4)
+lines, spk = mu.split_and_merge_lines(sents, sent_spk, max_words=4, max_chars=19, min_words=2)
 order = list(dict.fromkeys(spk))                                     # first speaker gets pink, next green ...
 pal = COLORS[:]; rng.shuffle(pal[2:])
 colour_of = {s: pal[order.index(s) % len(pal)] for s in order}
@@ -1223,7 +1251,7 @@ def scene_cuts(a, L):
     d = np.abs(np.diff(gg, axis=0)).mean(axis=(1, 2)) if len(gg) > 1 else np.zeros(0)
     cuts = [0.0] + [(i + 1) / 12 for i in range(len(d)) if d[i] > max(18, 4 * np.median(d[max(0, i - 12):i + 12]))] + [L]
     cuts = sorted(set(min(L, round(c * FPS) / FPS) for c in cuts))
-    return [c for k, c in enumerate(cuts) if k == 0 or c - cuts[k - 1] >= 0.3 or c == L]
+    return [c for k, c in enumerate(cuts) if k == 0 or c - cuts[k - 1] >= 0.85 or c == L]
 
 
 iw, ih = map(int, sh(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', src]).strip().split(','))
@@ -1235,23 +1263,53 @@ except Exception:
 crop_w = min(iw, ih * W / CH)
 
 
-def face_x(t0_, t1_):
-    """crop centre (0..1) from the biggest anime face in the shot, None when no face"""
-    cx = []
+def _visual_focus_x(fr):
+    """Fallback subject center (0..1) from gradient detail when cascade misses extreme close-ups."""
+    gx = np.abs(np.diff(fr.astype(np.float32), axis=1)).sum(axis=0)
+    gy = np.abs(np.diff(fr.astype(np.float32), axis=0)).sum(axis=0)[:-1]
+    prof = gx + gy
+    if prof.size < 16 or prof.sum() < 1e-3:
+        return 0.5
+    # Trim extreme 5% outer borders to avoid vignette/frame edges; blend safely toward center.
+    pad_w = max(1, int(prof.size * 0.05))
+    w_prof = prof[pad_w:-pad_w]
+    xs = np.arange(pad_w, pad_w + len(w_prof)) / float(fr.shape[1] - 1)
+    c_val = float((xs * w_prof).sum() / max(1e-6, w_prof.sum()))
+    return 0.5 + 0.60 * (c_val - 0.5)
+
+
+def _shot_info(t0_, t1_):
+    """Sample shot frames for safe clamped face/subject X (0.22..0.78) and mean luminance."""
+    cx, lums = [], []
     for f in (0.3, 0.7):
-        if casc is None:
-            break
         t = t0_ + (t1_ - t0_) * f
         fr = np.frombuffer(sh(['ffmpeg', '-nostdin', '-v', 'error', '-ss', f'{t:.2f}', '-i', src, '-frames:v', '1', '-vf',
                                'scale=640:360,format=gray', '-f', 'rawvideo', '-'], binary=True), np.uint8).reshape(360, 640)
-        faces = casc.detectMultiScale(fr, 1.1, 3, minSize=(28, 28))
-        if len(faces):
-            x, y_, w, h = max(faces, key=lambda f_: f_[2] * f_[3])
-            cx.append((x + w / 2) / 640)
-    return float(np.mean(cx)) if cx else None
+        lums.append(float(fr.mean()))
+        if casc is not None:
+            faces = casc.detectMultiScale(fr, 1.1, 3, minSize=(28, 28))
+            if not len(faces):
+                faces_flip = casc.detectMultiScale(cv2.flip(fr, 1), 1.1, 3, minSize=(28, 28))
+                if len(faces_flip):
+                    x_f, _, w_f, _ = max(faces_flip, key=lambda f_: f_[2] * f_[3])
+                    cx.append(1.0 - (x_f + w_f / 2) / 640)
+                    continue
+            if len(faces):
+                x, _, w, _ = max(faces, key=lambda f_: f_[2] * f_[3])
+                cx.append((x + w / 2) / 640)
+                continue
+        cx.append(_visual_focus_x(fr))
+    fx_val = float(np.mean(cx)) if cx else 0.5
+    fx_clamped = float(min(0.78, max(0.22, fx_val)))
+    return fx_clamped, (float(np.mean(lums)) if lums else 100.0)
 
 
-MAXHOLD = float(os.environ.get('TALK_MAX_SHOT', 3.0))
+def face_x(t0_, t1_):
+    """crop centre (0..1), clamped safely away from side edges/coats"""
+    return _shot_info(t0_, t1_)[0]
+
+
+MAXHOLD = float(os.environ.get('TALK_MAX_SHOT', 4.8))
 _busy = [(a - 0.3, a + L + 0.3) for a, L in PIECES]
 _wc = scene_cuts(win0, win1 - win0)
 _raw_broll = []
@@ -1262,7 +1320,7 @@ for x_, y_ in zip(_wc[:-1], _wc[1:]):
 if action_check.is_enabled() and _raw_broll:
     try:
         action_check.score_shots(_raw_broll, lambda _e: src)
-        _raw_broll = [b_ for b_ in _raw_broll if not b_.get('card')]
+        _raw_broll = [b_ for b_ in _raw_broll if not b_.get('card') and not b_.get('ban_drop')]
     except Exception as ex:
         print('broll action_check skipped:', ex, flush=True)
 _raw_broll = _raw_broll[:35]
@@ -1278,7 +1336,8 @@ if _raw_broll and present_chars:
         print('broll character filter skipped:', ex, flush=True)
 BROLL = []
 for b_, b_ch in zip(_raw_broll, _br_chars):
-    BROLL.append(dict(s=b_['s'], e=b_['e'], fx=face_x(b_['s'], b_['e']), ch=b_ch))
+    _fx_b, _lum_b = _shot_info(b_['s'], b_['e'])
+    BROLL.append(dict(s=b_['s'], e=b_['e'], fx=_fx_b, lum=_lum_b, ch=b_ch))
 
 
 def _flash_mentioned(line_txt):
@@ -1297,9 +1356,16 @@ def _flash_mentioned(line_txt):
     return found
 
 
-def cutaway(t_src, dur):
-    """Speaker-first cutaway selector: speaker face -> speaker -> listener face -> listener/present -> flashback-named; never unrelated character."""
-    fit = [br for br in BROLL if br['e'] - br['s'] >= dur]
+def cutaway(t_src, dur, src_lum=100.0):
+    """Scene-coherent cutaway selector: must be immediate (<= 10s away) & similar brightness, else speaker punch-in."""
+    if os.environ.get('TALK_CUTAWAY', '1') == '0':
+        return None
+    fit = [
+        br for br in BROLL
+        if br['e'] - br['s'] >= dur
+        and abs(0.5 * (br['s'] + br['e']) - t_src) <= 10.0
+        and abs(br.get('lum', src_lum) - src_lum) <= 22.0
+    ]
     if not fit:
         return None
     _, spk_c, ln_txt = speaker_at(t_src)
@@ -1341,18 +1407,17 @@ for (a, L), o in zip(PIECES, OFFS):
         f0, f1 = round((o + x0) * FPS), round((o + x1) * FPS)
         if f1 <= f0:
             continue
-        fx_ = face_x(a + x0, a + x1)
-        xm = fx_ if fx_ is not None else 0.5
+        xm, src_lum = _shot_info(a + x0, a + x1)
         t = f0
         while (f1 - t) / FPS > MAXHOLD:
-            k1 = t + round(min(4.0, MAXHOLD * 0.75) * FPS)
-            cl = round(min(min(2.0, MAXHOLD * 0.6), (f1 - k1) / FPS - 1.0) * FPS)
-            if cl < round(0.5 * FPS):
+            k1 = t + round(min(4.2, MAXHOLD * 0.75) * FPS)
+            cl = round(min(min(2.0, MAXHOLD * 0.5), (f1 - k1) / FPS - 1.0) * FPS)
+            if cl < round(0.8 * FPS):
                 break
             SHOTS.append(dict(f0=t, f1=k1, ss=a + x0 + (t - f0) / FPS, x=xm, zoom=1.0, kind='talk'))
-            ca = cutaway(a + x0 + (k1 - f0) / FPS, cl / FPS)
+            ca = cutaway(a + x0 + (k1 - f0) / FPS, cl / FPS, src_lum=src_lum)
             if ca is None:
-                ca = dict(ss=a + x0 + (k1 - f0) / FPS, x=min(0.8, max(0.2, xm + (0.12 if xm < 0.5 else -0.12))), zoom=1.3, kind='punch')
+                ca = dict(ss=a + x0 + (k1 - f0) / FPS, x=min(0.76, max(0.24, xm)), zoom=1.16, kind='punch')
                 n_punch += 1
             else:
                 n_cut += 1
@@ -1460,7 +1525,7 @@ for cl in clamped:
     else:
         rows_ = min(([toks[:i], toks[i:]] for i in range(1, len(toks))), key=lambda rr: max(_w(rr[0]), _w(rr[1])))
     widest = max(_w(r) for r in rows_)
-    fs_px = max(56, int(98 * ROWC / widest)) if widest > ROWC else 98
+    fs_px = max(44, int(98 * ROWC / widest)) if widest > ROWC else 98
     fs_tag = f'\\fs{fs_px}' if widest > ROWC else ''
     cap_h = len(rows_) * fs_px * 1.15
     fbox = _video_face_box(0.5 * (cl['start'] + cl['end']) - HOOK)

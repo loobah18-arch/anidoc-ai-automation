@@ -368,6 +368,28 @@ class TestEditQualityV2(unittest.TestCase):
         ok2, why2 = mu.validate_question(q_empty, [], self.ds_known)
         self.assertTrue(ok2, why2)
 
+    def test_rebuild_words_for_segs_preserves_timestamps(self):
+        segs = [
+            {"k": 0, "id": 10, "s": 10.0, "e": 12.0, "t": "Because I'm a ginnan!"},
+            {"k": 1, "id": 11, "s": 12.5, "e": 14.0, "t": "Wait for me."},
+        ]
+        words = [
+            {"w": "Because", "s": 10.0, "e": 10.5, "seg": 10},
+            {"w": "I'm", "s": 10.5, "e": 11.0, "seg": 10},
+            {"w": "a", "s": 11.0, "e": 11.3, "seg": 10},
+            {"w": "ginnan!", "s": 11.3, "e": 12.0, "seg": 10},
+            {"w": "Wait", "s": 12.5, "e": 13.0, "seg": 11},
+            {"w": "for", "s": 13.0, "e": 13.5, "seg": 11},
+            {"w": "me.", "s": 13.5, "e": 14.0, "seg": 11},
+        ]
+        new_segs, new_words = mu.rebuild_words_for_segs(segs, words, [0], ["Because I'm the eldest son!"], known_names=self.ds_known)
+        self.assertEqual(new_segs[0]["t"], "Because I'm the eldest son!")
+        seg0_w = [w for w in new_words if w["seg"] == 10]
+        self.assertEqual([w["w"] for w in seg0_w], ["Because", "I'm", "the", "eldest", "son!"])
+        self.assertAlmostEqual(seg0_w[0]["s"], 10.0, places=3)
+        self.assertAlmostEqual(seg0_w[-1]["e"], 12.0, places=3)
+        self.assertEqual([w["w"] for w in new_words if w["seg"] == 11], ["Wait", "for", "me."])
+
 
 if __name__ == "__main__":
     unittest.main()

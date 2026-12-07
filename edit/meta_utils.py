@@ -876,6 +876,62 @@ def choose_caption_y(
     return int(round(y0))
 
 
+def rebuild_words_for_segs(
+    segs: list[dict],
+    words: list[dict],
+    sel_indices: list[int],
+    new_texts: list[str],
+    known_names: dict[str, list[str]] | None = None,
+    lore_series: dict | None = None,
+    fuzzy_names: bool = True,
+) -> tuple[list[dict], list[dict]]:
+    """Apply proofread segment translations cleanly while preserving [s, e] timestamps and word spans."""
+    if not sel_indices or len(sel_indices) != len(new_texts):
+        return segs, words
+    out_segs = [dict(g) for g in segs]
+    replaced_spans: dict[int, list[dict]] = {}
+    for idx_pos, seg_k in enumerate(sel_indices):
+        if not 0 <= seg_k < len(out_segs):
+            continue
+        g = out_segs[seg_k]
+        raw_t = normalize_dashes(str(new_texts[idx_pos] or '')).strip()
+        raw_t = re.sub(r'\s+', ' ', raw_t)
+        if not raw_t:
+            continue
+        if fuzzy_names and known_names:
+            raw_t = correct_cast_names(raw_t, known_names, lore_series, ratio_min=80.0, enabled=True)
+        old_len = max(6, len(g.get('t') or ''))
+        if len(raw_t) > max(90, int(old_len * 2.2)):
+            continue
+        g['t'] = raw_t
+        toks = raw_t.split()
+        a0, a1 = float(g['s']), max(float(g['s']) + 0.08 * max(1, len(toks)), float(g['e']))
+        wts = [len(t) + 2 for t in toks]
+        tot_w = float(sum(wts) or 1)
+        acc = 0.0
+        seg_words = []
+        for tok, wt in zip(toks, wts):
+            w_s = a0 + (a1 - a0) * (acc / tot_w)
+            acc += wt
+            w_e = a0 + (a1 - a0) * (acc / tot_w)
+            seg_words.append(dict(w=tok, s=w_s, e=max(w_s + 0.04, w_e), seg=g['id']))
+        replaced_spans[g['id']] = seg_words
+
+    if not replaced_spans:
+        return out_segs, words
+    out_words = []
+    seen_rep = set()
+    for w in words:
+        sid = w.get('seg')
+        if sid in replaced_spans:
+            if sid not in seen_rep:
+                out_words.extend(replaced_spans[sid])
+                seen_rep.add(sid)
+        else:
+            out_words.append(dict(w))
+    return out_segs, out_words
+
+
 def load_groq():
     """Load narrate.py::_groq without executing module-level narrate.py code."""
     import ast
