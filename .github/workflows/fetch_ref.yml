@@ -7,12 +7,83 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - run: |
+      - env:
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
+          # Optional second login. Cookies expire after weeks, so a stale primary set
+          # falls back to this backup instead of failing the fetch.
+          YOUTUBE_COOKIES_2: ${{ secrets.YOUTUBE_COOKIES_2 }}
+        run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -U yt-dlp
           mkdir ref
+          python3 - <<'PY'
+          import base64, os, time
+
+          CRITICAL = {"SID", "HSID", "SSID", "LOGIN_INFO", "__Secure-1PSID", "__Secure-3PSID"}
+
+          def decode(raw):
+              raw = (raw or "").strip()
+              if not raw or "# Netscape" in raw or "\t" in raw:
+                  return raw
+              try:
+                  return base64.b64decode(raw, validate=True).decode("utf-8")
+              except Exception:
+                  return raw
+
+          def validate(text):
+              now = time.time()
+              has_youtube, critical, expired = False, set(), 0
+              for line in text.splitlines():
+                  line = line.strip()
+                  if line.startswith("#HttpOnly_"):
+                      line = line[len("#HttpOnly_"):]
+                  elif not line or line.startswith("#"):
+                      continue
+                  parts = line.split("\t")
+                  if len(parts) < 7:
+                      continue
+                  domain, _flag, _path, _secure, expiry, name, value = parts[:7]
+                  host = domain.strip().lstrip(".").lower()
+                  is_yt = host in ("youtube.com", "google.com") or host.endswith(".youtube.com") or host.endswith(".google.com")
+                  if is_yt:
+                      has_youtube = True
+                  try:
+                      exp = int(expiry)
+                      if 0 < exp < now:
+                          expired += 1
+                          continue
+                  except ValueError:
+                      pass
+                  if is_yt and value.strip() and name in CRITICAL:
+                      critical.add(name)
+              return has_youtube and bool(critical), len(critical), expired
+
+          chosen = None
+          for name, env in (("primary", "YOUTUBE_COOKIES"), ("backup", "YOUTUBE_COOKIES_2")):
+              text = decode(os.environ.get(env, ""))
+              if not text.strip():
+                  continue
+              ok, tokens, expired = validate(text)
+              print(f"🍪 {name} cookies: valid={ok}, tokens={tokens}, expired={expired}")
+              if ok and expired == 0:
+                  chosen = (name, text)
+                  break
+              if chosen is None:
+                  chosen = (name, text)  # best effort if nothing is clean
+          if chosen:
+              open("youtube_cookies.txt", "w", encoding="utf-8").write(chosen[1])
+              print(f"🍪 Exported youtube_cookies.txt from {chosen[0]} cookies")
+              if chosen[0] != "primary":
+                  print("::warning title=Using backup YouTube cookies::The primary cookie set is invalid or expired; the backup set is being used. Refresh YOUTUBE_COOKIES when you can.")
+          else:
+              print("ℹ️ No YOUTUBE_COOKIES secret: relying on public clients")
+          PY
+          COOKIE_ARGS=()
+          if [ -f youtube_cookies.txt ]; then
+            COOKIE_ARGS=(--cookies youtube_cookies.txt)
+          fi
           for c in default tv_simply ios android mweb web_safari; do
-            yt-dlp --extractor-args "youtube:player_client=$c" -f "bv*[height<=1920]+ba/b" --merge-output-format mp4 -o ref/ref.mp4 "${{ inputs.url }}" && break
+            yt-dlp "${COOKIE_ARGS[@]}" --extractor-args "youtube:player_client=$c" -f "bv*[height<=1920]+ba/b" --merge-output-format mp4 -o ref/ref.mp4 "${{ inputs.url }}" && break
           done
           ffprobe -v error -show_entries stream=width,height,r_frame_rate:format=duration -of csv=p=0 ref/ref.mp4 | tee ref/probe.txt
           ffmpeg -v error -i ref/ref.mp4 -vf "fps=4,scale=270:-2" ref/f_%04d.jpg
