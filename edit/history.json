@@ -1,7 +1,7 @@
 {
  "songs": {
   "andromeda_no_fear_phonk": 4,
-  "glxxmstrider_dont_stop_slowed": 4,
+  "glxxmstrider_dont_stop_slowed": 5,
   "andromeda_montagem_coma": 5,
   "mvsterious_slava_funk": 4,
   "lonown_avangard_phonk": 5,
@@ -115,7 +115,8 @@
   "jujutsu-kaisen:S2E21": 1,
   "demon-slayer-kimetsu-no-yaiba:S5E02": 1,
   "jujutsu-kaisen:S2E14": 1,
-  "jujutsu-kaisen:S3E12": 1
+  "jujutsu-kaisen:S3E12": 1,
+  "demon-slayer-kimetsu-no-yaiba:S1E12": 1
  },
  "shots": [
   {
@@ -11897,6 +11898,158 @@
   {
    "ep": "jujutsu-kaisen:S3E12",
    "s": 933.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 562.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 904.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 177.583
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 219.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 919.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 98.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 708.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 595.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 685.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 569.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 1090.044
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 1191.044
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 1265.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 916.623
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 223.503
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 185.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 589.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 183.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 906.623
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 114.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 1192.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 1268.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 571.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 1256.24
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 102.876
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 914.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 1170.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 687.623
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 180.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 202.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 232.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 104.543
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 574.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 158.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 909.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 1262.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 690.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 108.17
   }
  ],
  "runs": [
@@ -12761,6 +12914,16 @@
    "song": "zxvren_montagem_delirio_slowed",
    "episodes": [
     "jujutsu-kaisen:S3E12"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-08 21:12 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "glxxmstrider_dont_stop_slowed",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S1E12"
    ],
    "file": "_amv_part.mp4"
   }
@@ -13877,11 +14040,21 @@
     1241.0,
     1342.0
    ]
+  ],
+  "demon-slayer-kimetsu-no-yaiba:S1E12": [
+   [
+    35.0,
+    91.0
+   ],
+   [
+    1279.0,
+    1371.0
+   ]
   ]
  },
  "series": {
   "jujutsu-kaisen": 38,
-  "demon-slayer-kimetsu-no-yaiba": 37
+  "demon-slayer-kimetsu-no-yaiba": 38
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -14606,6 +14779,15 @@
    "question": "Is this the ultimate Domain Expansion?",
    "file": "Jujutsu_Kaisen_convo_zxvren_montagem_delirio_slowed.mp4",
    "time": "2026-12-07 21:33 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "s": 1212.6,
+   "e": 1242.5333333333333,
+   "topic": "tanjiro",
+   "question": "Is Tanjiro truly the ultimate Water Breather?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_glxxmstrider_dont_stop_slowed.mp4",
+   "time": "2026-12-08 21:13 UTC"
   }
  ],
  "styles": [
@@ -14818,6 +15000,12 @@
    "ep": "jujutsu-kaisen:S3E12",
    "file": "Jujutsu_Kaisen_convo_zxvren_montagem_delirio_slowed.mp4",
    "time": "2026-12-07 21:33 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E12",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_glxxmstrider_dont_stop_slowed.mp4",
+   "time": "2026-12-08 21:13 UTC"
   }
  ],
  "narr_chars": {
