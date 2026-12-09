@@ -7,7 +7,7 @@
     "requires_spacing_sleep": false,
     "spacing_sleep_seconds": 0,
     "active_layer": "All Layers Cleared",
-    "recommendation": "Active video velocity (0 views/hr, peak: 57/hr) is below 2,500 views/hr threshold. Cleared to upload next video.",
+    "recommendation": "Active video velocity (49 views/hr, peak: 57/hr) is below 2,500 views/hr threshold. Cleared to upload next video.",
     "layer0": {
       "layer": 0,
       "decision": "SPACING_CLEARED",
@@ -25,20 +25,20 @@
       "can_upload": true,
       "requires_timer": false,
       "timer_seconds": 3600,
-      "total_views": 7,
+      "total_views": 1185,
       "elapsed_hours": 23.99,
-      "recommendation": "Video has 7 views in 24.0h (< 2,000 threshold). Layer 1 cleared; evaluating under Layer 2."
+      "recommendation": "Video has 1,185 views in 24.0h (< 2,000 threshold). Layer 1 cleared; evaluating under Layer 2."
     },
     "layer2": {
       "decision": "UPLOAD_CLEARED",
       "can_upload": true,
-      "consecutive_hours_below": 32,
+      "consecutive_hours_below": 33,
       "required_hours": 24,
       "threshold": 2500,
-      "current_hourly_rate": 0,
+      "current_hourly_rate": 49,
       "peak_hourly_rate": 57,
-      "total_candles": 32,
-      "recommendation": "Active video velocity (0 views/hr, peak: 57/hr) is below 2,500 views/hr threshold. Cleared to upload next video."
+      "total_candles": 33,
+      "recommendation": "Active video velocity (49 views/hr, peak: 57/hr) is below 2,500 views/hr threshold. Cleared to upload next video."
     }
   },
   "hourly_candles": [
@@ -73,14 +73,15 @@
     0,
     0,
     0,
-    0
+    0,
+    49
   ],
   "last_snapshot": {
-    "video_id": "obEFmo_p02s",
-    "title": "Unleashing the Ultimate Domain Expansion \ud83d\udd25 #shorts",
-    "total_views": 7,
-    "timestamp": "2026-12-08T23:00:00.888714+00:00",
-    "hourly_velocity": 0,
+    "video_id": "ODS1swDYcaU",
+    "title": "Tanjiro\u2019s Ten Water Breathing Forms \ud83d\udd25 #shorts",
+    "total_views": 1185,
+    "timestamp": "2026-12-09T23:00:00.789211+00:00",
+    "hourly_velocity": 49,
     "elapsed_hours": 23.99
   }
 }
