@@ -12,7 +12,7 @@
   "ncts_next_phonk": 5,
   "nxxkz_loucura_letal_funk_slowed": 4,
   "montagem_vozes_profundas": 4,
-  "cotneus_stereo_love_funk": 4,
+  "cotneus_stereo_love_funk": 5,
   "zxvren_montagem_delirio_slowed": 5,
   "poker_face": 5,
   "atlxs_passo_bem_solto_slowed": 4,
@@ -117,145 +117,10 @@
   "jujutsu-kaisen:S2E14": 1,
   "jujutsu-kaisen:S3E12": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E12": 1,
-  "demon-slayer-kimetsu-no-yaiba:S1E06": 1
+  "demon-slayer-kimetsu-no-yaiba:S1E06": 1,
+  "jujutsu-kaisen:S1E18": 1
  },
  "shots": [
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 619.325
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 678.408
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 684.975
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 687.892
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 690.658
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 692.433
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 737.658
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 789.29
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 791.873
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 814.95
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 821.873
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 822.783
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 825.366
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 832.841
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 837.142
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 890.517
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 918.533
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 939.873
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 959.2
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 968.033
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 970.533
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 974.29
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 979.258
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 987.158
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E10",
-   "s": 28.123
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E10",
-   "s": 144.873
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E10",
-   "s": 460.95
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E10",
-   "s": 513.7
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E10",
-   "s": 689.575
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E01",
-   "s": 647.258
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E03",
-   "s": 172.825
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E10",
-   "s": 66.866
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E10",
-   "s": 741.991
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E10",
-   "s": 802.225
-  },
   {
    "ep": "jujutsu-kaisen:S2E10",
    "s": 805.975
@@ -12119,6 +11984,142 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E01",
    "s": 1149.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 123.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 27.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 100.46
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 538.253
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 716.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1132.587
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1144.003
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 733.503
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 832.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1232.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1182.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 942.207
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 552.67
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1065.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1131.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 653.934
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1157.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 707.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 533.207
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 926.003
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 719.54
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1145.372
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 106.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 34.788
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1234.587
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1161.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 704.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 830.205
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 907.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1130.123
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 86.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1137.207
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 729.768
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 1148.623
   }
  ],
  "runs": [
@@ -13005,6 +13006,16 @@
     "demon-slayer-kimetsu-no-yaiba:S1E06",
     "demon-slayer-kimetsu-no-yaiba:S1E01",
     "demon-slayer-kimetsu-no-yaiba:S3E07"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-10 21:18 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "cotneus_stereo_love_funk",
+   "episodes": [
+    "jujutsu-kaisen:S1E18"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14131,10 +14142,20 @@
     1279.0,
     1371.0
    ]
+  ],
+  "jujutsu-kaisen:S1E18": [
+   [
+    155.0,
+    252.0
+   ],
+   [
+    1241.0,
+    1342.0
+   ]
   ]
  },
  "series": {
-  "jujutsu-kaisen": 38,
+  "jujutsu-kaisen": 39,
   "demon-slayer-kimetsu-no-yaiba": 39
  },
  "known": [
@@ -14878,6 +14899,15 @@
    "question": "Is Nezuko truly controlling her demon power?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_poker_face.mp4",
    "time": "2026-12-09 21:15 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E18",
+   "s": 679.4666666666667,
+   "e": 701.3666666666667,
+   "topic": "hanami",
+   "question": "Is Hanami the strongest Cursed Spirit?",
+   "file": "Jujutsu_Kaisen_convo_cotneus_stereo_love_funk.mp4",
+   "time": "2026-12-10 21:18 UTC"
   }
  ],
  "styles": [
@@ -15102,6 +15132,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E06",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_poker_face.mp4",
    "time": "2026-12-09 21:15 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S1E18",
+   "file": "Jujutsu_Kaisen_convo_cotneus_stereo_love_funk.mp4",
+   "time": "2026-12-10 21:18 UTC"
   }
  ],
  "narr_chars": {
