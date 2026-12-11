@@ -1,7 +1,7 @@
 {
  "_doc": "Researched fight episodes per series and character (research.py). Sources: Jikan/MyAnimeList, AniList, the Fandom wiki battles + episode plots. Refreshed only when new episodes appear in the Drive folder.",
  "jujutsu-kaisen": {
-  "updated": "2026-11-18 05:01 UTC",
+  "updated": "2026-12-11 21:22 UTC",
   "sources": [
    "anilist",
    "jujutsu-kaisen.fandom.com"
@@ -1902,7 +1902,7 @@
     ]
    }
   },
-  "seconds": 58
+  "seconds": 49
  },
  "demon-slayer-kimetsu-no-yaiba": {
   "updated": "2026-11-18 06:01 UTC",
