@@ -1,6 +1,6 @@
 {
  "songs": {
-  "andromeda_no_fear_phonk": 4,
+  "andromeda_no_fear_phonk": 5,
   "glxxmstrider_dont_stop_slowed": 5,
   "andromeda_montagem_coma": 5,
   "mvsterious_slava_funk": 4,
@@ -17,7 +17,7 @@
   "poker_face": 5,
   "atlxs_passo_bem_solto_slowed": 4,
   "ashreveal_manasha_phonk": 4,
-  "dygo_funk_infernal": 4
+  "dygo_funk_infernal": 5
  },
  "episodes": {
   "demon-slayer-kimetsu-no-yaiba:S1E19": 1,
@@ -54,7 +54,7 @@
   "jujutsu-kaisen:S1E10": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E01": 3,
   "jujutsu-kaisen:S1E01": 1,
-  "demon-slayer-kimetsu-no-yaiba:S5E06": 1,
+  "demon-slayer-kimetsu-no-yaiba:S5E06": 2,
   "demon-slayer-kimetsu-no-yaiba:S2E06": 7,
   "jujutsu-kaisen:S3E01": 1,
   "jujutsu-kaisen:S2E16": 1,
@@ -119,281 +119,10 @@
   "demon-slayer-kimetsu-no-yaiba:S1E12": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E06": 1,
   "jujutsu-kaisen:S1E18": 1,
-  "jujutsu-kaisen:S1E09": 1
+  "jujutsu-kaisen:S1E09": 1,
+  "jujutsu-kaisen:S1E08": 1
  },
  "shots": [
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 565.092
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 722.79
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 739.373
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 741.133
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 858.717
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 871.425
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 902.175
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 1128.883
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 1132.883
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 1137.467
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 1211.342
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 1222.508
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 1259.457
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E07",
-   "s": 648.009
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E20",
-   "s": 200.05
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E07",
-   "s": 641.54
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E02",
-   "s": 823.092
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E02",
-   "s": 841.692
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E02",
-   "s": 964.65
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E02",
-   "s": 1003.842
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E02",
-   "s": 1014.8
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E02",
-   "s": 1068.758
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E02",
-   "s": 1081.775
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E02",
-   "s": 1150.217
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E02",
-   "s": 1165.717
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E09",
-   "s": 431.633
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E09",
-   "s": 1219.05
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 803.942
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 811.442
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 842.483
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E05",
-   "s": 977.875
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E09",
-   "s": 544.275
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 886.275
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 43.792
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 46.9
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 50.025
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 295.041
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 329.108
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 347.025
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 374.983
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 383.275
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 426.65
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 444.083
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 467.525
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 470.691
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 477.917
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 792.733
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 814.192
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 815.234
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 873.692
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 883.858
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 890.125
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 935.15
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 940.983
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 969.358
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 977.875
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 1042.441
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 1068.275
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E04",
-   "s": 1075.458
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E05",
-   "s": 102.484
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E05",
-   "s": 212.817
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E05",
-   "s": 214.25
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E05",
-   "s": 831.707
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E05",
-   "s": 882.275
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E05",
-   "s": 1056.733
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E05",
-   "s": 1265.457
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E09",
-   "s": 191.4
-  },
-  {
-   "ep": "jujutsu-kaisen:S2E09",
-   "s": 199.834
-  },
   {
    "ep": "jujutsu-kaisen:S2E09",
    "s": 205.858
@@ -12121,6 +11850,278 @@
   {
    "ep": "jujutsu-kaisen:S1E09",
    "s": 681.093
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 602.67
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 559.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 447.123
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 73.503
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 91.753
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 535.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 358.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 406.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 654.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 880.873
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 49.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 507.003
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 524.003
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 94.087
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 552.326
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 573.076
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 590.54
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 645.67
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 408.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 836.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 598.207
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 878.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 1001.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 562.54
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 39.753
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 188.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 875.837
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 411.743
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 549.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 841.587
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 528.19
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 574.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 565.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 603.54
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 539.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 184.873
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 541.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 122.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 1035.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 158.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 1162.743
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 222.753
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 648.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 255.058
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 281.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 391.243
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 981.076
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 486.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 498.41
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 581.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 226.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 806.753
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 886.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 1216.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 398.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 995.503
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 1027.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 129.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 1122.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 1140.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 1162.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 210.194
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 363.44
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 894.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 1224.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 1030.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 378.26
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 391.957
   }
  ],
  "runs": [
@@ -13037,6 +13038,26 @@
    "song": "trashxrl_deus_do_olimpo",
    "episodes": [
     "jujutsu-kaisen:S1E09"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-12 21:14 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "andromeda_no_fear_phonk",
+   "episodes": [
+    "jujutsu-kaisen:S1E08"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-12 21:24 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "dygo_funk_infernal",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S5E06"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14173,11 +14194,21 @@
     1241.0,
     1342.0
    ]
+  ],
+  "jujutsu-kaisen:S1E08": [
+   [
+    197.0,
+    292.0
+   ],
+   [
+    1216.0,
+    1311.0
+   ]
   ]
  },
  "series": {
-  "jujutsu-kaisen": 40,
-  "demon-slayer-kimetsu-no-yaiba": 40
+  "jujutsu-kaisen": 41,
+  "demon-slayer-kimetsu-no-yaiba": 41
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -14947,6 +14978,24 @@
    "question": "Is that cursed energy lag a flaw?",
    "file": "Jujutsu_Kaisen_convo_trashxrl_deus_do_olimpo.mp4",
    "time": "2026-12-11 21:28 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E08",
+   "s": 608.0333333333333,
+   "e": 640.4333333333334,
+   "topic": "megumi",
+   "question": "Is this the toughest fight yet?",
+   "file": "Jujutsu_Kaisen_convo_andromeda_no_fear_phonk.mp4",
+   "time": "2026-12-12 21:14 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "s": 421.03333333333336,
+   "e": 448.46666666666664,
+   "topic": "gyomei",
+   "question": "Is Zenitsu right about Himejima\u2019s advice?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_dygo_funk_infernal.mp4",
+   "time": "2026-12-12 21:25 UTC"
   }
  ],
  "styles": [
@@ -15189,6 +15238,18 @@
    "ep": "jujutsu-kaisen:S1E09",
    "file": "Jujutsu_Kaisen_convo_trashxrl_deus_do_olimpo.mp4",
    "time": "2026-12-11 21:28 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S1E08",
+   "file": "Jujutsu_Kaisen_convo_andromeda_no_fear_phonk.mp4",
+   "time": "2026-12-12 21:14 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S5E06",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_dygo_funk_infernal.mp4",
+   "time": "2026-12-12 21:25 UTC"
   }
  ],
  "narr_chars": {
