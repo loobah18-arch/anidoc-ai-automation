@@ -10,7 +10,7 @@
   "rayelo_ultraslowed": 4,
   "rubikdice_montagem_pegadora_slowed": 5,
   "ncts_next_phonk": 5,
-  "nxxkz_loucura_letal_funk_slowed": 4,
+  "nxxkz_loucura_letal_funk_slowed": 5,
   "montagem_vozes_profundas": 5,
   "cotneus_stereo_love_funk": 5,
   "zxvren_montagem_delirio_slowed": 5,
@@ -120,141 +120,10 @@
   "demon-slayer-kimetsu-no-yaiba:S1E06": 1,
   "jujutsu-kaisen:S1E18": 1,
   "jujutsu-kaisen:S1E09": 1,
-  "jujutsu-kaisen:S1E08": 1
+  "jujutsu-kaisen:S1E08": 1,
+  "jujutsu-kaisen:S2E18": 1
  },
  "shots": [
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E04",
-   "s": 1175.958
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E04",
-   "s": 1181.441
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 169.208
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 215.066
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 244.667
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 246.9
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 266.873
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 280.291
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 370.983
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 860.233
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 885.667
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 887.125
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 889.066
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 903.54
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 929.0
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 1038.442
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 1050.208
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 1119.709
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 1143.692
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 47.25
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 808.525
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1306.709
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1399.317
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1456.942
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1461.75
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1472.483
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1484.207
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1487.667
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1655.4
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1713.25
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1727.873
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1729.833
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1738.025
-  },
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
    "s": 1759.9
@@ -12122,6 +11991,138 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E09",
    "s": 948.797
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1005.503
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 176.51
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1090.503
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1283.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1217.26
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 609.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 695.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 707.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 742.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 932.877
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 973.587
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 991.503
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 996.587
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 997.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 999.207
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1064.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1083.753
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 192.753
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1153.753
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1175.304
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1200.293
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 329.587
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1213.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 372.677
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 181.3
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1276.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1002.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1094.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 440.427
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1008.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1201.123
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1097.083
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 1229.17
   }
  ],
  "runs": [
@@ -13070,6 +13071,16 @@
     "demon-slayer-kimetsu-no-yaiba:S1E23",
     "demon-slayer-kimetsu-no-yaiba:S1E18",
     "demon-slayer-kimetsu-no-yaiba:S1E09"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-14 21:15 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "nxxkz_loucura_letal_funk_slowed",
+   "episodes": [
+    "jujutsu-kaisen:S2E18"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14219,7 +14230,7 @@
   ]
  },
  "series": {
-  "jujutsu-kaisen": 41,
+  "jujutsu-kaisen": 42,
   "demon-slayer-kimetsu-no-yaiba": 42
  },
  "known": [
@@ -15017,6 +15028,15 @@
    "question": "Was Kamado justified to act?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_atlxs_passo_bem_solto_slowed.mp4",
    "time": "2026-12-13 21:11 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E18",
+   "s": 753.7,
+   "e": 777.3333333333333,
+   "topic": "mahito",
+   "question": "Is Mahito truly remorseful about Yuji?",
+   "file": "Jujutsu_Kaisen_convo_nxxkz_loucura_letal_funk_slowed.mp4",
+   "time": "2026-12-14 21:15 UTC"
   }
  ],
  "styles": [
@@ -15277,6 +15297,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E23",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_atlxs_passo_bem_solto_slowed.mp4",
    "time": "2026-12-13 21:11 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S2E18",
+   "file": "Jujutsu_Kaisen_convo_nxxkz_loucura_letal_funk_slowed.mp4",
+   "time": "2026-12-14 21:15 UTC"
   }
  ],
  "narr_chars": {
