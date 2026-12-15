@@ -7,7 +7,7 @@
   "lonown_avangard_phonk": 5,
   "trashxrl_deus_do_olimpo": 5,
   "montagem_zora": 5,
-  "rayelo_ultraslowed": 4,
+  "rayelo_ultraslowed": 5,
   "rubikdice_montagem_pegadora_slowed": 5,
   "ncts_next_phonk": 5,
   "nxxkz_loucura_letal_funk_slowed": 5,
@@ -21,7 +21,7 @@
  },
  "episodes": {
   "demon-slayer-kimetsu-no-yaiba:S1E19": 1,
-  "demon-slayer-kimetsu-no-yaiba:S4E08": 1,
+  "demon-slayer-kimetsu-no-yaiba:S4E08": 2,
   "jujutsu-kaisen:S1E17": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E17": 2,
   "jujutsu-kaisen:S2E02": 2,
@@ -124,142 +124,6 @@
   "jujutsu-kaisen:S2E18": 1
  },
  "shots": [
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1759.9
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1782.459
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1810.483
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1828.623
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1842.375
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1863.858
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1911.707
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1915.15
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1928.9
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1951.5
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1112.566
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E04",
-   "s": 647.025
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E03",
-   "s": 1022.333
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E08",
-   "s": 1954.983
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E07",
-   "s": 1286.183
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E07",
-   "s": 1289.35
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E26",
-   "s": 43.875
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E26",
-   "s": 283.308
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E15",
-   "s": 109.308
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E15",
-   "s": 92.767
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E15",
-   "s": 328.808
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E15",
-   "s": 725.292
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E26",
-   "s": 239.767
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E26",
-   "s": 316.975
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E26",
-   "s": 324.767
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E26",
-   "s": 547.141
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E26",
-   "s": 970.516
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E26",
-   "s": 1125.558
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E26",
-   "s": 1141.0
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E26",
-   "s": 1272.85
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E07",
-   "s": 78.475
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E07",
-   "s": 177.309
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E07",
-   "s": 1081.6
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E07",
-   "s": 1256.266
-  },
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S5E07",
    "s": 1281.891
@@ -12123,6 +11987,142 @@
   {
    "ep": "jujutsu-kaisen:S2E18",
    "s": 1229.17
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1250.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1269.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 139.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1301.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1198.826
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 597.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 329.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 436.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 456.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 490.503
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 515.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 144.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 555.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1302.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 312.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 632.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 934.17
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1107.503
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1194.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1245.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1261.503
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 47.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 565.17
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1302.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 141.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 175.777
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 540.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1196.61
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 307.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1105.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1263.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 131.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1252.024
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1248.76
   }
  ],
  "runs": [
@@ -13081,6 +13081,16 @@
    "song": "nxxkz_loucura_letal_funk_slowed",
    "episodes": [
     "jujutsu-kaisen:S2E18"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-15 21:16 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "rayelo_ultraslowed",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S4E08"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14231,7 +14241,7 @@
  },
  "series": {
   "jujutsu-kaisen": 42,
-  "demon-slayer-kimetsu-no-yaiba": 42
+  "demon-slayer-kimetsu-no-yaiba": 43
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -15037,6 +15047,15 @@
    "question": "Is Mahito truly remorseful about Yuji?",
    "file": "Jujutsu_Kaisen_convo_nxxkz_loucura_letal_funk_slowed.mp4",
    "time": "2026-12-14 21:15 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "s": 1211.3333333333333,
+   "e": 1231.6,
+   "topic": "muichiro",
+   "question": "Is Muichiro truly the strongest Hashira?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_rayelo_ultraslowed.mp4",
+   "time": "2026-12-15 21:16 UTC"
   }
  ],
  "styles": [
@@ -15303,6 +15322,12 @@
    "ep": "jujutsu-kaisen:S2E18",
    "file": "Jujutsu_Kaisen_convo_nxxkz_loucura_letal_funk_slowed.mp4",
    "time": "2026-12-14 21:15 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_rayelo_ultraslowed.mp4",
+   "time": "2026-12-15 21:16 UTC"
   }
  ],
  "narr_chars": {
