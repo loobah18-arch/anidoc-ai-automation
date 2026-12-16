@@ -3,7 +3,7 @@
   "andromeda_no_fear_phonk": 5,
   "glxxmstrider_dont_stop_slowed": 5,
   "andromeda_montagem_coma": 5,
-  "mvsterious_slava_funk": 4,
+  "mvsterious_slava_funk": 5,
   "lonown_avangard_phonk": 5,
   "trashxrl_deus_do_olimpo": 5,
   "montagem_zora": 5,
@@ -121,109 +121,10 @@
   "jujutsu-kaisen:S1E18": 1,
   "jujutsu-kaisen:S1E09": 1,
   "jujutsu-kaisen:S1E08": 1,
-  "jujutsu-kaisen:S2E18": 1
+  "jujutsu-kaisen:S2E18": 1,
+  "jujutsu-kaisen:S1E15": 1
  },
  "shots": [
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E07",
-   "s": 1281.891
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E24",
-   "s": 286.2
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E24",
-   "s": 597.867
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 150.6
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E24",
-   "s": 613.242
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 1073.617
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E24",
-   "s": 511.325
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E24",
-   "s": 537.366
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E24",
-   "s": 959.6
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 356.267
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 394.783
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 688.575
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 690.075
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 855.04
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 892.033
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 926.933
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 1088.183
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 1102.408
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 1138.742
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
-   "s": 1250.992
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E03",
-   "s": 671.125
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E23",
-   "s": 734.35
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E23",
-   "s": 952.575
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E11",
-   "s": 1665.342
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E11",
-   "s": 473.625
-  },
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E23",
    "s": 564.708
@@ -12123,6 +12024,106 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
    "s": 1248.76
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 745.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 1049.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 1064.31
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 113.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 328.087
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 356.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 1121.087
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 629.707
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 878.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 987.003
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 1018.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 870.393
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 1048.893
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 47.86
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 1054.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 1057.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 358.476
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 1199.726
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 115.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 102.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 1032.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 250.587
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 998.926
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 1184.842
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 764.42
   }
  ],
  "runs": [
@@ -13091,6 +13092,16 @@
    "song": "rayelo_ultraslowed",
    "episodes": [
     "demon-slayer-kimetsu-no-yaiba:S4E08"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-16 23:31 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "mvsterious_slava_funk",
+   "episodes": [
+    "jujutsu-kaisen:S1E15"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14237,10 +14248,20 @@
     1216.0,
     1311.0
    ]
+  ],
+  "jujutsu-kaisen:S2E11": [
+   [
+    289.0,
+    386.0
+   ],
+   [
+    1334.0,
+    1430.0
+   ]
   ]
  },
  "series": {
-  "jujutsu-kaisen": 42,
+  "jujutsu-kaisen": 43,
   "demon-slayer-kimetsu-no-yaiba": 43
  },
  "known": [
@@ -15056,6 +15077,15 @@
    "question": "Is Muichiro truly the strongest Hashira?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_rayelo_ultraslowed.mp4",
    "time": "2026-12-15 21:16 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E15",
+   "s": 902.2,
+   "e": 924.6333333333333,
+   "topic": "megumi",
+   "question": "Is Megumi truly predicting the assassination?",
+   "file": "Jujutsu_Kaisen_convo_mvsterious_slava_funk.mp4",
+   "time": "2026-12-16 23:32 UTC"
   }
  ],
  "styles": [
@@ -15328,6 +15358,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S4E08",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_rayelo_ultraslowed.mp4",
    "time": "2026-12-15 21:16 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S1E15",
+   "file": "Jujutsu_Kaisen_convo_mvsterious_slava_funk.mp4",
+   "time": "2026-12-16 23:32 UTC"
   }
  ],
  "narr_chars": {
