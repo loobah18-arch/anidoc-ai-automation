@@ -16,7 +16,7 @@
   "zxvren_montagem_delirio_slowed": 5,
   "poker_face": 5,
   "atlxs_passo_bem_solto_slowed": 5,
-  "ashreveal_manasha_phonk": 4,
+  "ashreveal_manasha_phonk": 5,
   "dygo_funk_infernal": 5
  },
  "episodes": {
@@ -86,7 +86,7 @@
   "jujutsu-kaisen:S2E03": 2,
   "demon-slayer-kimetsu-no-yaiba:S1E03": 1,
   "demon-slayer-kimetsu-no-yaiba:S3E01": 1,
-  "demon-slayer-kimetsu-no-yaiba:S4E01": 1,
+  "demon-slayer-kimetsu-no-yaiba:S4E01": 2,
   "demon-slayer-kimetsu-no-yaiba:S5E04": 1,
   "demon-slayer-kimetsu-no-yaiba:S5E05": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E04": 1,
@@ -125,130 +125,6 @@
   "jujutsu-kaisen:S1E15": 1
  },
  "shots": [
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E23",
-   "s": 564.708
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E11",
-   "s": 262.707
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E11",
-   "s": 332.258
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E11",
-   "s": 355.616
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E11",
-   "s": 754.892
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E11",
-   "s": 1440.208
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E11",
-   "s": 1448.625
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E03",
-   "s": 92.417
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S5E03",
-   "s": 1164.167
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 791.833
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 793.692
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E13",
-   "s": 465.833
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E13",
-   "s": 648.417
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 779.834
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 546.792
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 724.0
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 736.108
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 739.833
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 742.792
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 775.333
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 778.123
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 1022.333
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 1023.942
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 1030.708
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 1083.458
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 1096.25
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 1182.373
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E10",
-   "s": 1228.25
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E13",
-   "s": 78.942
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E13",
-   "s": 87.042
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E13",
-   "s": 94.042
-  },
   {
    "ep": "jujutsu-kaisen:S1E13",
    "s": 160.792
@@ -12124,6 +12000,130 @@
   {
    "ep": "jujutsu-kaisen:S1E15",
    "s": 764.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 842.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 615.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 818.493
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 903.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 950.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 679.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 418.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 436.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 521.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 839.493
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 614.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 182.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 641.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 383.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 807.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 374.41
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 815.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 204.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 830.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 847.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 900.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 303.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 918.503
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 931.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 596.17
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 621.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 840.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 814.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 943.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 381.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 836.79
   }
  ],
  "runs": [
@@ -13102,6 +13102,16 @@
    "song": "mvsterious_slava_funk",
    "episodes": [
     "jujutsu-kaisen:S1E15"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-17 21:12 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "ashreveal_manasha_phonk",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S4E01"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14262,7 +14272,7 @@
  },
  "series": {
   "jujutsu-kaisen": 43,
-  "demon-slayer-kimetsu-no-yaiba": 43
+  "demon-slayer-kimetsu-no-yaiba": 44
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -15086,6 +15096,15 @@
    "question": "Is Megumi truly predicting the assassination?",
    "file": "Jujutsu_Kaisen_convo_mvsterious_slava_funk.mp4",
    "time": "2026-12-16 23:32 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "s": 1554.8666666666666,
+   "e": 1580.1333333333332,
+   "topic": "inosuke",
+   "question": "Is Inosuke truly the most reckless Demon Slayer?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_ashreveal_manasha_phonk.mp4",
+   "time": "2026-12-17 21:12 UTC"
   }
  ],
  "styles": [
@@ -15364,6 +15383,12 @@
    "ep": "jujutsu-kaisen:S1E15",
    "file": "Jujutsu_Kaisen_convo_mvsterious_slava_funk.mp4",
    "time": "2026-12-16 23:32 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_ashreveal_manasha_phonk.mp4",
+   "time": "2026-12-17 21:12 UTC"
   }
  ],
  "narr_chars": {
