@@ -3,6 +3,11 @@ name: Hook Card Compare (TEST ONLY - manual, never uploads)
 # Test-only comparison: renders the SAME opening hook card with HyperFrames and with Remotion.
 # Manual runs only, and only from the test branch. No schedule, no YouTube upload, no pipeline changes.
 on:
+  # GitHub only allows manual runs for workflows on the default branch, so on this test
+  # branch a push starts the test instead. The job guard below keeps it off every other branch.
+  push:
+    branches: [feat/hook-card-compare]
+    paths: ['tools/hook-card-compare/**', '.github/workflows/hook_card_compare.yml']
   workflow_dispatch:
 
 permissions:
