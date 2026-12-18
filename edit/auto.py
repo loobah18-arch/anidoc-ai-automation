@@ -377,6 +377,8 @@ allshots, ep_act_p70, ep_act_p80 = _score_and_filter_cards(allshots)
 ep_all = list(allshots)
 
 CHAR_NAME = os.environ.get('CHAR_NAME', '')
+CHAR_LOCK = os.environ.get('CHAR_LOCK', '') == '1'                          # strict character focus: 3-frame identity, bigger pool, no motion-only fallback
+CHAR_REL_MIN_STRICT = float(os.environ.get('CHAR_REL_MIN_STRICT', 0.08))    # wider rival margin required under lock
 ACTION_GAP = float(os.environ.get('ACTION_GAP', 0.015))
 FIGHT_WIN_MIN_ACT = float(os.environ.get('FIGHT_WIN_MIN_ACT', 0.045))
 ACTION_WEIGHT = float(os.environ.get('ACTION_WEIGHT', 0.85))
@@ -651,12 +653,29 @@ def _char_filter(pool):
                          'an anime close-up of a character talking with a still face',
                          'anime characters standing around in conversation']
     cv_ = charvis.get(CHAR_NAME, os.environ.get('CHAR_SERIES', ''))
+    if CHAR_LOCK and cv_ is None:
+        raise RuntimeError('CHAR_LOCK: character matcher unavailable; refusing motion-only picks')
+    if CHAR_LOCK and cv_ is not None and not cv_.image_mode:
+        raise RuntimeError(f'CHAR_LOCK: no picture refs for {CHAR_NAME}; refusing text-only identity')
     if cv_ is not None:
-        cands = sorted(pool, key=lambda s: -s['impact'])[:int(os.environ.get('CHAR_CANDS', 420))]
-        sc_ = cv_.score([(SRC(s['ep']), (s['s'] + s['e']) / 2) for s in cands])
-        cands = [s for s, v in zip(cands, sc_) if v]
-        for s, v in zip(cands, [v for v in sc_ if v]):
-            s.update(char=v['char'], action=v['action'], rel=v.get('rel', 0.0))
+        cands = sorted(pool, key=lambda s: -s['impact'])[:int(os.environ.get('CHAR_CANDS', '900' if CHAR_LOCK else '420'))]
+        if CHAR_LOCK:                                   # 3 frames per shot (start/middle/end); 2+ must clearly be the topic
+            _sc3 = cv_.score([(SRC(s['ep']), s['s'] + f_ * (s['e'] - s['s'])) for s in cands for f_ in (0.18, 0.5, 0.82)])
+            _grouped = []
+            for _i, s in enumerate(cands):
+                _g = [r for r in _sc3[3 * _i:3 * _i + 3] if r]
+                if len(_g) < 2:
+                    continue
+                s.update(char=float(np.median([r['char'] for r in _g])), action=float(np.median([r['action'] for r in _g])),
+                         rel=float(np.median([r.get('rel', 0.0) for r in _g])),
+                         _strict=charvis.strict_pass([r.get('rel', 0.0) for r in _g], CHAR_REL_MIN_STRICT))
+                _grouped.append(s)
+            cands = _grouped
+        else:
+            sc_ = cv_.score([(SRC(s['ep']), (s['s'] + s['e']) / 2) for s in cands])
+            cands = [s for s, v in zip(cands, sc_) if v]
+            for s, v in zip(cands, [v for v in sc_ if v]):
+                s.update(char=v['char'], action=v['action'], rel=v.get('rel', 0.0))
         if len(cands) >= 20:
             Cz, Az = z([s['char'] for s in cands]), z([s['action'] for s in cands])
             for i, s in enumerate(cands):
@@ -666,22 +685,27 @@ def _char_filter(pool):
                 per_ep.setdefault(s['ep'], []).append(s['char_z'])
             rel_ep = {}
             for s in cands:
-                rel_ep.setdefault(s['ep'], []).append(s.get('rel', 0) > -0.03)
+                rel_ep.setdefault(s['ep'], []).append(bool(s.get('_strict')) if CHAR_LOCK else s.get('rel', 0) > -0.03)
             share = {e: float(np.mean(v)) for e, v in rel_ep.items()}
             print('character presence per episode (mean of top 10 z):',
                   {e: round(float(np.mean(sorted(v)[-10:])), 2) for e, v in per_ep.items()},
                   '| share of shots that look like them:', {e: round(v, 2) for e, v in share.items()}, flush=True)
-            weak = [e for e, v in share.items() if v < 0.04 and max(share.values()) >= 0.12]   # character barely in this episode: drop it
+            weak = [e for e, v in share.items() if v < (0.15 if CHAR_LOCK else 0.04) and max(share.values()) >= 0.12]   # character barely in this episode: drop it
             if weak and len(weak) < len(share):
                 print('dropping episodes without the character:', weak, flush=True)
                 cands = [s for s in cands if s['ep'] not in weak]
             n_need = int(os.environ.get('CHAR_MIN_SHOTS', 45))
             REL_MIN = float(os.environ.get('CHAR_REL_MIN', 0.04))     # identity is never relaxed: the shot must look more like
             ACT_MIN = float(os.environ.get('CHAR_ACT_MIN', 0.0))           # after the narration: fight shots only, never relaxed
-            ident = [s for s in cands if s.get('rel', 0) >= REL_MIN and s['act_z'] >= ACT_MIN]     # the topic than like ANY other character (Nezuko vs Daki)
+            if CHAR_LOCK:
+                REL_MIN = max(REL_MIN, CHAR_REL_MIN_STRICT)
+            ident = [s for s in cands if s.get('rel', 0) >= REL_MIN and s['act_z'] >= ACT_MIN
+                     and (not CHAR_LOCK or s.get('_strict'))]     # the topic than like ANY other character (Nezuko vs Daki)
             print(f'identity check "{CHAR_NAME}": {len(ident)} of {len(cands)} shots clearly them in a fight (rel>={REL_MIN}, act_z>={ACT_MIN})', flush=True)
             if len(ident) < int(os.environ.get('CHAR_MIN_IDENT', 10)):
                 raise SystemExit(f'character gate: only {len(ident)} shots clearly show {CHAR_NAME}; refusing to fill with look-alikes')
+            if CHAR_LOCK and len(ident) < int(os.environ.get('CHAR_LOCK_MIN_SHOTS', 24)):
+                raise SystemExit(f'CHAR_LOCK: only {len(ident)} strictly-verified {CHAR_NAME} fight shots; refusing a thin edit')
             for thr in (0.6, 0.35, 0.1, -0.15, -0.4):                   # strictest bar that still fills the edit (only the bar, never identity)
                 keep = [s for s in ident if s['char_z'] >= thr and s['act_z'] >= -0.8]
                 if len(keep) >= n_need:
@@ -952,6 +976,8 @@ def _drop_char_pool(full_pool):
     cv_ = charvis.get(CHAR_NAME, os.environ.get('CHAR_SERIES', ''))
     if cv_ is None:
         raise RuntimeError('charvis unavailable')
+    if CHAR_LOCK and not cv_.image_mode:
+        raise RuntimeError(f'CHAR_LOCK: no picture refs for {CHAR_NAME}; refusing text-only identity')
     imp = [s['impact'] for s in full_pool]
     curated = {e: w for e, w in _curated_windows().items() if any(s['ep'] == e for s in full_pool)}
     if not curated and VISION_ON and CHAR_NAME:                       # no hand-checked windows: the vision check picks them
@@ -966,22 +992,37 @@ def _drop_char_pool(full_pool):
         if curated:
             print('drop style: vision-checked fight windows used like hand-checked ones', flush=True)
     in_win = lambda s, win: any(a <= s['s'] and s['e'] <= b for a, b in win.get(s['ep'], []))
-    lo_imp = float(np.percentile(imp, 55))
+    lo_imp = float(np.percentile(imp, float(os.environ.get('CHAR_LOCK_LO_PCT', 35)) if CHAR_LOCK else 55))
     cands = [s for s in full_pool if (in_win(s, curated) if curated else s['impact'] >= lo_imp)]
     if action_check.is_enabled():
         _nb = [s for s in cands if not s.get('ban_drop')]
         if len(_nb) >= 12:
             cands = _nb
-    res = cv_.score([(SRC(s['ep']), (s['s'] + s['e']) / 2) for s in cands])
-    cands = [dict(s, rel=r['rel'], char=r['char'], action=r['action'], noncombat=r.get('noncombat', -1.0),
-                  mine=r.get('mine'), vs={k: v for k, v in (r.get('vs') or {}).items() if v is not None},
-                  look_me=r.get('look_me'), look_vs=r.get('look_vs') or {})
-             for s, r in zip(cands, res) if r]
+    if CHAR_LOCK:                                       # 3 frames per shot; medians for scores, median-rel frame for mine/vs/look
+        _sc3 = cv_.score([(SRC(s['ep']), s['s'] + f_ * (s['e'] - s['s'])) for s in cands for f_ in (0.18, 0.5, 0.82)])
+        _grouped = []
+        for _i, s in enumerate(cands):
+            _g = [r for r in _sc3[3 * _i:3 * _i + 3] if r]
+            if len(_g) < 2:
+                continue
+            _med = sorted(_g, key=lambda r: r.get('rel', 0.0))[len(_g) // 2]
+            _grouped.append(dict(s, rel=float(np.median([r['rel'] for r in _g])), char=float(np.median([r['char'] for r in _g])),
+                                 action=float(np.median([r['action'] for r in _g])), noncombat=_med.get('noncombat', -1.0),
+                                 mine=_med.get('mine'), vs={k: v for k, v in (_med.get('vs') or {}).items() if v is not None},
+                                 look_me=_med.get('look_me'), look_vs=_med.get('look_vs') or {},
+                                 _strict=charvis.strict_pass([r.get('rel', 0.0) for r in _g], CHAR_REL_MIN_STRICT)))
+        cands = _grouped
+    else:
+        res = cv_.score([(SRC(s['ep']), (s['s'] + s['e']) / 2) for s in cands])
+        cands = [dict(s, rel=r['rel'], char=r['char'], action=r['action'], noncombat=r.get('noncombat', -1.0),
+                      mine=r.get('mine'), vs={k: v for k, v in (r.get('vs') or {}).items() if v is not None},
+                      look_me=r.get('look_me'), look_vs=r.get('look_vs') or {})
+                 for s, r in zip(cands, res) if r]
     Az = z([s.get('act', s['action']) if action_check.is_enabled() else s['action'] for s in cands]); Cz = z([s['char'] for s in cands])
     for i, s in enumerate(cands):
         s['act_z'], s['char_z'] = float(Az[i]), float(Cz[i])
     REL_MIN = float(os.environ.get('CHAR_REL_MIN', 0.04))
-    anchors = [s for s in cands if s['rel'] >= REL_MIN]
+    anchors = [s for s in cands if s['rel'] >= REL_MIN and (not CHAR_LOCK or s.get('_strict'))]
     if curated:
         win, how = curated, 'hand-checked'
     else:                                                             # auto windows found by an earlier run are reused
@@ -1057,6 +1098,7 @@ def _drop_char_pool(full_pool):
     levels = []
     for rmin, mmin in ladder:
         pure = [s for s in cands if base(s) and s['rel'] >= rmin and s['riv'] >= mmin and s['look'] >= LOOK_MIN
+                and (not CHAR_LOCK or s.get('_strict'))
                 and (curated or s['act_z'] >= -0.25)]
         at50, at75 = sum(s['impact'] >= g50 for s in pure), sum(s['impact'] >= g75 for s in pure)
         levels.append((rmin, mmin, pure, at50, at75))
@@ -1088,6 +1130,8 @@ def _drop_char_pool(full_pool):
     purity_pct = pct
     if len(keep) < 6:
         raise SystemExit(f'drop style: only {len(keep)} clean {CHAR_NAME} combat shots; refusing to fill with other characters')
+    if CHAR_LOCK and len(keep) < int(os.environ.get('CHAR_LOCK_MIN_SHOTS', 24)):
+        raise SystemExit(f'CHAR_LOCK: only {len(keep)} strictly-verified {CHAR_NAME} combat shots; refusing a thin edit')
     if action_check.is_enabled():
         _min_act = float(os.environ.get('GATE_ACT_MIN', 0.025))
         _act_keep = [s for s in keep if not s.get('ban_drop') and (s.get('act', 0.0) >= _min_act or s.get('act', 0.0) > s.get('ep_act_p70', -9.0))]
@@ -1104,6 +1148,8 @@ if CHAR_NAME and DROP_STYLE:
     except SystemExit:
         raise
     except Exception as ex:
+        if CHAR_LOCK:
+            raise SystemExit(f'CHAR_LOCK: character filter failed ({ex}); refusing motion-only picks')
         print('character filter failed, impact-gated motion picks only:', ex, flush=True)
     if purity_pct != IMPACT_PCT:
         print(f'WARNING drop style: impact gate relaxed to p{purity_pct:.0f} to find enough {CHAR_NAME} shots', flush=True)
@@ -1142,6 +1188,8 @@ elif CHAR_NAME:
     try:
         pool = _char_filter(pool)
     except Exception as ex:                                           # fail-safe: motion-only picks
+        if CHAR_LOCK:
+            raise SystemExit(f'CHAR_LOCK: character filter failed ({ex}); refusing motion-only picks')
         print('character filter failed, motion-only picks:', ex, flush=True)
 
 if DROP_STYLE and any('_read_metrics' not in s for s in pool):
@@ -1759,6 +1807,13 @@ REF_GRADE = ("eq=contrast=1.16:saturation=1.28:gamma=0.95:brightness=-0.01,forma
              "[rg0][rgh]blend=all_mode=screen:all_opacity=0.45,"                          # halation / bloom
              "unsharp=5:5:0.45:5:5:0,vignette=PI/6,format=yuv420p")
 os.makedirs('segfx', exist_ok=True)
+_face_cv = None; _charvis_mod = None
+if CHAR_LOCK and CHAR_NAME:                             # step 2: centre punches/zooms on the verified face, not the action centroid
+    try:
+        import charvis as _charvis_mod
+        _face_cv = _charvis_mod.get(CHAR_NAME, os.environ.get('CHAR_SERIES', ''))
+    except Exception as _ex:
+        print(f'CHAR_LOCK face centring unavailable ({_ex}); using action centre', flush=True)
 jobs, plan = [], []
 _rendered_spans = {}
 for _ex_ep, _ex_a, _ex_b in EXCLUDE:
@@ -1889,6 +1944,14 @@ for k_, (a, b) in enumerate(tmpl):
     _rendered_spans.setdefault(s['ep'], []).append((st, st + _play_d))
     if DROP_STYLE and PRO_CUT and H > W:
         cx_ = action_x(s['ep'], st, dur * (spd if ramp_ is None else 1.0))
+        if CHAR_LOCK and _face_cv is not None and ramp_ is None:
+            try:
+                _src_dur = dur * spd
+                _centers = [_c for _c in (_face_cv.face_center(SRC(s['ep']), st + _f * _src_dur) for _f in (0.18, 0.5, 0.82)) if _c is not None]
+                if len(_centers) >= 2:
+                    cx_ = _charvis_mod.clamp_cx(float(np.median(_centers)))
+            except Exception:
+                pass                                    # any face trouble: keep the action centre
     vf = build_shot_fx(dur, W, H, fx, beat=P, speed=spd, cx=cx_, ramp=ramp_)
     vf += (',' + REF_GRADE) if REF else ',eq=contrast=1.08:saturation=1.12:gamma=0.97,vignette=PI/5' if PRO_CUT else ',eq=contrast=1.12:saturation=1.18:gamma=0.97,vignette=PI/5'
     if k_ == n - 1 and DROP_STYLE and REF:                            # the last image blows out to white, like the reference

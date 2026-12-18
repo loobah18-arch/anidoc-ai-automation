@@ -1,0 +1,28 @@
+name: CHAR_LOCK Tests (TEST ONLY)
+
+# Unit tests for the strict character lock helpers on the test branch. No render, no upload.
+on:
+  push:
+    branches: [feat/hook-card-compare]
+    paths: ['edit/charvis.py', 'edit/auto.py', 'edit/gate.py', 'tests/test_char_lock.py', '.github/workflows/char_lock_test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.ref == 'refs/heads/feat/hook-card-compare'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test deps
+        run: pip install numpy pillow pytest
+      - name: Compile edited files
+        run: python3 -m py_compile edit/charvis.py edit/auto.py edit/gate.py
+      - name: Run CHAR_LOCK unit tests
+        run: python3 -m pytest tests/test_char_lock.py -q

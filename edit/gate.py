@@ -81,31 +81,50 @@ def c_video():
 
 
 def c_character():
+    lock = os.environ.get('CHAR_LOCK', '') == '1'       # strict character focus: verify or fail, never skip
+    char_min = float(os.environ.get('GATE_CHAR_MIN_STRICT', 0.8)) if lock else CHAR_MIN
     on_screen = list(convo.get('on_screen') or meta.get('on_screen') or [])
     edit_char = (plan.get('character') or '').strip()
     topic = edit_char or (on_screen[0] if on_screen else None) or convo.get('title_name') or convo.get('character_name') or convo.get('topic_name') or meta.get('character_name')
     if not topic or (convo.get('topic_guess') and not edit_char):
-        return dict(status='skipped', why='no topic character')
+        return dict(status='fail' if lock else 'skipped',
+                    why='CHAR_LOCK: no topic character to verify' if lock else 'no topic character')
     import charvis
     series = (convo.get('ep') or meta.get('ep') or '').split(':')[0]
     cv = charvis.get(topic, series)
     if cv is None or not cv.image_mode:
-        return dict(status='skipped', why='character refs unavailable')
+        return dict(status='fail' if lock else 'skipped',
+                    why='CHAR_LOCK: character refs unavailable; cannot verify' if lock else 'character refs unavailable')
     SRC = lambda code: 'src/' + code.replace(':', '__') + '.mp4'
-    items = []
+    items = []; n_cuts = 0
     tempo = float(plan.get('tempo') or 120); P = 60.0 / tempo
     for c in plan.get('plan', []):
         if not os.path.exists(SRC(c['ep'])):
             continue
         d = (c['beats'][1] - c['beats'][0]) * P * c.get('speed', 1.0)
-        items.append((SRC(c['ep']), c['start'] + d / 2))
+        if lock:                                        # 3 frames per cut: topic must verify across the shot
+            items += [(SRC(c['ep']), c['start'] + d * f_) for f_ in (0.15, 0.5, 0.85)]
+            n_cuts += 1
+        else:
+            items.append((SRC(c['ep']), c['start'] + d / 2))
+            n_cuts += 1
     nar_items = []
     if convo.get('ep') and os.path.exists(SRC(convo['ep'])):
         s0, s1 = float(convo['s']), float(convo['e'])
         nar_items = [(SRC(convo['ep']), s0 + (s1 - s0) * f) for f in (0.15, 0.4, 0.65, 0.9)]
     if edit_char:
-        if len(items) < 4:
+        if n_cuts < 4:
             return dict(status='fail', why='edit plan / source episodes missing for character check')
+        if lock:
+            _m = float(os.environ.get('GATE_CHAR_REL_MIN_STRICT', 0.04))
+            cuts_b = cv.present_grouped(items, margin=_m)
+            narr = [p for p in cv.present(nar_items, margin=_m) if p is not None]
+            share = sum(cuts_b) / max(1, len(cuts_b))
+            ok = share >= char_min
+            return dict(status='pass' if ok else 'fail', character=edit_char, strict=True, cuts=len(cuts_b),
+                        on_screen=int(sum(cuts_b)), share=round(share, 3),
+                        narration_on_screen=f'{sum(narr)}/{len(narr)}',
+                        why='' if ok else f'CHAR_LOCK: {edit_char} verified in {share:.0%} of cuts (< {char_min:.0%})')
         pres = cv.present(items + nar_items, margin=float(os.environ.get('GATE_CHAR_REL_MIN', 0.01)))
         cuts = [p for p in pres[:len(items)] if p is not None]
         narr = [p for p in pres[len(items):] if p is not None]
@@ -117,10 +136,10 @@ def c_character():
     # SAME_FIGHT mode (opponent cuts inside the same fight are expected; verify talk matches on_screen/topic)
     if not nar_items:
         return dict(status='fail', why='talk source video missing for character check')
-    pres_n = [p for p in cv.present(nar_items, margin=float(os.environ.get('CHAR_REL_MIN', -0.02))) if p is not None]
+    pres_n = [p for p in cv.present(nar_items, margin=float(os.environ.get('GATE_CHAR_REL_MIN_STRICT', 0.04)) if lock else float(os.environ.get('CHAR_REL_MIN', -0.02))) if p is not None]
     talk_txt = (convo.get('talk_text') or '').lower()
     voc_ok = any(w.lower() in talk_txt for ch_ in (on_screen or [topic]) for w in ch_.split() if len(w) >= 3)
-    ok = (bool(pres_n) and any(pres_n)) or voc_ok
+    ok = (sum(pres_n) >= 2) if lock else ((bool(pres_n) and any(pres_n)) or voc_ok)
     return dict(status='pass' if ok else 'fail', character=topic, same_fight=True,
                 narration_on_screen=f'{sum(pres_n)}/{len(pres_n)}', vocative_present=voc_ok,
                 why='' if ok else f'{topic} absent from talk frames and dialogue')

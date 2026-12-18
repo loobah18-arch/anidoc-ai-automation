@@ -145,8 +145,9 @@ def cascade():
     return _CASC or None
 
 
-def faces(im, biggest_only=False, loose=False):
-    """anime face crops (PIL) found by lbpcascade_animeface, padded so hair / eyes are included"""
+def faces(im, biggest_only=False, loose=False, boxes=False):
+    """anime face crops (PIL) found by lbpcascade_animeface, padded so hair / eyes are included.
+    boxes=True returns (crop, centre_x_relative) pairs instead of crops alone (CHAR_LOCK face centring)."""
     casc = cascade()
     if casc is None:
         return []
@@ -156,8 +157,32 @@ def faces(im, biggest_only=False, loose=False):
     out = []
     for x, y, w, h in fs:
         pad = int(0.35 * w)
-        out.append(im.crop((max(0, x - pad), max(0, y - pad), min(im.width, x + w + pad), min(im.height, y + h + pad))))
+        crop = im.crop((max(0, x - pad), max(0, y - pad), min(im.width, x + w + pad), min(im.height, y + h + pad)))
+        out.append((crop, (x + w / 2) / max(1, im.width)) if boxes else crop)
     return out
+
+
+def strict_pass(rels, margin):
+    """CHAR_LOCK shot verdict from per-frame rel scores (topic minus best rival): at least 2 readable
+    frames AND at least 2 of them pass the margin. Unreadable frames (None) count as not passing."""
+    vals = [r for r in rels if r is not None]
+    return len(vals) >= 2 and sum(1 for r in vals if r >= margin) >= 2
+
+
+def pick_face_center(scored):
+    """scored: [(topic_match_score, cx), ...] for the faces in one frame. Returns the best face's cx,
+    or None when two faces match the topic almost equally (ambiguous: caller falls back to action centre)."""
+    if not scored:
+        return None
+    ranked = sorted(scored, key=lambda s: -s[0])
+    if len(ranked) > 1 and ranked[0][0] - ranked[1][0] < 0.02:
+        return None
+    return ranked[0][1]
+
+
+def clamp_cx(cx, lo=0.15, hi=0.85):
+    """keep a face centre safely inside the frame so zooms never chase a face at the very edge"""
+    return min(hi, max(lo, float(cx)))
 
 
 def refs(name, series=''):
@@ -471,6 +496,32 @@ class Scorer:
         """True where the character looks like the best match among the anime's characters (None = unreadable)"""
         res = self.score(items)
         return [None if r is None else bool(r['rel'] >= margin) for r in res]
+
+    def present_grouped(self, items, margin=-0.02, group=3):
+        """CHAR_LOCK: items arrive grouped (e.g. 3 frames per shot); one verdict per group via strict_pass,
+        so the topic must be verified across the shot, not just in its middle frame."""
+        res = self.score(items)
+        out = []
+        for i in range(0, len(res), group):
+            out.append(strict_pass([None if r is None else r['rel'] for r in res[i:i + group]], margin))
+        return out
+
+    def face_center(self, src, t, w=448):
+        """cx (0..1) of the face that best matches this character's face refs in the frame at t(src).
+        None when no face matches confidently (no face refs, no face found, or two faces tie)."""
+        if self.ref_face is None or not len(self.ref_face):
+            return None
+        im = self.frame(src, t, w)
+        if im is None:
+            return None
+        fb = faces(im, boxes=True)
+        if not fb:
+            return None
+        E = embed_images([c for c, _ in fb])
+        if E is None or not len(E):
+            return None
+        scored = [(_best(self.ref_face, e), cx) for e, (_, cx) in zip(E, fb)]
+        return pick_face_center([(s, cx) for s, cx in scored if s is not None])
 
 
 def scan_episode(src, series, step=5.0, skip_head=150, skip_tail=150, bk=None):
