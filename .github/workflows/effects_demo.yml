@@ -1,0 +1,87 @@
+name: Effects Demo Compare (TEST ONLY - manual, never uploads)
+
+# Test-only: renders the SAME 8-second effects mini edit with HyperFrames and with Remotion,
+# over real footage pieces cut from Big Buck Bunny (Wikimedia Commons, CC-BY). Also renders a
+# plain hard-cut "before" version with FFmpeg. Manual/push on the test branch only. No schedule,
+# no YouTube upload, no pipeline changes.
+on:
+  push:
+    branches: [feat/hook-card-compare]
+    paths: ['tools/effects-demo/**', '.github/workflows/effects_demo.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: effects-demo-compare
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/feat/hook-card-compare'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install FFmpeg + Montserrat
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-montserrat
+          ffmpeg -version | head -1
+          node --version
+      - name: Download sample film + cut three portrait shots
+        run: |
+          cd tools/effects-demo
+          mkdir -p footage out hyperframes/footage remotion/public
+          curl -L -o footage/source.webm "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm"
+          VF="scale=1080:1300:force_original_aspect_ratio=increase,crop=1080:1300,fps=30"
+          ffmpeg -y -v error -ss 45  -i footage/source.webm -t 3.0 -vf "$VF" -an -c:v libx264 -pix_fmt yuv420p footage/shot-a.mp4
+          ffmpeg -y -v error -ss 240 -i footage/source.webm -t 3.2 -vf "$VF" -an -c:v libx264 -pix_fmt yuv420p footage/shot-b.mp4
+          ffmpeg -y -v error -ss 420 -i footage/source.webm -t 3.4 -vf "$VF" -an -c:v libx264 -pix_fmt yuv420p footage/shot-c.mp4
+          cp footage/shot-*.mp4 hyperframes/footage/
+          cp footage/shot-*.mp4 remotion/public/
+          ls -lh footage/
+      - name: Plain before version (hard cuts only, FFmpeg)
+        run: |
+          cd tools/effects-demo
+          ffmpeg -y -v error \
+            -ss 0 -i footage/shot-a.mp4 -t 2.2 \
+            -ss 0 -i footage/shot-b.mp4 -t 2.6 \
+            -ss 0 -i footage/shot-c.mp4 -t 3.2 \
+            -filter_complex "[0:v][1:v][2:v]concat=n=3:v=1:a=0[v]" -map "[v]" \
+            -c:v libx264 -pix_fmt yuv420p out/plain-before.mp4
+      - name: Render HyperFrames effects demo
+        id: hyperframes
+        run: |
+          cd tools/effects-demo/hyperframes
+          start=$(date +%s)
+          npx -y hyperframes render . --output ../out/hyperframes-effects-demo.mp4
+          echo "seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+      - name: Render Remotion effects demo
+        id: remotion
+        run: |
+          cd tools/effects-demo/remotion
+          start=$(date +%s)
+          npm install --no-audit --no-fund
+          npm run render
+          echo "seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+      - name: Compare the three files
+        run: |
+          {
+            echo "HyperFrames render seconds (incl. first download): ${{ steps.hyperframes.outputs.seconds }}"
+            echo "Remotion render seconds (incl. npm install):       ${{ steps.remotion.outputs.seconds }}"
+            for f in tools/effects-demo/out/plain-before.mp4 tools/effects-demo/out/hyperframes-effects-demo.mp4 tools/effects-demo/out/remotion-effects-demo.mp4; do
+              echo "--- $f ($(stat -c%s "$f") bytes)"
+              ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames -of default=noprint_wrappers=1 "$f"
+            done
+          } | tee tools/effects-demo/out/compare-summary.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: effects-demo-${{ github.run_number }}
+          path: tools/effects-demo/out/
+          retention-days: 14

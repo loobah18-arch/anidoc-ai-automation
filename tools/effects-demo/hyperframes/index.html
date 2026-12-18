@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1300px; overflow: hidden; background: #000; }
+  #stage { position: relative; width: 1080px; height: 1300px; overflow: hidden; background: #000; font-family: Montserrat, Arial, sans-serif; }
+  video.shot { position: absolute; inset: 0; width: 1080px; height: 1300px; object-fit: cover; }
+  .overlay { position: absolute; left: 0; width: 1080px; text-align: center; pointer-events: none; }
+  .shadow { text-shadow: 0 6px 0 rgba(0,0,0,0.55), 0 0 34px rgba(0,0,0,0.65); }
+  #hookWords { top: 104px; color: #fff; font-weight: 900; text-transform: uppercase; }
+  #hookWords .w1 { display: block; font-size: 168px; line-height: 1.0; }
+  #hookWords .w2 { display: block; font-size: 80px; letter-spacing: 8px; line-height: 1.15; }
+  #hookWords .w3 { display: block; font-size: 168px; line-height: 1.0; color: #ff3355; }
+  #captions { bottom: 150px; color: #fff; font-weight: 900; text-transform: uppercase; }
+  #captions span { display: inline-block; font-size: 96px; margin: 0 10px; }
+  #captions .hot { color: #ff3355; }
+  #namePop { top: 44%; transform: translateY(-50%); }
+  #namePop .name { color: #ff3355; font-size: 215px; font-weight: 900; line-height: 1.05; text-transform: uppercase; }
+  #namePop .bar { width: 420px; height: 14px; margin: 30px auto 0; background: #ff3355; border-radius: 7px; }
+  #namePop .sub { margin-top: 36px; color: #fff; font-size: 42px; font-weight: 800; letter-spacing: 6px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <div id="stage" data-composition-id="effects-demo" data-start="0" data-width="1080" data-height="1300">
+    <video id="shotA" class="shot clip" data-start="0" data-duration="2.6" data-track-index="0" src="footage/shot-a.mp4" muted playsinline preload="auto"></video>
+    <video id="shotB" class="shot clip" data-start="2.2" data-duration="3.0" data-track-index="1" src="footage/shot-b.mp4" muted playsinline preload="auto"></video>
+    <video id="shotC" class="shot clip" data-start="4.8" data-duration="3.2" data-track-index="2" src="footage/shot-c.mp4" muted playsinline preload="auto"></video>
+
+    <div id="hookWords" class="overlay clip shadow" data-start="0" data-duration="2.2" data-track-index="5">
+      <span class="w1" id="w1">Wait</span>
+      <span class="w2" id="w2">for the</span>
+      <span class="w3" id="w3">Drop</span>
+    </div>
+
+    <div id="captions" class="overlay clip shadow" data-start="2.6" data-duration="2.2" data-track-index="6">
+      <span id="c1">This</span><span id="c2" class="hot">hits</span><span id="c3">different</span>
+    </div>
+
+    <div id="namePop" class="overlay clip shadow" data-start="5.2" data-duration="2.8" data-track-index="7">
+      <div class="name" id="bigName">Gojo?</div>
+      <div class="bar" id="nameBar"></div>
+      <div class="sub" id="nameSub">Explained in 20 seconds</div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Shot A: slow push-in, then whip-zoom out at 2.2s
+    tl.fromTo("#shotA", { scale: 1 }, { scale: 1.12, duration: 2.2, ease: "none" }, 0);
+    tl.to("#shotA", { xPercent: -35, scale: 1.35, opacity: 0, duration: 0.4, ease: "power3.in" }, 2.2);
+
+    // Shot B: whip-zoom in, beat punch + shake at 3.4s, whip out at 4.8s
+    tl.fromTo("#shotB", { xPercent: 35, scale: 1.3, opacity: 0 }, { xPercent: 0, scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 2.2);
+    tl.to("#shotB", { scale: 1.1, duration: 0.12, ease: "power2.out" }, 3.4);
+    tl.to("#shotB", { scale: 1.0, duration: 0.25, ease: "power2.out" }, 3.52);
+    tl.to("#shotB", { x: 8, duration: 0.05, ease: "none" }, 3.4);
+    tl.to("#shotB", { x: -8, duration: 0.05, ease: "none" }, 3.45);
+    tl.to("#shotB", { x: 5, duration: 0.05, ease: "none" }, 3.5);
+    tl.to("#shotB", { x: 0, duration: 0.05, ease: "none" }, 3.55);
+    tl.to("#shotB", { xPercent: -30, scale: 1.28, opacity: 0, duration: 0.4, ease: "power3.in" }, 4.8);
+
+    // Shot C: slide-zoom in, push-in, end punch at 6.9s
+    tl.fromTo("#shotC", { xPercent: 30, scale: 1.25, opacity: 0 }, { xPercent: 0, scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 4.8);
+    tl.to("#shotC", { scale: 1.09, duration: 1.7, ease: "none" }, 5.2);
+    tl.to("#shotC", { scale: 1.18, duration: 0.12, ease: "power2.out" }, 6.9);
+    tl.to("#shotC", { scale: 1.12, duration: 0.2, ease: "power2.out" }, 7.02);
+
+    // Hook words over shot A
+    tl.from("#w1", { scale: 0.4, opacity: 0, y: 40, duration: 0.35, ease: "back.out(1.8)" }, 0.25);
+    tl.from("#w2", { scale: 0.4, opacity: 0, y: 40, duration: 0.35, ease: "back.out(1.8)" }, 0.55);
+    tl.from("#w3", { scale: 0.4, opacity: 0, y: 40, duration: 0.35, ease: "back.out(1.8)" }, 0.85);
+    tl.to("#w1, #w2, #w3", { opacity: 0, duration: 0.2, ease: "none" }, 2.0);
+
+    // Caption pops over shot B (third word lands with the punch)
+    tl.from("#c1", { y: 70, opacity: 0, scale: 1.4, duration: 0.3, ease: "power3.out" }, 2.85);
+    tl.from("#c2", { y: 70, opacity: 0, scale: 1.4, duration: 0.3, ease: "power3.out" }, 3.2);
+    tl.from("#c3", { y: 70, opacity: 0, scale: 1.4, duration: 0.3, ease: "power3.out" }, 3.5);
+    tl.to("#c1, #c2, #c3", { opacity: 0, duration: 0.2, ease: "none" }, 4.55);
+
+    // Name pop over shot C
+    tl.from("#bigName", { scale: 0.5, opacity: 0, duration: 0.45, ease: "back.out(1.7)" }, 5.4);
+    tl.from("#nameBar", { scaleX: 0, opacity: 0, duration: 0.35, ease: "power3.out" }, 5.75);
+    tl.from("#nameSub", { y: 30, opacity: 0, duration: 0.35, ease: "power3.out" }, 5.95);
+    tl.to("#bigName", { scale: 1.06, duration: 0.12, ease: "power2.out" }, 6.9);
+    tl.to("#bigName", { scale: 1.0, duration: 0.2, ease: "power2.out" }, 7.02);
+
+    tl.set({}, {}, 8);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["effects-demo"] = tl;
+  </script>
+</body>
+</html>
