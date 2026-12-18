@@ -17,7 +17,7 @@ file size, duration, resolution and frame rate.
 
 ## Folders
 
-- `hyperframes/index.html` — one web page. Render: `npx hyperframes render index.html --output ../out/hyperframes-hook-card.mp4`
+- `hyperframes/index.html` — one web page. Render from that folder: `npx hyperframes render . --output ../out/hyperframes-hook-card.mp4`
 - `remotion/` — a small React app. Render: `npm install && npm run render`
 
 ## After the test

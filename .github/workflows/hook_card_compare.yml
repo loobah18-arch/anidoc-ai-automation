@@ -40,7 +40,7 @@ jobs:
           mkdir -p tools/hook-card-compare/out
           cd tools/hook-card-compare/hyperframes
           start=$(date +%s)
-          npx -y hyperframes render index.html --output ../out/hyperframes-hook-card.mp4
+          npx -y hyperframes render . --output ../out/hyperframes-hook-card.mp4
           echo "seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
       - name: Render Remotion card
         id: remotion
