@@ -1,0 +1,63 @@
+name: Hook Card Compare (TEST ONLY - manual, never uploads)
+
+# Test-only comparison: renders the SAME opening hook card with HyperFrames and with Remotion.
+# Manual runs only, and only from the test branch. No schedule, no YouTube upload, no pipeline changes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hook-card-compare
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/feat/hook-card-compare'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install FFmpeg + Montserrat (matches AniDoc captions)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-montserrat
+          ffmpeg -version | head -1
+          node --version
+          npm --version
+      - name: Render HyperFrames card
+        id: hyperframes
+        run: |
+          mkdir -p tools/hook-card-compare/out
+          cd tools/hook-card-compare/hyperframes
+          start=$(date +%s)
+          npx -y hyperframes render index.html --output ../out/hyperframes-hook-card.mp4
+          echo "seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+      - name: Render Remotion card
+        id: remotion
+        run: |
+          cd tools/hook-card-compare/remotion
+          start=$(date +%s)
+          npm install --no-audit --no-fund
+          npm run render
+          echo "seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+      - name: Compare the two files
+        run: |
+          {
+            echo "HyperFrames render seconds (incl. first download): ${{ steps.hyperframes.outputs.seconds }}"
+            echo "Remotion render seconds (incl. npm install):       ${{ steps.remotion.outputs.seconds }}"
+            for f in tools/hook-card-compare/out/*.mp4; do
+              echo "--- $f ($(stat -c%s "$f") bytes)"
+              ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "$f"
+            done
+          } | tee tools/hook-card-compare/out/compare-summary.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hook-card-compare-${{ github.run_number }}
+          path: tools/hook-card-compare/out/
+          retention-days: 14

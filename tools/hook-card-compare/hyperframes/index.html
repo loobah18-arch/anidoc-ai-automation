@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1300px; overflow: hidden; background: #0a0a0f; }
+  #stage { position: relative; width: 1080px; height: 1300px; overflow: hidden; background: #0a0a0f; font-family: Montserrat, Arial, sans-serif; }
+  .glow { position: absolute; left: 50%; top: 42%; width: 900px; height: 900px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,51,85,0.28) 0%, rgba(255,51,85,0) 65%); }
+  .stack { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .kicker { color: #ffffff; font-size: 54px; font-weight: 800; letter-spacing: 10px; }
+  .name { color: #ff3355; font-size: 210px; font-weight: 900; line-height: 1.05; text-transform: uppercase; }
+  .bar { width: 420px; height: 14px; margin-top: 36px; background: #ff3355; border-radius: 7px; }
+  .sub { margin-top: 44px; color: #ffffff; font-size: 40px; font-weight: 800; letter-spacing: 6px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <div id="stage" data-composition-id="hook-card" data-start="0" data-width="1080" data-height="1300">
+    <div class="clip" data-start="0" data-duration="3" data-track-index="0">
+      <div class="glow"></div>
+      <div class="stack">
+        <div class="kicker" id="kicker">Who is</div>
+        <div class="name" id="name">Gojo?</div>
+        <div class="bar" id="bar"></div>
+        <div class="sub" id="sub">Explained in 20 seconds</div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.from("#kicker", { y: 60, opacity: 0, duration: 0.4, ease: "power3.out" }, 0);
+    tl.from("#name", { scale: 0.6, opacity: 0, duration: 0.5, ease: "back.out(1.8)" }, 0.1);
+    tl.from("#bar", { scaleX: 0, opacity: 0, duration: 0.4, ease: "power3.out" }, 0.45);
+    tl.from("#sub", { y: 40, opacity: 0, duration: 0.4, ease: "power3.out" }, 0.55);
+    tl.to("#name", { scale: 1.06, duration: 0.18, ease: "power2.out" }, 2.0);
+    tl.to("#name", { scale: 1.0, duration: 0.3, ease: "power2.out" }, 2.18);
+    tl.set({}, {}, 3);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["hook-card"] = tl;
+  </script>
+</body>
+</html>
