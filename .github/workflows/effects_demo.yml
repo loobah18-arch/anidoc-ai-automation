@@ -48,12 +48,11 @@ jobs:
       - name: Plain before version (hard cuts only, FFmpeg)
         run: |
           cd tools/effects-demo
-          ffmpeg -y -v error \
-            -ss 0 -i footage/shot-a.mp4 -t 2.2 \
-            -ss 0 -i footage/shot-b.mp4 -t 2.6 \
-            -ss 0 -i footage/shot-c.mp4 -t 3.2 \
-            -filter_complex "[0:v][1:v][2:v]concat=n=3:v=1:a=0[v]" -map "[v]" \
-            -c:v libx264 -pix_fmt yuv420p out/plain-before.mp4
+          ffmpeg -y -v error -t 2.2 -i footage/shot-a.mp4 -c:v libx264 -pix_fmt yuv420p footage/plain-a.mp4
+          ffmpeg -y -v error -t 2.6 -i footage/shot-b.mp4 -c:v libx264 -pix_fmt yuv420p footage/plain-b.mp4
+          ffmpeg -y -v error -t 3.2 -i footage/shot-c.mp4 -c:v libx264 -pix_fmt yuv420p footage/plain-c.mp4
+          printf "file '%s'\n" "$PWD/footage/plain-a.mp4" "$PWD/footage/plain-b.mp4" "$PWD/footage/plain-c.mp4" > footage/plain-list.txt
+          ffmpeg -y -v error -f concat -safe 0 -i footage/plain-list.txt -c:v libx264 -pix_fmt yuv420p out/plain-before.mp4
       - name: Render HyperFrames effects demo
         id: hyperframes
         run: |
