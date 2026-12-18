@@ -12,7 +12,7 @@
   "ncts_next_phonk": 5,
   "nxxkz_loucura_letal_funk_slowed": 5,
   "montagem_vozes_profundas": 5,
-  "cotneus_stereo_love_funk": 5,
+  "cotneus_stereo_love_funk": 6,
   "zxvren_montagem_delirio_slowed": 5,
   "poker_face": 5,
   "atlxs_passo_bem_solto_slowed": 5,
@@ -122,217 +122,10 @@
   "jujutsu-kaisen:S1E09": 1,
   "jujutsu-kaisen:S1E08": 1,
   "jujutsu-kaisen:S2E18": 1,
-  "jujutsu-kaisen:S1E15": 1
+  "jujutsu-kaisen:S1E15": 1,
+  "jujutsu-kaisen:S3E07": 1
  },
  "shots": [
-  {
-   "ep": "jujutsu-kaisen:S1E13",
-   "s": 160.792
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E13",
-   "s": 226.166
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E13",
-   "s": 766.792
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E13",
-   "s": 769.873
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E13",
-   "s": 770.79
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E13",
-   "s": 793.75
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 407.25
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 529.416
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 557.583
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 614.4
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 660.75
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 669.833
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 781.833
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 785.583
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 787.875
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 1092.359
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 1096.458
-  },
-  {
-   "ep": "jujutsu-kaisen:S3E09",
-   "s": 1101.125
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1236.616
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1098.867
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1057.892
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1050.616
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1254.45
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1017.367
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1025.408
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1065.142
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1075.225
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1083.867
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1091.29
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1143.908
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1148.175
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1152.373
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1160.433
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1232.475
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1243.95
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1248.325
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1250.04
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1260.992
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1265.008
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1270.741
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 796.484
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 568.123
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 580.45
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 761.784
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 652.233
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 520.858
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 526.591
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 533.2
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 548.908
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 550.123
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 553.957
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 559.983
-  },
   {
    "ep": "jujutsu-kaisen:S1E17",
    "s": 566.716
@@ -12124,6 +11917,214 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
    "s": 836.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 919.087
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 789.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 934.503
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1013.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 665.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 983.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1098.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 893.707
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1051.29
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 916.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 792.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 859.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1127.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1018.29
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 431.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 805.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1086.253
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 782.96
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1045.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 914.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 926.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 917.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1009.205
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1100.955
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 857.123
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 658.123
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 903.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 980.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 807.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1097.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 788.123
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 922.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1008.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1048.587
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1015.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1095.093
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 524.503
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 810.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 790.873
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 661.753
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 890.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 920.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 909.503
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 863.003
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1011.54
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1056.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1099.873
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 427.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1113.477
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 801.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 793.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1089.443
   }
  ],
  "runs": [
@@ -13112,6 +13113,16 @@
    "song": "ashreveal_manasha_phonk",
    "episodes": [
     "demon-slayer-kimetsu-no-yaiba:S4E01"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-18 21:14 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "cotneus_stereo_love_funk",
+   "episodes": [
+    "jujutsu-kaisen:S3E07"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14271,7 +14282,7 @@
   ]
  },
  "series": {
-  "jujutsu-kaisen": 43,
+  "jujutsu-kaisen": 44,
   "demon-slayer-kimetsu-no-yaiba": 44
  },
  "known": [
@@ -15105,6 +15116,15 @@
    "question": "Is Inosuke truly the most reckless Demon Slayer?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_ashreveal_manasha_phonk.mp4",
    "time": "2026-12-17 21:12 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E07",
+   "s": 1023.1666666666666,
+   "e": 1038.9666666666667,
+   "topic": null,
+   "question": "Is that technique truly unbeatable?",
+   "file": "Jujutsu_Kaisen_convo_cotneus_stereo_love_funk.mp4",
+   "time": "2026-12-18 21:15 UTC"
   }
  ],
  "styles": [
@@ -15389,6 +15409,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S4E01",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_ashreveal_manasha_phonk.mp4",
    "time": "2026-12-17 21:12 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S3E07",
+   "file": "Jujutsu_Kaisen_convo_cotneus_stereo_love_funk.mp4",
+   "time": "2026-12-18 21:15 UTC"
   }
  ],
  "narr_chars": {
