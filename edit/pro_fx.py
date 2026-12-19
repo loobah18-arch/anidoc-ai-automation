@@ -42,6 +42,9 @@ def build_shot_fx(
     n_frames: Optional[int] = None,
     cx: float = 0.5,
     ramp: Optional[tuple] = None,
+    accent: str = 'FF3355',
+    stamp_text: str = '',
+    stamp_font: str = '',
 ) -> str:
     """Returns a comma-joined ffmpeg filter chain (no labels) that turns any source
     frame into an out_w x out_h shot with the requested FX. Duration is the shot's
@@ -61,6 +64,8 @@ def build_shot_fx(
     else:
         chain.append("setpts=PTS-STARTPTS")
     chain.append(f"fps={FPS}")
+    if "freeze" in fx:
+        chain.append("loop=loop=1:size=1:start=0")   # Freeze Hit: hold the impact frame ~2 frames (tail trimmed below)
     if cover_input:
         chain.append(f"scale={out_w}:{out_h}:force_original_aspect_ratio=increase,crop={out_w}:{out_h},setsar=1")
 
@@ -78,6 +83,12 @@ def build_shot_fx(
         z_terms.append("if(lt(t\\,0.16)\\,0.5*pow(1-t/0.16\\,2)\\,0)")
     if "whip_out" in fx:
         z_terms.append(f"if(gt(t\\,{d - 0.16:.3f})\\,0.5*pow((t-{d - 0.16:.3f})/0.16\\,2)\\,0)")
+    if "slash_in" in fx:
+        z_terms.append("if(lt(t\\,0.16)\\,0.35*pow(1-t/0.16\\,2)\\,0)")
+    if "slash_out" in fx:
+        z_terms.append(f"if(gt(t\\,{d - 0.16:.3f})\\,0.35*pow((t-{d - 0.16:.3f})/0.16\\,2)\\,0)")
+    if "spin_in" in fx:
+        z_terms.append("if(lt(t\\,0.22)\\,0.30*pow(1-t/0.22\\,2)\\,0)")
     if "zoom_out" in fx:
         tail = 0.20
         z_terms.append(f"if(gt(t\\,{d - tail:.3f})\\,0.9*pow((t-{d - tail:.3f})/{tail:.3f}\\,2)\\,0)")
@@ -91,6 +102,9 @@ def build_shot_fx(
     if "shake" in fx:
         x_terms.append("26*sin(t*2*PI*14)*exp(-5*t)")
         y_terms.append("18*cos(t*2*PI*11)*exp(-5*t)")
+    if "tear_in" in fx:
+        x_terms.append("if(lt(t\\,0.10)\\,14*sin(t*260)\\,0)")
+        y_terms.append("if(lt(t\\,0.10)\\,9*cos(t*300)\\,0)")
     if "whip_in" in fx:
         # enters from the right: big offset -> 0 over 0.16s
         x_terms.append(f"if(lt(t\\,0.16)\\,{out_w*0.32:.0f}*pow(1-t/0.16\\,3)\\,0)")
@@ -107,6 +121,14 @@ def build_shot_fx(
             f"y='max(0\\,min(ih-{out_h}\\,(ih-{out_h})/2+({y_off})))'"
         )
 
+    # ---- roll / slash rotation (black corners at max angle = diagonal wipe feel at the cut) ----
+    if "slash_in" in fx:
+        chain.append("rotate=angle='if(lt(t\\,0.16)\\,-0.14*pow(1-t/0.16\\,2)\\,0)':fillcolor=black:ow=iw:oh=ih")
+    if "slash_out" in fx:
+        chain.append(f"rotate=angle='if(gt(t\\,{d - 0.16:.3f})\\,-0.14*pow((t-{d - 0.16:.3f})/0.16\\,2)\\,0)':fillcolor=black:ow=iw:oh=ih")
+    if "spin_in" in fx:
+        chain.append("rotate=angle='if(lt(t\\,0.22)\\,0.07*pow(1-t/0.22\\,2)\\,0)':fillcolor=black:ow=iw:oh=ih")
+
     # ---- blur / colour hits (timeline-enabled, cheap) ---------------------
     if "whip_in" in fx:
         chain.append("dblur=angle=0:radius=60:enable='lt(t\\,0.14)'")
@@ -119,6 +141,19 @@ def build_shot_fx(
     if "glitch" in fx:
         chain.append("rgbashift=rh=-14:bh=14:gv=6:enable='lt(t\\,0.10)'")
         chain.append("noise=alls=40:allf=t:enable='lt(t\\,0.10)'")
+    if "tear_in" in fx:   # Glitch Tear: stronger RGB split + noise (crop jolt is in the x/y terms above)
+        chain.append("rgbashift=rh=-22:bh=22:gv=10:enable='lt(t\\,0.10)'")
+        chain.append("noise=alls=55:allf=t:enable='lt(t\\,0.10)'")
+    if "burst" in fx:     # impact burst centred on the subject (cx)
+        chain.append(f"zoomblur=x='iw*{cx:.3f}':y='ih/2':zoom='0.07*exp(-16*t)'")
+    if "border" in fx:    # frame-edge flash in the character accent colour
+        _bc = f"0x{accent}@0.9"
+        for _bx, _by, _bw, _bh in (("0", "0", "iw", "12"), ("0", "ih-12", "iw", "12"), ("0", "0", "12", "ih"), ("iw-12", "0", "12", "ih")):
+            chain.append(f"drawbox=x={_bx}:y={_by}:w={_bw}:h={_bh}:color={_bc}:t=fill:enable='between(t\\,0\\,0.14)'")
+    if "slam" in fx and stamp_font and stamp_text:   # name stamp slam (drop beats only; caller decides)
+        _txt = stamp_text.replace("'", "").replace(":", "").replace("\\", "")
+        if _txt:
+            chain.append(f"drawtext=fontfile={stamp_font}:text='{_txt}':fontsize='118*(1+0.45*exp(-9*t))':fontcolor=white:borderw=8:bordercolor=black@0.55:x=(w-text_w)/2:y=120:enable='lt(t\\,0.6)'")
     if "flash" in fx:
         chain.append("eq=brightness=0.75:enable='lt(t\\,0.034)'")
         chain.append("eq=brightness=0.45:enable='between(t\\,0.034\\,0.07)'")
@@ -153,6 +188,12 @@ def pair_transitions(n_shots: int, kinds: List[str]) -> List[List[str]]:
             out[a].append("whip_out"); out[b].append("whip_in")
         elif k == "zoom":
             out[a].append("zoom_out"); out[b].append("zoom_in")
+        elif k == "slash":
+            out[a].append("slash_out"); out[b].append("slash_in")
+        elif k == "tear":
+            out[b].append("tear_in")
+        elif k == "slam":
+            out[b].append("flash"); out[b].append("punch"); out[b].append("burst"); out[b].append("border"); out[b].append("slam")
         elif k == "flash":
             out[b].append("flash"); out[b].append("punch")
         elif k == "glitch":

@@ -64,5 +64,29 @@ class TestStripResetFx(unittest.TestCase):
         self.assertEqual(pro_fx.strip_reset_fx([]), [])
 
 
+class TestTemplatePairs(unittest.TestCase):
+    def test_slash_tear_slam_pairs(self):
+        out = pro_fx.pair_transitions(4, ["slash", "tear", "slam"])
+        self.assertEqual(out[0], ["slash_out"])
+        self.assertEqual(out[1], ["slash_in"])
+        self.assertEqual(out[2], ["tear_in"])
+        for f_ in ("flash", "punch", "burst", "border", "slam"):
+            self.assertIn(f_, out[3])
+
+
+class TestTemplateFilters(unittest.TestCase):
+    def test_new_fx_build_filters(self):
+        vf = pro_fx.build_shot_fx(1.0, 1080, 1300, ["slash_in", "spin_in", "tear_in", "burst", "border", "freeze", "slam"],
+                                  cx=0.4, accent="33D6FF", stamp_text="Gojo", stamp_font="/fonts/Montserrat-ExtraBold.otf")
+        for needle in ("rotate=", "rgbashift=rh=-22", "zoomblur=", "drawbox=", "loop=loop=1", "drawtext="):
+            self.assertIn(needle, vf)
+        self.assertIn("0x33D6FF@0.9", vf)
+        self.assertIn("text='Gojo'", vf)
+
+    def test_no_stamp_without_font(self):
+        vf = pro_fx.build_shot_fx(1.0, 1080, 1300, ["slam"], stamp_text="Gojo", stamp_font="")
+        self.assertNotIn("drawtext=", vf)
+
+
 if __name__ == "__main__":
     unittest.main()

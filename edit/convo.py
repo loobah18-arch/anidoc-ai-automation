@@ -1501,7 +1501,8 @@ def _video_face_box(t_vid):
 
 
 _line_meta = []
-for cl in clamped:
+_tag_prev_spk = None
+for _cl_i, cl in enumerate(clamped):
     li = cl['line_idx']
     ln = lines[li]
     col = colour_of[spk[li]]
@@ -1530,6 +1531,18 @@ for cl in clamped:
     cap_h = len(rows_) * fs_px * 1.15
     fbox = _video_face_box(0.5 * (cl['start'] + cl['end']) - HOOK)
     cap_y = CAP_Y if FIT else mu.choose_caption_y(H, cap_h, face_box=fbox, default_frac=0.72, question_bottom=_q_bot)
+    if os.environ.get('BEAT_FIX', '') == '1' and spk[li] != _tag_prev_spk and spk_char.get(spk[li]):
+        _tag_end = cl['end']
+        for _nx in clamped[_cl_i + 1:]:
+            if spk[_nx['line_idx']] == spk[li]:
+                _tag_end = _nx['end']
+            else:
+                break
+        _tag_name = re.sub(r'[^A-Za-z0-9 ]', '', spk_char[spk[li]]).upper().strip()
+        if _tag_name:
+            _ty = max(80, int(cap_y) - 92)
+            ass.append(f"Dialogue: 3,{ts(cl['start'])},{ts(min(_tag_end + 0.3, cl['end'] + 2.5))},Cap,,0,0,0,,{{\\an7\\move(30,{_ty},70,{_ty},0,160)\\fad(120,180)\\fs34\\1c{ass_col(col)}\\bord6\\blur2\\3c&H000000&\\shad2}}{_tag_name}")
+    _tag_prev_spk = spk[li]
     ends = set()
     n_ = 0
     for r in rows_[:-1]:
@@ -1546,7 +1559,7 @@ for cl in clamped:
             elif m != len(toks) - 1:
                 parts.append(' ')
         txt = ''.join(parts).replace(' \\N', '\\N')
-        pop = '{\\fscx106\\fscy106\\t(0,90,\\fscx100\\fscy100)}' if k == 0 else ''
+        pop = ('{\\fscx112\\fscy112\\t(0,90,\\fscx100\\fscy100)}' if os.environ.get('BEAT_FIX', '') == '1' else '{\\fscx106\\fscy106\\t(0,90,\\fscx100\\fscy100)}' if k == 0 else '')
         glow = f'{{\\pos({W // 2},{cap_y}){fs_tag}\\bord18\\blur16\\3c{ass_col(col)}\\3a&H60&\\shad0\\1a&HFF&}}'
         main = f'{{\\pos({W // 2},{cap_y}){fs_tag}\\bord4\\blur3\\3c{ass_col(col)}\\shad3}}'
         plate = f'{{\\pos({W // 2},{cap_y}){fs_tag}\\bord9\\blur3\\3c&H000000&\\3a&H10&\\shad0\\1a&HFF&}}'

@@ -1779,11 +1779,11 @@ if DROP_STYLE and PRO_CUT:                                            # 4PZ0L5f8
         if b_ == drop_i:
             kinds.append('flash')
         elif ACCENTS and _pair_ok and b_ > drop_i and (a_ - DROP_BEAT) % 16 == 0:
-            kinds.append('zoom')                                      # phrase climax: zoom through
+            kinds.append('slash' if BEAT_FIX else 'zoom')             # phrase climax: slash wipe (BEAT_FIX) / zoom through
         elif ACCENTS and _pair_ok and b_ > drop_i and (a_ - DROP_BEAT) % 8 == 0:
             kinds.append('whip')                                      # half-phrase: directional whip slide
         elif ACCENTS and b_ > drop_i and (b_ - drop_i) % 6 == 3 and (tmpl[b_][1] - tmpl[b_][0]) == 1:
-            kinds.append('glitch')                                    # crisp RGB pop on fast cut
+            kinds.append('tear' if BEAT_FIX else 'glitch')            # Glitch Tear (BEAT_FIX) / crisp RGB pop on fast cut
         elif ACCENTS and (tmpl[b_][1] - tmpl[b_][0]) == 1 and (not BEAT_FIX or b_ == drop_i or (a_ - DROP_BEAT) % 8 == 0):
             kinds.append('punch')                                     # punchy zoom snap on every beat cut (BEAT_FIX: accents only, no per-beat pump)
         elif REF:
@@ -1791,7 +1791,7 @@ if DROP_STYLE and PRO_CUT:                                            # 4PZ0L5f8
         else:
             kinds.append('cut')
 if second_drop:
-    kinds[second_drop - 1] = 'flash'
+    kinds[second_drop - 1] = 'slam' if BEAT_FIX else 'flash'
 fxl = pair_transitions(n, kinds)
 if DROP_STYLE:                                                        # the drop: 3-stage flash + punch-in on the very first cut
     for f_ in ('flash', 'punch'):
@@ -1816,6 +1816,15 @@ if CHAR_LOCK and CHAR_NAME:                             # step 2: centre punches
     except Exception as _ex:
         print(f'CHAR_LOCK face centring unavailable ({_ex}); using action centre', flush=True)
 _prev_shot_key = None; _prev_cx = None                   # BEAT_FIX slice continuity (same source shot, consecutive cuts)
+_accent = 'FF3355'; _stamp = ''; _stamp_font = ''        # BEAT_FIX motion graphics: per-character accent + name stamp
+if BEAT_FIX:
+    import hashlib as _hl
+    _palette = ['FF3355', 'FF3B5C', '33D6FF', 'FFC533', 'B266FF', '3DFF7A']
+    _accent = _palette[int(_hl.md5((CHAR_NAME or 'gojo').encode()).hexdigest(), 16) % len(_palette)]
+    _stamp = (CHAR_NAME or '').replace("'", '').replace(':', '').replace('\\', '').strip().title()
+    for _p in ('/usr/share/fonts/truetype/montserrat/Montserrat-ExtraBold.otf', '/usr/share/fonts/truetype/montserrat/Montserrat-ExtraBold.ttf'):
+        if os.path.exists(_p):
+            _stamp_font = _p; break
 jobs, plan = [], []
 _rendered_spans = {}
 for _ex_ep, _ex_a, _ex_b in EXCLUDE:
@@ -1944,6 +1953,15 @@ for k_, (a, b) in enumerate(tmpl):
         except Exception:
             pass
     _rendered_spans.setdefault(s['ep'], []).append((st, st + _play_d))
+    if BEAT_FIX:                                        # templates by musical strength: Drop Slam / heavy-hit burst+freeze / slow-shot spin
+        if k_ == drop_i:
+            for _f in ('burst', 'border', 'slam'):
+                if _f not in fx: fx.append(_f)
+        elif s.get('peak', 0) >= globals().get('heavy_cut', 9e9):
+            for _f in ('burst', 'freeze'):
+                if _f not in fx: fx.append(_f)
+        if (b - a) >= 3 and s['impact'] >= globals().get('slow_cut', 9e9) and k_ != n - 1 and 'spin_in' not in fx:
+            fx.append('spin_in')
     _shot_key = (s['ep'], round(float(s['s']), 3), round(float(s['e']), 3))
     _same_slice = BEAT_FIX and _shot_key == _prev_shot_key
     if _same_slice:
@@ -1962,7 +1980,8 @@ for k_, (a, b) in enumerate(tmpl):
                 except Exception:
                     pass                                # any face trouble: keep the action centre
     _prev_shot_key = _shot_key; _prev_cx = cx_
-    vf = build_shot_fx(dur, W, H, fx, beat=P, speed=spd, cx=cx_, ramp=ramp_)
+    vf = build_shot_fx(dur, W, H, fx, beat=P, speed=spd, cx=cx_, ramp=ramp_, accent=_accent,
+                       stamp_text=(_stamp if 'slam' in fx else ''), stamp_font=_stamp_font)
     vf += (',' + REF_GRADE) if REF else ',eq=contrast=1.08:saturation=1.12:gamma=0.97,vignette=PI/5' if PRO_CUT else ',eq=contrast=1.12:saturation=1.18:gamma=0.97,vignette=PI/5'
     if k_ == n - 1 and DROP_STYLE and REF:                            # the last image blows out to white, like the reference
         pass                                                          # white-out added on the whole edit at the mux (see below)
