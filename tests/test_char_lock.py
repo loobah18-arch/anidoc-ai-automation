@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "edit"))
 
 import charvis
+import pro_fx
 
 
 class TestStrictPass(unittest.TestCase):
@@ -51,6 +52,16 @@ class TestFaceCenterChoice(unittest.TestCase):
         self.assertEqual(charvis.clamp_cx(0.02), 0.15)
         self.assertEqual(charvis.clamp_cx(0.5), 0.5)
         self.assertEqual(charvis.clamp_cx(0.97), 0.85)
+
+
+class TestStripResetFx(unittest.TestCase):
+    def test_removes_zoom_reset_effects(self):
+        fx = ["flash", "punch", "zoom_in", "pulse", "whip_in", "shake", "drift"]
+        self.assertEqual(pro_fx.strip_reset_fx(fx), ["flash", "drift"])
+
+    def test_keeps_other_effects_and_order(self):
+        self.assertEqual(pro_fx.strip_reset_fx(["drift", "glitch", "ramp"]), ["drift", "glitch", "ramp"])
+        self.assertEqual(pro_fx.strip_reset_fx([]), [])
 
 
 if __name__ == "__main__":

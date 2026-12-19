@@ -134,6 +134,13 @@ def build_shot_fx(
     return ",".join(chain)
 
 
+def strip_reset_fx(fx):
+    """BEAT_FIX: drop the effects that restart the zoom every cut (punch / zoom_in / whip_in / pulse / shake).
+    Used on consecutive slices of the same source shot so the framing flows instead of bouncing back to a
+    zoomed start on every slice. Pure function (unit-tested)."""
+    return [f for f in fx if f not in ("zoom_in", "punch", "pulse", "whip_in", "shake")]
+
+
 def pair_transitions(n_shots: int, kinds: List[str]) -> List[List[str]]:
     """Given the transition kind for each boundary (len n_shots-1: 'cut', 'whip',
     'zoom', 'flash', 'glitch'), returns the per-shot fx lists for out/in sides."""

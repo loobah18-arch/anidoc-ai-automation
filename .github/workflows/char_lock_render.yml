@@ -43,6 +43,9 @@ jobs:
         env:
           PICK: ${{ inputs.pick || 'gojo' }}
           CHAR_LOCK: '1'
+          BEAT_FIX: '1'               # test: no per-beat zoom pump, no same-shot slice bounce
+          BEAT_SHIFT_MS: '80'         # test: measured cuts sat ~80ms after the strong pulses in run 3
+          SEED: '1797658929'          # same seed as run 3 so the content is comparable
           CHAR_LOCK_MIN_SHOTS: '12'   # test tuning: run 2 found 16 strictly-verified Gojo combat shots (default min 24 refused)
           EDIT_SAME_FIGHT: '0'   # test only: the talk's own scene had only 4 strictly-verified Gojo shots; widen the edit pool to all his fight episodes
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

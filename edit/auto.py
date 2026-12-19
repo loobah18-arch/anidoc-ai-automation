@@ -19,7 +19,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pro_fx import build_shot_fx, pair_transitions, default_transition_pattern
+from pro_fx import build_shot_fx, pair_transitions, default_transition_pattern, strip_reset_fx
 from drive_index import library
 import action_check
 
@@ -379,6 +379,7 @@ ep_all = list(allshots)
 CHAR_NAME = os.environ.get('CHAR_NAME', '')
 CHAR_LOCK = os.environ.get('CHAR_LOCK', '') == '1'                          # strict character focus: 3-frame identity, bigger pool, no motion-only fallback
 CHAR_REL_MIN_STRICT = float(os.environ.get('CHAR_REL_MIN_STRICT', 0.08))    # wider rival margin required under lock
+BEAT_FIX = os.environ.get('BEAT_FIX', '') == '1'                             # test: no per-beat zoom pump, no slice-to-slice bounce
 ACTION_GAP = float(os.environ.get('ACTION_GAP', 0.015))
 FIGHT_WIN_MIN_ACT = float(os.environ.get('FIGHT_WIN_MIN_ACT', 0.045))
 ACTION_WEIGHT = float(os.environ.get('ACTION_WEIGHT', 0.85))
@@ -1783,8 +1784,8 @@ if DROP_STYLE and PRO_CUT:                                            # 4PZ0L5f8
             kinds.append('whip')                                      # half-phrase: directional whip slide
         elif ACCENTS and b_ > drop_i and (b_ - drop_i) % 6 == 3 and (tmpl[b_][1] - tmpl[b_][0]) == 1:
             kinds.append('glitch')                                    # crisp RGB pop on fast cut
-        elif ACCENTS and (tmpl[b_][1] - tmpl[b_][0]) == 1:
-            kinds.append('punch')                                     # punchy zoom snap on every beat cut
+        elif ACCENTS and (tmpl[b_][1] - tmpl[b_][0]) == 1 and (not BEAT_FIX or b_ == drop_i or (a_ - DROP_BEAT) % 8 == 0):
+            kinds.append('punch')                                     # punchy zoom snap on every beat cut (BEAT_FIX: accents only, no per-beat pump)
         elif REF:
             kinds.append('cut')
         else:
@@ -1814,6 +1815,7 @@ if CHAR_LOCK and CHAR_NAME:                             # step 2: centre punches
         _face_cv = _charvis_mod.get(CHAR_NAME, os.environ.get('CHAR_SERIES', ''))
     except Exception as _ex:
         print(f'CHAR_LOCK face centring unavailable ({_ex}); using action centre', flush=True)
+_prev_shot_key = None; _prev_cx = None                   # BEAT_FIX slice continuity (same source shot, consecutive cuts)
 jobs, plan = [], []
 _rendered_spans = {}
 for _ex_ep, _ex_a, _ex_b in EXCLUDE:
@@ -1942,16 +1944,24 @@ for k_, (a, b) in enumerate(tmpl):
         except Exception:
             pass
     _rendered_spans.setdefault(s['ep'], []).append((st, st + _play_d))
+    _shot_key = (s['ep'], round(float(s['s']), 3), round(float(s['e']), 3))
+    _same_slice = BEAT_FIX and _shot_key == _prev_shot_key
+    if _same_slice:
+        fx = strip_reset_fx(fx)                         # same shot continuing: no zoom/shake reset bounce
     if DROP_STYLE and PRO_CUT and H > W:
-        cx_ = action_x(s['ep'], st, dur * (spd if ramp_ is None else 1.0))
-        if CHAR_LOCK and _face_cv is not None and ramp_ is None:
-            try:
-                _src_dur = dur * spd
-                _centers = [_c for _c in (_face_cv.face_center(SRC(s['ep']), st + _f * _src_dur) for _f in (0.18, 0.5, 0.82)) if _c is not None]
-                if len(_centers) >= 2:
-                    cx_ = _charvis_mod.clamp_cx(float(np.median(_centers)))
-            except Exception:
-                pass                                    # any face trouble: keep the action centre
+        if _same_slice and _prev_cx is not None:
+            cx_ = _prev_cx                              # keep the previous slice's centre: no reframing jump
+        else:
+            cx_ = action_x(s['ep'], st, dur * (spd if ramp_ is None else 1.0))
+            if CHAR_LOCK and _face_cv is not None and ramp_ is None:
+                try:
+                    _src_dur = dur * spd
+                    _centers = [_c for _c in (_face_cv.face_center(SRC(s['ep']), st + _f * _src_dur) for _f in (0.18, 0.5, 0.82)) if _c is not None]
+                    if len(_centers) >= 2:
+                        cx_ = _charvis_mod.clamp_cx(float(np.median(_centers)))
+                except Exception:
+                    pass                                # any face trouble: keep the action centre
+    _prev_shot_key = _shot_key; _prev_cx = cx_
     vf = build_shot_fx(dur, W, H, fx, beat=P, speed=spd, cx=cx_, ramp=ramp_)
     vf += (',' + REF_GRADE) if REF else ',eq=contrast=1.08:saturation=1.12:gamma=0.97,vignette=PI/5' if PRO_CUT else ',eq=contrast=1.12:saturation=1.18:gamma=0.97,vignette=PI/5'
     if k_ == n - 1 and DROP_STYLE and REF:                            # the last image blows out to white, like the reference

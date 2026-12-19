@@ -4,7 +4,7 @@ name: CHAR_LOCK Tests (TEST ONLY)
 on:
   push:
     branches: [feat/hook-card-compare]
-    paths: ['edit/charvis.py', 'edit/auto.py', 'edit/gate.py', 'tests/test_char_lock.py', '.github/workflows/char_lock_test.yml']
+    paths: ['edit/charvis.py', 'edit/auto.py', 'edit/gate.py', 'edit/pro_fx.py', 'edit/convo.py', 'tests/test_char_lock.py', '.github/workflows/char_lock_test.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,6 @@ jobs:
       - name: Install test deps
         run: pip install numpy pillow pytest
       - name: Compile edited files
-        run: python3 -m py_compile edit/charvis.py edit/auto.py edit/gate.py
+        run: python3 -m py_compile edit/charvis.py edit/auto.py edit/gate.py edit/pro_fx.py edit/convo.py
       - name: Run CHAR_LOCK unit tests
         run: python3 -m pytest tests/test_char_lock.py -q

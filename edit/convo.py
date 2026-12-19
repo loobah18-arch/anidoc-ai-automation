@@ -1686,6 +1686,8 @@ hook_at = min(max(0.0, amv_dur - HOOK - 0.7), 16 * P)                 # cold ope
 name = re.sub(r'[^A-Za-z0-9]+', '_', EPISODES[conv_ep]['series'].title()) + '_convo_' + plan['song']
 # the same song plays quietly under the conversation and runs straight into the edit at full volume
 BED_VOL = float(os.environ.get('BED_VOL', '0.22'))
+BEAT_SHIFT_MS = int(os.environ.get('BEAT_SHIFT_MS', '0'))   # test: delay music by this much so measured pulses land on the cuts
+_ADELAY = f",adelay={BEAT_SHIFT_MS}:all=1" if BEAT_SHIFT_MS > 0 else ''
 song_file = f"music/{plan['song']}.mp3"
 song_len = duration(song_file)
 def _busy_part(path, length):                                        # the steadiest loud stretch of the song (no silent intro/outro/break)
@@ -1723,11 +1725,11 @@ fc = (
     (f"[1:v]setpts=PTS-STARTPTS,fps={FPS}[cv0];" + _canvas('cv0', 'cv1') + "[cv1]ass=work/convo/captions_shift.ass[cv];" if FIT else
      f"[1:v]setpts=PTS-STARTPTS,fps={FPS},ass=work/convo/captions_shift.ass[cv];") +
     f"[2:a]asetpts=PTS-STARTPTS,loudnorm=I=-15:TP=-2.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[dl];"
-    f"[3:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={BED_VOL},afade=t=in:d=1.0[bd];"
+    f"[3:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={BED_VOL},afade=t=in:d=1.0{_ADELAY}[bd];"
     f"[dl][bd]amix=inputs=2:duration=first:normalize=0[ca];" +
     (f"[0:v]setpts=PTS-STARTPTS,fps={FPS}[av0];" + _canvas('av0', 'av') if FIT else f"[0:v]setpts=PTS-STARTPTS,fps={FPS}[av];") +
     f"[0:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
-    f"loudnorm=I={os.environ.get('EDIT_LUFS', '-13')}:TP=-2.5:LRA=9,aresample=48000[aa];"   # keep integrated loudness ~ -13 LUFS with true-peak headroom
+    f"loudnorm=I={os.environ.get('EDIT_LUFS', '-13')}:TP=-2.5:LRA=9,aresample=48000{_ADELAY}[aa];"   # keep integrated loudness ~ -13 LUFS with true-peak headroom
     + (f"[hv][ha][cv][ca][av][aa]concat=n=3:v=1:a=1[v][a0];" if HOOK > 0 else f"[cv][ca][av][aa]concat=n=2:v=1:a=1[v][a0];")
     + "[a0]alimiter=limit=0.70:attack=2:release=50:level=false,aresample=48000[a]"   # -3.1 dBFS peak so AAC true peak stays <= -1.0 dBTP
 )
