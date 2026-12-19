@@ -83,6 +83,25 @@ class TestSourceUrl(unittest.TestCase):
         drive_range.ensure_serving = lambda folder_id=None: "http://127.0.0.1:18080"
         self.assertEqual(drive_range.source_url("show:S1E99", {"show:S1E99": {"drive_id": "zzz"}}, folder_id="folder1"), "")
 
+    def test_name_match_when_id_missing_from_listing(self):
+        drive_range.enabled = lambda: True
+        drive_range.ensure_serving = lambda folder_id=None: "http://127.0.0.1:18080"
+        drive_range._LISTING = [{"id": "xyz", "name": "Show S01E99.mp4", "path": "sub/Show S01E99.mp4", "size": 1}]
+        url = drive_range.source_url("show:S1E99", {"show:S1E99": {"drive_id": "zzz", "name": "Show S01E99.mp4"}}, folder_id="folder1")
+        self.assertEqual(url, "http://127.0.0.1:18080/sub/Show%20S01E99.mp4")
+
+    def test_probe_fallback_when_listing_empty(self):
+        drive_range.enabled = lambda: True
+        drive_range.ensure_serving = lambda folder_id=None: "http://127.0.0.1:18080"
+        drive_range._LISTING = []
+        old_probe = drive_range._probe_url
+        drive_range._probe_url = lambda url: True
+        try:
+            url = drive_range.source_url("show:S1E99", {"show:S1E99": {"drive_id": "zzz", "name": "Show S01E99.mp4"}}, folder_id="folder1")
+        finally:
+            drive_range._probe_url = old_probe
+        self.assertEqual(url, "http://127.0.0.1:18080/Show%20S01E99.mp4")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -69,7 +69,9 @@ def quote_path(path: str) -> str:
 
 
 def list_videos(folder_id=None):
-    """All videos under the Drive folder via rclone lsjson (cached per process). [] when unavailable."""
+    """All videos under the Drive folder via rclone lsjson (cached per process). [] when unavailable.
+    Failures are logged (stderr tail only) and a --recursive retry is attempted, because the
+    runner's older rclone may default to a non-recursive listing."""
     global _LISTING, _LISTING_FOLDER
     folder = (folder_id or os.environ.get('DRIVE_FOLDER') or FOLDER_DEFAULT).strip()
     if _LISTING is not None and _LISTING_FOLDER == folder:
@@ -77,15 +79,33 @@ def list_videos(folder_id=None):
     if not enabled():
         return []
     remote = os.environ.get('GDRIVE_RCLONE_REMOTE', 'gdrive').strip() or 'gdrive'
-    try:
-        r = subprocess.run(['rclone', 'lsjson', f'{remote}:', '--config', rclone_config_path(),
-                            '--drive-root-folder-id', folder, '--files-only'],
-                           capture_output=True, text=True, timeout=180)
-        videos = parse_listing(json.loads(r.stdout)) if r.returncode == 0 and r.stdout.strip() else []
-    except Exception:
-        videos = []
+    base_cmd = ['rclone', 'lsjson', f'{remote}:', '--config', rclone_config_path(),
+                '--drive-root-folder-id', folder, '--files-only']
+    videos = []
+    for cmd in (base_cmd, base_cmd + ['--recursive']):
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+            if r.returncode == 0 and r.stdout.strip():
+                videos = parse_listing(json.loads(r.stdout))
+                if videos:
+                    break
+            else:
+                print(f'range-fetch: lsjson failed (rc={r.returncode}): {(r.stderr or "")[-200:]}', flush=True)
+        except Exception as ex:
+            print(f'range-fetch: lsjson error: {ex}', flush=True)
     _LISTING, _LISTING_FOLDER = videos, folder
     return videos
+
+
+def _probe_url(url: str) -> bool:
+    """True when the serve answers a 1-byte range request for url (file exists at that path)."""
+    try:
+        req = urllib.request.Request(url, headers={'Range': 'bytes=0-1023'})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            resp.read(16)
+            return resp.status in (200, 206)
+    except Exception:
+        return False
 
 
 def _alive(base: str) -> bool:
@@ -141,20 +161,31 @@ def ensure_serving(folder_id=None) -> str:
         return ''
 
 
-def url_for_id(file_id: str, folder_id=None) -> str:
-    """Serve URL for a Drive file id, or '' when range-fetch is off/unavailable (caller falls back)."""
-    if not file_id or not enabled():
+def url_for_id(file_id: str, folder_id=None, name_hint: str = '') -> str:
+    """Serve URL for a Drive file id, or '' when range-fetch is off/unavailable (caller falls back).
+    Lookup order: listing by id, listing by exact file name, then a range-probe of the bare file
+    name at the serve root (AniDoc episodes sit flat in the folder; this also covers a failed
+    lsjson listing, e.g. Drive API rate limiting on the runner)."""
+    if not enabled() or (not file_id and not name_hint):
         return ''
     base = ensure_serving(folder_id)
     if not base:
         return ''
-    for v in list_videos(folder_id):
-        if v.get('id') == file_id:
+    videos = list_videos(folder_id)
+    for v in videos:
+        if file_id and v.get('id') == file_id:
             return f"{base}/{quote_path(v['path'])}"
+    if name_hint:
+        for v in videos:
+            if v.get('name') == name_hint:
+                return f"{base}/{quote_path(v['path'])}"
+        cand = f"{base}/{quote_path(name_hint)}"
+        if _probe_url(cand):
+            return cand
     return ''
 
 
 def source_url(code: str, episodes: dict, folder_id=None) -> str:
     """Serve URL for an episode code via its drive_id, or '' (caller uses the local gdown file)."""
     ep = (episodes or {}).get(code) or {}
-    return url_for_id(ep.get('drive_id', ''), folder_id)
+    return url_for_id(ep.get('drive_id', ''), folder_id, ep.get('name', ''))
