@@ -144,8 +144,8 @@ def build_shot_fx(
     if "tear_in" in fx:   # Glitch Tear: stronger RGB split + noise (crop jolt is in the x/y terms above)
         chain.append("rgbashift=rh=-22:bh=22:gv=10:enable='lt(t\\,0.10)'")
         chain.append("noise=alls=55:allf=t:enable='lt(t\\,0.10)'")
-    if "burst" in fx:     # impact burst centred on the subject (cx)
-        chain.append(f"zoomblur=x='iw*{cx:.3f}':y='ih/2':zoom='0.07*exp(-16*t)'")
+    if "burst" in fx:     # impact burst: hard blur that snaps clear in ~0.15s (zoomblur missing in Debian ffmpeg)
+        chain.append("gblur=sigma='18*exp(-14*t)':enable='lt(t\\,0.2)'")
     if "border" in fx:    # frame-edge flash in the character accent colour
         _bc = f"0x{accent}@0.9"
         for _bx, _by, _bw, _bh in (("0", "0", "iw", "12"), ("0", "ih-12", "iw", "12"), ("0", "0", "12", "ih"), ("iw-12", "0", "12", "ih")):
