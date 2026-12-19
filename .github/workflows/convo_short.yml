@@ -43,12 +43,23 @@ jobs:
           CONVO_EP: ${{ github.event.inputs.episode }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           DRIVE_FOLDER: 1e5_IF3GRHNr315hP5zK_qlyfsKXm3Ox4
+          # TEST BRANCH: strict character lock + beat fix ON for renders from this branch (main unchanged until merged)
+          CHAR_LOCK: '1'
+          BEAT_FIX: '1'
+          BEAT_SHIFT_MS: '80'
+          CHAR_LOCK_MIN_SHOTS: '12'
         run: python3 edit/convo.py
+      - name: Strict gate (CHAR_LOCK on)
+        if: always()
+        env:
+          CHAR_LOCK: '1'
+        run: python3 edit/gate.py
       - uses: actions/upload-artifact@v4
         with:
           name: convo-short-${{ github.run_number }}
           path: |
             out/*.mp4
+            out/gate.json
             edit/work/convo/convo.json
             edit/work/convo/captions.ass
           retention-days: 30

@@ -147,6 +147,11 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           FIGHT_VISION: '0'
           GATE_TRIES: ${{ vars.GATE_TRIES || '3' }}
+          # TEST BRANCH: strict character lock + beat fix ON for renders from this branch (main unchanged until merged)
+          CHAR_LOCK: '1'
+          BEAT_FIX: '1'
+          BEAT_SHIFT_MS: '80'
+          CHAR_LOCK_MIN_SHOTS: '12'
         run: |
           # each try records its scenes and song in edit/history.json, so the next try picks different footage
           for a in $(seq 1 "$GATE_TRIES"); do

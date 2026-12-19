@@ -4,7 +4,7 @@ name: CHAR_LOCK Tests (TEST ONLY)
 on:
   push:
     branches: [feat/hook-card-compare]
-    paths: ['edit/charvis.py', 'edit/auto.py', 'edit/gate.py', 'edit/pro_fx.py', 'edit/convo.py', 'tests/test_char_lock.py', '.github/workflows/char_lock_test.yml']
+    paths: ['edit/charvis.py', 'edit/auto.py', 'edit/gate.py', 'edit/pro_fx.py', 'edit/convo.py', 'tests/test_char_lock.py', '.github/workflows/char_lock_test.yml', '.github/workflows/shorts_pipeline.yml', '.github/workflows/convo_short.yml']
   workflow_dispatch:
 
 permissions:
