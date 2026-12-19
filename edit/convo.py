@@ -1670,8 +1670,8 @@ env = dict(os.environ,
            AMV_STYLE='drop',                                        # the edit opens ON the drop (beat 17), one cut per beat
            MIN_SONG_START=f'{CONV + 0.6:.2f}',                      # room before the drop for the song bed under the talk
            EXCLUDE=f'{conv_ep}|{c0}|{c1}', OUT_NAME='_amv_part', PICK=PICK,
-           CHAR_NAME='' if (TOPIC_GUESS or SAME_FIGHT) else (topic_name or ''),
-           CHAR_SLUG='' if (TOPIC_GUESS or SAME_FIGHT) else (topic_slug or ''),
+           CHAR_NAME='' if (TOPIC_GUESS or (SAME_FIGHT and os.environ.get('CHAR_LOCK', '') != '1')) else (topic_name or ''),
+           CHAR_SLUG='' if (TOPIC_GUESS or (SAME_FIGHT and os.environ.get('CHAR_LOCK', '') != '1')) else (topic_slug or ''),
            CHAR_SERIES=series_title,
            CHAR_ACT_MIN='0.0',
            CHAR_REL_MIN='0.04',

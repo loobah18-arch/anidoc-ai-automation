@@ -1,0 +1,1 @@
+render: gojo with CHAR_LOCK=1 (test branch only, never uploads)
