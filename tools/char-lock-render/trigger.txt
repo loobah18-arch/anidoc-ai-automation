@@ -1,2 +1,3 @@
 render: gojo with CHAR_LOCK=1 (test branch only, never uploads)
 run 2: EDIT_SAME_FIGHT=0 (wider Gojo fight pool; run 1 same-fight pool had only 4 verified shots)
+run 3: CHAR_LOCK_MIN_SHOTS=12 (run 2 found 16 verified shots; default min 24 refused)

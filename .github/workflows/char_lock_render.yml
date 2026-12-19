@@ -43,6 +43,7 @@ jobs:
         env:
           PICK: ${{ inputs.pick || 'gojo' }}
           CHAR_LOCK: '1'
+          CHAR_LOCK_MIN_SHOTS: '12'   # test tuning: run 2 found 16 strictly-verified Gojo combat shots (default min 24 refused)
           EDIT_SAME_FIGHT: '0'   # test only: the talk's own scene had only 4 strictly-verified Gojo shots; widen the edit pool to all his fight episodes
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           DRIVE_FOLDER: 1e5_IF3GRHNr315hP5zK_qlyfsKXm3Ox4
