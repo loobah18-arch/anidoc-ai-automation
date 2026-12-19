@@ -1,1 +1,2 @@
 render: gojo with CHAR_LOCK=1 (test branch only, never uploads)
+run 2: EDIT_SAME_FIGHT=0 (wider Gojo fight pool; run 1 same-fight pool had only 4 verified shots)
