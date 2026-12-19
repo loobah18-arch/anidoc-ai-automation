@@ -22,6 +22,7 @@ sys.path.insert(0, HERE)
 from pro_fx import build_shot_fx, pair_transitions, default_transition_pattern, strip_reset_fx
 from drive_index import library
 import action_check
+import drive_range
 
 W, H, FPS = int(os.environ.get('W', 1080)), int(os.environ.get('H', 1080)), 30   # 1:1 square
 PICK = (os.environ.get('PICK') or os.environ.get('CHARACTER') or 'auto').strip().lower()
@@ -138,11 +139,14 @@ if not eps:
     sys.exit(f'no episodes for {PICK}')
 eps.sort()
 print('pick', PICK, '| anime', series, '| song', song, '| episodes', eps, '| seed', SEED, flush=True)
-SRC = lambda code: 'src/' + code.replace(':', '__') + '.mp4'
+def SRC(code):
+    return drive_range.source_url(code, EPISODES) or ('src/' + code.replace(':', '__') + '.mp4')
 
 
 # ---------------------------------------------------------------- 2. download
 def fetch(code):
+    if drive_range.source_url(code, EPISODES):
+        return SRC(code)                                # range-fetch: serve URL, no full download
     dst = SRC(code)
     if os.path.exists(dst) and os.path.getsize(dst) > 10_000_000:
         return dst

@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE); sys.path.insert(0, HERE)
 from drive_index import library
 import action_check
+import drive_range
 import meta_utils as mu
 
 W, H, FPS = 1080, int(os.environ.get("OUT_H", 1300)), 30          # 1080x1300 (~5:6), the ratio top AMV channels use (ANIMEX1I ref, 2026-12-01); OUT_H=1920 for 9:16
@@ -44,7 +45,8 @@ FONT = os.environ.get('CAPTION_FONT', 'Montserrat ExtraBold')
 os.makedirs('src', exist_ok=True); os.makedirs('work/convo', exist_ok=True); os.makedirs('../out', exist_ok=True)
 EPISODES, LIB_SRC = library()
 hist = json.load(open('history.json')) if os.path.exists('history.json') else {}
-SRC = lambda code: 'src/' + code.replace(':', '__') + '.mp4'
+def SRC(code):
+    return drive_range.source_url(code, EPISODES) or ('src/' + code.replace(':', '__') + '.mp4')
 
 
 def sh(cmd, binary=False):
@@ -59,6 +61,8 @@ def least_used(options, counts, k):
 
 
 def fetch(code):
+    if drive_range.source_url(code, EPISODES):
+        return SRC(code)                                # range-fetch: serve URL, no full download
     dst = SRC(code)
     if os.path.exists(dst) and os.path.getsize(dst) > 10_000_000:
         return dst

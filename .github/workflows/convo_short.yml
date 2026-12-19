@@ -36,6 +36,8 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends ffmpeg python3 python3-pip git ca-certificates libsndfile1 libglib2.0-0t64 fonts-montserrat fontconfig
+          apt-get install -y --no-install-recommends rclone || true
+          rclone version | head -1 || true
           fc-list | grep -i "montserrat" | grep -i "extrabold" | head -2
           pip3 install --break-system-packages gdown numpy librosa soundfile scikit-learn faster-whisper "opencv-python-headless<5" requests
           pip3 install --break-system-packages --index-url https://download.pytorch.org/whl/cpu torch==2.7.1 torchaudio==2.7.1 torchvision==0.22.1
@@ -52,12 +54,18 @@ jobs:
           BEAT_FIX: '1'
           BEAT_SHIFT_MS: '80'
           CHAR_LOCK_MIN_SHOTS: '12'
+          RANGE_FETCH: '1'
+          RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
+          GDRIVE_RCLONE_REMOTE: 'gdrive'
           SEED: ${{ inputs.seed }}
         run: python3 edit/pipeline.py   # pipeline.py runs convo.py and writes out/meta.json (the gate checks need it)
       - name: Strict gate (CHAR_LOCK on)
         if: always()
         env:
           CHAR_LOCK: '1'
+          RANGE_FETCH: '1'
+          RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
+          GDRIVE_RCLONE_REMOTE: 'gdrive'
         run: python3 edit/gate.py
       - uses: actions/upload-artifact@v4
         with:

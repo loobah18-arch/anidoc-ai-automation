@@ -95,11 +95,27 @@ def c_character():
     if cv is None or not cv.image_mode:
         return dict(status='fail' if lock else 'skipped',
                     why='CHAR_LOCK: character refs unavailable; cannot verify' if lock else 'character refs unavailable')
-    SRC = lambda code: 'src/' + code.replace(':', '__') + '.mp4'
+    import drive_range as _dr
+    _eps = {}
+
+    def SRC(code):
+        if _dr.enabled():
+            if not _eps:
+                from drive_index import library as _lib
+                _eps.update(_lib()[0])
+            u = _dr.source_url(code, _eps)
+            if u:
+                return u
+        return 'src/' + code.replace(':', '__') + '.mp4'
+
+    def _src_ok(code):
+        s = SRC(code)
+        return s.startswith('http') or os.path.exists(s)
+
     items = []; n_cuts = 0
     tempo = float(plan.get('tempo') or 120); P = 60.0 / tempo
     for c in plan.get('plan', []):
-        if not os.path.exists(SRC(c['ep'])):
+        if not _src_ok(c['ep']):
             continue
         d = (c['beats'][1] - c['beats'][0]) * P * c.get('speed', 1.0)
         if lock:                                        # 3 frames per cut: topic must verify across the shot
@@ -109,7 +125,7 @@ def c_character():
             items.append((SRC(c['ep']), c['start'] + d / 2))
             n_cuts += 1
     nar_items = []
-    if convo.get('ep') and os.path.exists(SRC(convo['ep'])):
+    if convo.get('ep') and _src_ok(convo['ep']):
         s0, s1 = float(convo['s']), float(convo['e'])
         nar_items = [(SRC(convo['ep']), s0 + (s1 - s0) * f) for f in (0.15, 0.4, 0.65, 0.9)]
     if edit_char:

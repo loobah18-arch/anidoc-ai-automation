@@ -150,7 +150,7 @@ def _extract_frames(src: str, times: list[float], w: int = 448):
     from PIL import Image
     import charvis
 
-    if not times or not os.path.exists(src):
+    if not times or not (os.path.exists(src) or src.startswith(('http://', 'https://'))):
         return [None] * len(times)
 
     order = sorted(range(len(times)), key=lambda i: times[i])
