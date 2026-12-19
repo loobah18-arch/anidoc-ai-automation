@@ -78,7 +78,7 @@ class TestTemplateFilters(unittest.TestCase):
     def test_new_fx_build_filters(self):
         vf = pro_fx.build_shot_fx(1.0, 1080, 1300, ["slash_in", "spin_in", "tear_in", "burst", "border", "freeze", "slam"],
                                   cx=0.4, accent="33D6FF", stamp_text="Gojo", stamp_font="/fonts/Montserrat-ExtraBold.otf")
-        for needle in ("rotate=", "rgbashift=rh=-22", "gblur=sigma='18*exp(-14*t)'", "drawbox=", "loop=loop=1", "drawtext="):
+        for needle in ("rotate=", "rgbashift=rh=-22", "gblur=sigma=14:enable='lt(t\\,0.10)'", "drawbox=", "loop=loop=1", "drawtext="):
             self.assertIn(needle, vf)
         self.assertIn("0x33D6FF@0.9", vf)
         self.assertIn("text='Gojo'", vf)
