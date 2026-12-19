@@ -1644,6 +1644,9 @@ if not fb_amv_eps:
 # character's other fights or neighbouring episodes (run 45629584475 mixed S3E02/03/04). Any anime: the talk's episode,
 # inside a known fight window holding the talk, else grown around the talk only as far as needed; no character filter.
 SAME_FIGHT = os.environ.get('EDIT_SAME_FIGHT', '1') != '0'
+if SAME_FIGHT and os.environ.get('CHAR_LOCK', '') == '1':
+    SAME_FIGHT = False   # CHAR_LOCK: one scene rarely holds enough strictly-verified shots; widen to all topic fight episodes
+    print('CHAR_LOCK: edit pool widened beyond the talk scene (strict identity needs more verified shots)', flush=True)
 fight_a, fight_b = c0, c1
 if SAME_FIGHT:
     try:
