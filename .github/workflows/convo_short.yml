@@ -14,6 +14,10 @@ on:
         description: 'optional: pin the talk to this episode (e.g. S2E16)'
         required: false
         default: ''
+      seed:
+        description: 'optional: pin the random seed (blank = time-based, as before)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -48,6 +52,7 @@ jobs:
           BEAT_FIX: '1'
           BEAT_SHIFT_MS: '80'
           CHAR_LOCK_MIN_SHOTS: '12'
+          SEED: ${{ inputs.seed }}
         run: python3 edit/pipeline.py   # pipeline.py runs convo.py and writes out/meta.json (the gate checks need it)
       - name: Strict gate (CHAR_LOCK on)
         if: always()

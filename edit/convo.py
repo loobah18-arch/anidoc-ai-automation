@@ -37,7 +37,7 @@ WHOLE_TALK = os.environ.get('TALK_WHOLE', '1') == '1'               # the talk n
 CMIN, CMAX = float(os.environ.get('CONV_MIN', 16)), float(os.environ.get('CONV_MAX', 26))   # talk carries the whole story; edit can be short
 HOOK = float(os.environ.get('CONVO_HOOK', 0))                      # no cold open: the talk starts the Short at 0 s (set 1.5 for the old phonk hook)
 PICK = (os.environ.get('PICK') or 'auto').strip().lower()
-SEED = int(os.environ.get('SEED', time.time())); rng = random.Random(SEED)
+SEED = int(os.environ.get('SEED') or time.time()); rng = random.Random(SEED)
 os.environ['SEED'] = str(SEED)                                       # a re-run (next talk moment / episode) sees the same episodes
 COLORS = ['#FF3B5C', '#3DFF7A', '#B266FF', '#33D6FF', '#FFC533']      # pink-red, green, purple, cyan, gold
 FONT = os.environ.get('CAPTION_FONT', 'Montserrat ExtraBold')
