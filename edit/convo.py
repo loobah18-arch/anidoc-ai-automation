@@ -1232,6 +1232,8 @@ if present_chars and IDENT.get('per_frame'):
                 spk_char[_sid] = _cnm
                 _used_ch.add(_cnm)
                 break
+if not spk_char and len(order) == 1 and present_chars:    # one voice + known on-screen character: tag it anyway
+    spk_char[order[0]] = present_chars[0]
 
 
 def speaker_at(t_src):

@@ -48,7 +48,7 @@ jobs:
           BEAT_FIX: '1'
           BEAT_SHIFT_MS: '80'
           CHAR_LOCK_MIN_SHOTS: '12'
-        run: python3 edit/convo.py
+        run: python3 edit/pipeline.py   # pipeline.py runs convo.py and writes out/meta.json (the gate checks need it)
       - name: Strict gate (CHAR_LOCK on)
         if: always()
         env:
