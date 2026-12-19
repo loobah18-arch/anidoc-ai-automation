@@ -1,6 +1,6 @@
 {
  "songs": {
-  "andromeda_no_fear_phonk": 5,
+  "andromeda_no_fear_phonk": 6,
   "glxxmstrider_dont_stop_slowed": 5,
   "andromeda_montagem_coma": 5,
   "mvsterious_slava_funk": 5,
@@ -90,7 +90,7 @@
   "demon-slayer-kimetsu-no-yaiba:S5E04": 1,
   "demon-slayer-kimetsu-no-yaiba:S5E05": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E04": 1,
-  "demon-slayer-kimetsu-no-yaiba:S1E07": 1,
+  "demon-slayer-kimetsu-no-yaiba:S1E07": 2,
   "demon-slayer-kimetsu-no-yaiba:S1E18": 2,
   "demon-slayer-kimetsu-no-yaiba:S1E02": 1,
   "demon-slayer-kimetsu-no-yaiba:S3E02": 1,
@@ -126,194 +126,6 @@
   "jujutsu-kaisen:S3E07": 1
  },
  "shots": [
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 566.716
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 571.4
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 575.741
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 578.117
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 603.067
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 619.29
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 620.067
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 622.067
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 625.609
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 632.025
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 637.341
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 641.284
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 644.742
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 647.65
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 650.317
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 653.957
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 655.567
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 657.95
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 660.034
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 661.859
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 723.45
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 733.575
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 772.092
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 803.108
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 812.567
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 656.183
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 875.225
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 881.542
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 681.683
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 791.225
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 602.6
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 608.933
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 612.375
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 632.933
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 651.308
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 658.933
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 676.1
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 688.975
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 690.808
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 692.5
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 696.266
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 704.475
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 707.808
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 719.766
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 724.558
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 728.725
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 734.558
-  },
   {
    "ep": "jujutsu-kaisen:S1E23",
    "s": 771.142
@@ -12125,6 +11937,194 @@
   {
    "ep": "jujutsu-kaisen:S3E07",
    "s": 1089.443
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 934.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 925.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 949.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 467.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 999.503
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 1083.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 590.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 613.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 1140.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 637.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 677.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 940.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 920.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 543.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 951.308
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 470.493
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 622.503
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 1156.41
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 1213.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 965.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 1230.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 937.623
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 683.707
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 652.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 531.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 1138.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 922.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 145.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 952.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 215.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 936.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 628.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 938.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 650.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 532.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 1224.753
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 1152.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 962.607
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 1082.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 665.694
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 932.277
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 941.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 474.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 648.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 533.94
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 1145.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 1149.087
   }
  ],
  "runs": [
@@ -13123,6 +13123,16 @@
    "song": "cotneus_stereo_love_funk",
    "episodes": [
     "jujutsu-kaisen:S3E07"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-19 21:11 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "andromeda_no_fear_phonk",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S1E07"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14283,7 +14293,7 @@
  },
  "series": {
   "jujutsu-kaisen": 44,
-  "demon-slayer-kimetsu-no-yaiba": 44
+  "demon-slayer-kimetsu-no-yaiba": 45
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -15125,6 +15135,15 @@
    "question": "Is that technique truly unbeatable?",
    "file": "Jujutsu_Kaisen_convo_cotneus_stereo_love_funk.mp4",
    "time": "2026-12-18 21:15 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "s": 1161.8,
+   "e": 1176.7333333333333,
+   "topic": "nezuko",
+   "question": "Is Nezuko truly living as human?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_andromeda_no_fear_phonk.mp4",
+   "time": "2026-12-19 21:12 UTC"
   }
  ],
  "styles": [
@@ -15415,6 +15434,12 @@
    "ep": "jujutsu-kaisen:S3E07",
    "file": "Jujutsu_Kaisen_convo_cotneus_stereo_love_funk.mp4",
    "time": "2026-12-18 21:15 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_andromeda_no_fear_phonk.mp4",
+   "time": "2026-12-19 21:12 UTC"
   }
  ],
  "narr_chars": {
