@@ -11,7 +11,7 @@
   "rubikdice_montagem_pegadora_slowed": 5,
   "ncts_next_phonk": 5,
   "nxxkz_loucura_letal_funk_slowed": 5,
-  "montagem_vozes_profundas": 5,
+  "montagem_vozes_profundas": 6,
   "cotneus_stereo_love_funk": 6,
   "zxvren_montagem_delirio_slowed": 5,
   "poker_face": 5,
@@ -123,129 +123,10 @@
   "jujutsu-kaisen:S1E08": 1,
   "jujutsu-kaisen:S2E18": 1,
   "jujutsu-kaisen:S1E15": 1,
-  "jujutsu-kaisen:S3E07": 1
+  "jujutsu-kaisen:S3E07": 1,
+  "jujutsu-kaisen:S2E20": 1
  },
  "shots": [
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 771.142
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 777.708
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 780.017
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 784.558
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 812.808
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 815.058
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 854.808
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 864.959
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 872.808
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 877.29
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 878.373
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E23",
-   "s": 879.516
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 125.334
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 345.15
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 360.542
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 84.567
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 251.375
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 97.358
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 147.275
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 154.083
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 167.5
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 172.442
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 176.067
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 182.75
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 185.817
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 187.873
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 188.9
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 190.625
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 193.233
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
-   "s": 196.373
-  },
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S2E07",
    "s": 197.067
@@ -12125,6 +12006,126 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
    "s": 1149.087
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 812.253
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 161.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 555.96
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 729.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1249.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 172.827
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 827.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1216.003
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 842.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 895.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1057.584
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1069.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1093.207
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1162.577
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 739.29
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1188.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 547.957
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1179.503
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 835.753
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1221.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1245.293
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1230.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1166.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 740.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 171.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 164.41
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1184.967
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 165.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1253.744
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 1274.92
   }
  ],
  "runs": [
@@ -13133,6 +13134,16 @@
    "song": "andromeda_no_fear_phonk",
    "episodes": [
     "demon-slayer-kimetsu-no-yaiba:S1E07"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-20 21:18 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "montagem_vozes_profundas",
+   "episodes": [
+    "jujutsu-kaisen:S2E20"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14292,7 +14303,7 @@
   ]
  },
  "series": {
-  "jujutsu-kaisen": 44,
+  "jujutsu-kaisen": 45,
   "demon-slayer-kimetsu-no-yaiba": 45
  },
  "known": [
@@ -15144,6 +15155,15 @@
    "question": "Is Nezuko truly living as human?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_andromeda_no_fear_phonk.mp4",
    "time": "2026-12-19 21:12 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E20",
+   "s": 765.8666666666667,
+   "e": 786.0,
+   "topic": "mahito",
+   "question": "Is Mahito finally mastering his true essence?",
+   "file": "Jujutsu_Kaisen_convo_montagem_vozes_profundas.mp4",
+   "time": "2026-12-20 21:19 UTC"
   }
  ],
  "styles": [
@@ -15440,6 +15460,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E07",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_andromeda_no_fear_phonk.mp4",
    "time": "2026-12-19 21:12 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S2E20",
+   "file": "Jujutsu_Kaisen_convo_montagem_vozes_profundas.mp4",
+   "time": "2026-12-20 21:19 UTC"
   }
  ],
  "narr_chars": {
