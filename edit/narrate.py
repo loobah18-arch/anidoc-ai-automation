@@ -11,6 +11,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE); sys.path.insert(0, HERE)
 from drive_index import library
+import drive_range
 
 W, H, FPS = 1080, int(os.environ.get("OUT_H", 1440)), 30          # 3:4 by default (1080x1440)
 TOTAL = float(os.environ.get('TOTAL_SECONDS', 59))
@@ -46,6 +47,8 @@ def fetch(code):
     dst = SRC(code)
     if os.path.exists(dst) and os.path.getsize(dst) > 10_000_000:
         return dst
+    if drive_range.download_file(EPISODES[code].get('drive_id', ''), EPISODES[code].get('name', ''), dst):
+        return dst                                      # authenticated rclone download (no public quota)
     for _ in range(3):
         subprocess.run([sys.executable, '-m', 'gdown', EPISODES[code]['drive_id'], '-O', dst, '-q'])
         if os.path.exists(dst) and os.path.getsize(dst) > 10_000_000:

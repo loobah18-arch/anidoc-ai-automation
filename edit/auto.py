@@ -139,17 +139,16 @@ if not eps:
     sys.exit(f'no episodes for {PICK}')
 eps.sort()
 print('pick', PICK, '| anime', series, '| song', song, '| episodes', eps, '| seed', SEED, flush=True)
-def SRC(code):
-    return drive_range.source_url(code, EPISODES) or ('src/' + code.replace(':', '__') + '.mp4')
+SRC = lambda code: 'src/' + code.replace(':', '__') + '.mp4'
 
 
 # ---------------------------------------------------------------- 2. download
 def fetch(code):
-    if drive_range.source_url(code, EPISODES):
-        return SRC(code)                                # range-fetch: serve URL, no full download
     dst = SRC(code)
     if os.path.exists(dst) and os.path.getsize(dst) > 10_000_000:
         return dst
+    if drive_range.download_file(EPISODES[code].get('drive_id', ''), EPISODES[code].get('name', ''), dst):
+        return dst                                      # authenticated rclone download (no public quota)
     for _ in range(3):
         r = subprocess.run([sys.executable, '-m', 'gdown', EPISODES[code]['drive_id'], '-O', dst, '-q'])
         if r.returncode == 0 and os.path.exists(dst) and os.path.getsize(dst) > 10_000_000:

@@ -408,7 +408,9 @@ def calibrate(ep_codes: list[str]) -> None:
             continue
         dst = src_fn(ep)
         if not (os.path.exists(dst) and os.path.getsize(dst) > 10_000_000):
-            subprocess.run([sys.executable, '-m', 'gdown', eps[ep]['drive_id'], '-O', dst, '-q'], check=True)
+            import drive_range
+            if not drive_range.download_file(eps[ep].get('drive_id', ''), eps[ep].get('name', ''), dst):
+                subprocess.run([sys.executable, '-m', 'gdown', eps[ep]['drive_id'], '-O', dst, '-q'], check=True)
         shots = _scan_episode_shots(ep, dst)
         print(f'\n=== CALIBRATE {ep} ({len(shots)} shots) ===', flush=True)
         score_shots(shots, src_fn, log=print)

@@ -103,5 +103,31 @@ class TestSourceUrl(unittest.TestCase):
         self.assertEqual(url, "http://127.0.0.1:18080/Show%20S01E99.mp4")
 
 
+class TestDownloadCmds(unittest.TestCase):
+    def setUp(self):
+        self._old_cfg = drive_range.rclone_config_path
+        drive_range.rclone_config_path = lambda: "/tmp/rclone.conf"
+        os.environ["DRIVE_FOLDER"] = "folder1"
+
+    def tearDown(self):
+        drive_range.rclone_config_path = self._old_cfg
+        os.environ.pop("DRIVE_FOLDER", None)
+
+    def test_listing_path_first_then_copyid(self):
+        listing = [{"id": "abc", "name": "Show S01E01.mp4", "path": "JJK/Show S01E01.mp4", "size": 1}]
+        cmds = drive_range.download_cmds("abc", "Show S01E01.mp4", "dst.mp4", listing=listing)
+        self.assertEqual(cmds[0][2], "gdrive:JJK/Show S01E01.mp4")
+        self.assertEqual(cmds[0][3], "dst.mp4")
+        self.assertIn("copyid", cmds[-1])
+        self.assertEqual(cmds[-1][4], "abc")
+
+    def test_name_only_when_no_listing(self):
+        cmds = drive_range.download_cmds("abc", "Show S01E01.mp4", "dst.mp4", listing=[])
+        self.assertEqual(cmds[0][2], "gdrive:Show S01E01.mp4")
+
+    def test_download_file_disabled_returns_false(self):
+        self.assertFalse(drive_range.download_file("abc", "Show S01E01.mp4", "/nonexistent-dir/x.mp4"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,11 +1,15 @@
-"""Authenticated Drive range-seek fetching via a local rclone serve (adapted from gameplay-walkthrough-shorts).
+"""Authenticated Drive fetching via rclone (adapted from gameplay-walkthrough-shorts).
 
-When RANGE_FETCH=1 and an RCLONE_CONFIG is present (repo secret; see DRIVE_RANGE.md), episode inputs
-become http://127.0.0.1:<port>/<path> URLs served by a read-only `rclone serve http` of the Drive folder.
-ffmpeg/cv2 then transfer only the byte ranges they actually read (shot windows, sampled frames, audio
-windows) instead of whole episodes, and authenticated Drive API reads avoid the anonymous public-link
-per-file download quota that gdown hits. When the switch or config is absent, enabled() is False and every
-caller falls back to the existing local gdown files, unchanged.
+When RANGE_FETCH=1 and an RCLONE_CONFIG is present (repo secret; see DRIVE_RANGE.md), fetch() in
+auto/convo/narrate downloads episodes with authenticated `rclone copyto` (fast parallel chunks, owner
+Drive API quota) instead of anonymous public-link gdown downloads (per-file quota dead-ends).
+When the switch or config is absent, enabled() is False and callers fall back to gdown, unchanged.
+
+The rclone-serve range-seek helpers (ensure_serving/source_url) are retained from the gameplay
+pattern, where one known section is cut with a single seek. AniDoc's scan-heavy stages were NOT
+switched to serve URLs: measured 2026-12-19, hundreds of random-access frame grabs over the local
+server slowed talk selection past the 150-minute job timeout, so scan/score stages use local files
+from the authenticated download above.
 """
 import atexit
 import json
@@ -159,6 +163,58 @@ def ensure_serving(folder_id=None) -> str:
             time.sleep(1)
         _stop()
         return ''
+
+
+def download_cmds(file_id: str, name_hint: str, dest: str, folder_id=None, listing=None) -> list:
+    """rclone copyto commands for one episode file, best first: by listing path (id match), then by
+    listing path (name match), then by bare file name at the folder root, then backend copyid.
+    Pure helper (unit-tested); download_file runs them in order."""
+    cfg = rclone_config_path()
+    remote = os.environ.get('GDRIVE_RCLONE_REMOTE', 'gdrive').strip() or 'gdrive'
+    folder = (folder_id or os.environ.get('DRIVE_FOLDER') or FOLDER_DEFAULT).strip()
+    listing = listing or []
+    path = ''
+    for v in listing:
+        if file_id and v.get('id') == file_id:
+            path = v.get('path', ''); break
+    if not path and name_hint:
+        for v in listing:
+            if v.get('name') == name_hint:
+                path = v.get('path', ''); break
+    cmds = []
+    seen = set()
+    for p in (path, name_hint):
+        if p and p not in seen:
+            seen.add(p)
+            cmds.append(['rclone', 'copyto', f'{remote}:{p}', dest, '--config', cfg,
+                         '--drive-root-folder-id', folder])
+    if file_id:
+        cmds.append(['rclone', 'backend', 'copyid', f'{remote}:', file_id, dest, '--config', cfg,
+                     '--drive-root-folder-id', folder])
+    return cmds
+
+
+def download_file(file_id: str, name_hint: str, dest: str, folder_id=None) -> bool:
+    """Authenticated full download of one episode via rclone copyto (fast, parallel chunks, owner
+    Drive API quota instead of the anonymous public-link quota). False when range-fetch is off or
+    every attempt fails; callers then fall back to the existing gdown download."""
+    if not enabled():
+        return False
+    d = os.path.dirname(dest)
+    if d:
+        os.makedirs(d, exist_ok=True)
+    for cmd in download_cmds(file_id, name_hint, dest, folder_id, list_videos(folder_id)):
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode == 0 and os.path.exists(dest) and os.path.getsize(dest) > 10_000_000:
+            print(f'range-fetch: downloaded via rclone ({os.path.getsize(dest) // 1_000_000}MB) -> {dest}', flush=True)
+            return True
+        print(f'range-fetch: rclone download attempt failed: {(r.stderr or r.stdout or "")[-200:]}', flush=True)
+        if os.path.exists(dest):
+            try:
+                os.remove(dest)
+            except Exception:
+                pass
+    return False
 
 
 def url_for_id(file_id: str, folder_id=None, name_hint: str = '') -> str:
