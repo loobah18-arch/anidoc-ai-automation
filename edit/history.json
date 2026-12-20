@@ -1,7 +1,7 @@
 {
  "songs": {
   "andromeda_no_fear_phonk": 5,
-  "glxxmstrider_dont_stop_slowed": 5,
+  "glxxmstrider_dont_stop_slowed": 6,
   "andromeda_montagem_coma": 5,
   "mvsterious_slava_funk": 5,
   "lonown_avangard_phonk": 5,
@@ -24,7 +24,7 @@
   "demon-slayer-kimetsu-no-yaiba:S4E08": 2,
   "jujutsu-kaisen:S1E17": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E17": 2,
-  "jujutsu-kaisen:S2E02": 4,
+  "jujutsu-kaisen:S2E02": 5,
   "demon-slayer-kimetsu-no-yaiba:S2E01": 4,
   "jujutsu-kaisen:S1E23": 1,
   "jujutsu-kaisen:S3E08": 1,
@@ -66,18 +66,18 @@
   "demon-slayer-kimetsu-no-yaiba:S4E05": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E26": 2,
   "jujutsu-kaisen:S1E24": 1,
-  "jujutsu-kaisen:S1E07": 13,
+  "jujutsu-kaisen:S1E07": 14,
   "demon-slayer-kimetsu-no-yaiba:S4E02": 1,
   "jujutsu-kaisen:S2E10": 1,
   "jujutsu-kaisen:S3E09": 2,
   "jujutsu-kaisen:S3E05": 1,
   "jujutsu-kaisen:S3E10": 1,
   "demon-slayer-kimetsu-no-yaiba:S4E03": 1,
-  "jujutsu-kaisen:S2E04": 12,
+  "jujutsu-kaisen:S2E04": 13,
   "demon-slayer-kimetsu-no-yaiba:S1E15": 1,
   "jujutsu-kaisen:S1E21": 2,
   "demon-slayer-kimetsu-no-yaiba:S3E04": 2,
-  "jujutsu-kaisen:S2E09": 11,
+  "jujutsu-kaisen:S2E09": 12,
   "demon-slayer-kimetsu-no-yaiba:S1E16": 1,
   "demon-slayer-kimetsu-no-yaiba:S4E06": 1,
   "demon-slayer-kimetsu-no-yaiba:S5E07": 2,
@@ -95,7 +95,7 @@
   "demon-slayer-kimetsu-no-yaiba:S1E02": 1,
   "demon-slayer-kimetsu-no-yaiba:S3E02": 1,
   "demon-slayer-kimetsu-no-yaiba:S3E03": 1,
-  "jujutsu-kaisen:S1E06": 3,
+  "jujutsu-kaisen:S1E06": 4,
   "jujutsu-kaisen:S2E12": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E25": 1,
   "demon-slayer-kimetsu-no-yaiba:S3E06": 1,
@@ -125,70 +125,6 @@
   "jujutsu-kaisen:S1E15": 1
  },
  "shots": [
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1065.142
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1075.225
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1083.867
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1091.29
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1143.908
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1148.175
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1152.373
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1160.433
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1232.475
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1243.95
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1248.325
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1250.04
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1260.992
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1265.008
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S1E19",
-   "s": 1270.741
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E17",
-   "s": 796.484
-  },
   {
    "ep": "jujutsu-kaisen:S1E17",
    "s": 568.123
@@ -12124,6 +12060,70 @@
   {
    "ep": "jujutsu-kaisen:S1E07",
    "s": 393.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 311.253
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 933.21
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 947.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 1083.46
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 1086.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 1087.087
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 944.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 312.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E09",
+   "s": 819.873
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 379.17
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 948.123
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 946.123
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 943.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E09",
+   "s": 821.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 380.54
+  },
+  {
+   "ep": "jujutsu-kaisen:S1E07",
+   "s": 393.42
   }
  ],
  "runs": [
@@ -13134,6 +13134,20 @@
    "pick": "gojo",
    "series": "jujutsu-kaisen",
    "song": "montagem_zora",
+   "episodes": [
+    "jujutsu-kaisen:S1E06",
+    "jujutsu-kaisen:S1E07",
+    "jujutsu-kaisen:S2E02",
+    "jujutsu-kaisen:S2E04",
+    "jujutsu-kaisen:S2E09"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-20 06:21 UTC",
+   "pick": "gojo",
+   "series": "jujutsu-kaisen",
+   "song": "glxxmstrider_dont_stop_slowed",
    "episodes": [
     "jujutsu-kaisen:S1E06",
     "jujutsu-kaisen:S1E07",
@@ -14299,7 +14313,7 @@
   ]
  },
  "series": {
-  "jujutsu-kaisen": 45,
+  "jujutsu-kaisen": 46,
   "demon-slayer-kimetsu-no-yaiba": 44
  },
  "known": [
@@ -15151,6 +15165,15 @@
    "question": "Was Gojo really mastering Reversal Red?",
    "file": "Jujutsu_Kaisen_convo_montagem_zora.mp4",
    "time": "2026-12-20 04:25 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E04",
+   "s": 912.4333333333333,
+   "e": 932.7333333333332,
+   "topic": "gojo",
+   "question": "Is Gojo truly limitless here?",
+   "file": "Jujutsu_Kaisen_convo_glxxmstrider_dont_stop_slowed.mp4",
+   "time": "2026-12-20 06:22 UTC"
   }
  ],
  "styles": [
@@ -15441,6 +15464,12 @@
    "ep": "jujutsu-kaisen:S2E04",
    "file": "Jujutsu_Kaisen_convo_montagem_zora.mp4",
    "time": "2026-12-20 04:25 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S2E04",
+   "file": "Jujutsu_Kaisen_convo_glxxmstrider_dont_stop_slowed.mp4",
+   "time": "2026-12-20 06:22 UTC"
   }
  ],
  "narr_chars": {
