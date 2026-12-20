@@ -663,16 +663,17 @@ def _char_filter(pool):
         raise RuntimeError(f'CHAR_LOCK: no picture refs for {CHAR_NAME}; refusing text-only identity')
     if cv_ is not None:
         cands = sorted(pool, key=lambda s: -s['impact'])[:int(os.environ.get('CHAR_CANDS', '900' if CHAR_LOCK else '420'))]
-        if CHAR_LOCK:                                   # 3 frames per shot (start/middle/end); 2+ must clearly be the topic
-            _sc3 = cv_.score([(SRC(s['ep']), s['s'] + f_ * (s['e'] - s['s'])) for s in cands for f_ in (0.18, 0.5, 0.82)])
+        if CHAR_LOCK:                                   # 5 frames per shot; 4+ must clearly be the topic (rejects part-topic shots)
+            _sc3 = cv_.score([(SRC(s['ep']), s['s'] + f_ * (s['e'] - s['s'])) for s in cands for f_ in (0.1, 0.3, 0.5, 0.7, 0.9)])
             _grouped = []
             for _i, s in enumerate(cands):
-                _g = [r for r in _sc3[3 * _i:3 * _i + 3] if r]
-                if len(_g) < 2:
+                _raw = _sc3[5 * _i:5 * _i + 5]
+                _g = [r for r in _raw if r]
+                if len(_g) < 4:
                     continue
                 s.update(char=float(np.median([r['char'] for r in _g])), action=float(np.median([r['action'] for r in _g])),
                          rel=float(np.median([r.get('rel', 0.0) for r in _g])),
-                         _strict=charvis.strict_pass([r.get('rel', 0.0) for r in _g], CHAR_REL_MIN_STRICT))
+                         _strict=charvis.strict_pass_n([None if r is None else r.get('rel', 0.0) for r in _raw], CHAR_REL_MIN_STRICT, 4, 4))
                 _grouped.append(s)
             cands = _grouped
         else:
@@ -1002,19 +1003,20 @@ def _drop_char_pool(full_pool):
         _nb = [s for s in cands if not s.get('ban_drop')]
         if len(_nb) >= 12:
             cands = _nb
-    if CHAR_LOCK:                                       # 3 frames per shot; medians for scores, median-rel frame for mine/vs/look
-        _sc3 = cv_.score([(SRC(s['ep']), s['s'] + f_ * (s['e'] - s['s'])) for s in cands for f_ in (0.18, 0.5, 0.82)])
+    if CHAR_LOCK:                                       # 5 frames per shot, 4+ must pass; medians for scores, median-rel frame for mine/vs/look
+        _sc3 = cv_.score([(SRC(s['ep']), s['s'] + f_ * (s['e'] - s['s'])) for s in cands for f_ in (0.1, 0.3, 0.5, 0.7, 0.9)])
         _grouped = []
         for _i, s in enumerate(cands):
-            _g = [r for r in _sc3[3 * _i:3 * _i + 3] if r]
-            if len(_g) < 2:
+            _raw = _sc3[5 * _i:5 * _i + 5]
+            _g = [r for r in _raw if r]
+            if len(_g) < 4:
                 continue
             _med = sorted(_g, key=lambda r: r.get('rel', 0.0))[len(_g) // 2]
             _grouped.append(dict(s, rel=float(np.median([r['rel'] for r in _g])), char=float(np.median([r['char'] for r in _g])),
                                  action=float(np.median([r['action'] for r in _g])), noncombat=_med.get('noncombat', -1.0),
                                  mine=_med.get('mine'), vs={k: v for k, v in (_med.get('vs') or {}).items() if v is not None},
                                  look_me=_med.get('look_me'), look_vs=_med.get('look_vs') or {},
-                                 _strict=charvis.strict_pass([r.get('rel', 0.0) for r in _g], CHAR_REL_MIN_STRICT)))
+                                 _strict=charvis.strict_pass_n([None if r is None else r.get('rel', 0.0) for r in _raw], CHAR_REL_MIN_STRICT, 4, 4)))
         cands = _grouped
     else:
         res = cv_.score([(SRC(s['ep']), (s['s'] + s['e']) / 2) for s in cands])

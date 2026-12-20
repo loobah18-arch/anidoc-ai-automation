@@ -153,7 +153,7 @@ jobs:
           CHAR_LOCK: '1'
           BEAT_FIX: '1'
           BEAT_SHIFT_MS: '80'
-          CHAR_LOCK_MIN_SHOTS: '12'
+          CHAR_LOCK_MIN_SHOTS: '8'
           RANGE_FETCH: '1'
           RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
           GDRIVE_RCLONE_REMOTE: 'gdrive'

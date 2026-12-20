@@ -169,6 +169,14 @@ def strict_pass(rels, margin):
     return len(vals) >= 2 and sum(1 for r in vals if r >= margin) >= 2
 
 
+def strict_pass_n(rels, margin, need_pass, min_readable):
+    """CHAR_LOCK selection verdict over N sampled frames: at least min_readable readable AND at least
+    need_pass of them pass the margin. Used with 5 samples / 4 passes so shots that are only partly
+    the topic (arm-only slices, opponent cutaways) are rejected at selection, not just at the gate."""
+    vals = [r for r in rels if r is not None]
+    return len(vals) >= min_readable and sum(1 for r in vals if r >= margin) >= need_pass
+
+
 def pick_face_center(scored):
     """scored: [(topic_match_score, cx), ...] for the faces in one frame. Returns the best face's cx,
     or None when two faces match the topic almost equally (ambiguous: caller falls back to action centre)."""

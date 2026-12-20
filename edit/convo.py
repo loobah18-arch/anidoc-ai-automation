@@ -1545,8 +1545,8 @@ for _cl_i, cl in enumerate(clamped):
                 break
         _tag_name = re.sub(r'[^A-Za-z0-9 ]', '', spk_char[spk[li]]).upper().strip()
         if _tag_name:
-            _ty = max(80, int(cap_y) - 92)
-            ass.append(f"Dialogue: 3,{ts(cl['start'])},{ts(min(_tag_end + 0.3, cl['end'] + 2.5))},Cap,,0,0,0,,{{\\an7\\move(30,{_ty},70,{_ty},0,160)\\fad(120,180)\\fs34\\1c{ass_col(col)}\\bord6\\blur2\\3c&H000000&\\shad2}}{_tag_name}")
+            _ty = max(80, int(cap_y - cap_h / 2) - 58)   # above the caption block, never inside it
+            ass.append(f"Dialogue: 3,{ts(cl['start'])},{ts(min(_tag_end + 0.3, cl['end'] + 2.5))},Cap,,0,0,0,,{{\\an7\\move(30,{_ty},70,{_ty},0,160)\\fad(120,180)\\fs40\\1c{ass_col(col)}\\bord10\\blur2\\3c&H000000&\\3a&H30&\\shad2}}{_tag_name}")
     _tag_prev_spk = spk[li]
     ends = set()
     n_ = 0

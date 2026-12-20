@@ -26,6 +26,18 @@ class TestStrictPass(unittest.TestCase):
         self.assertTrue(charvis.strict_pass([0.08, 0.08, 0.0], 0.08))
 
 
+class TestStrictPassN(unittest.TestCase):
+    def test_four_of_five_passes(self):
+        self.assertTrue(charvis.strict_pass_n([0.1, 0.09, 0.12, -0.05, 0.1], 0.08, 4, 4))
+
+    def test_three_of_five_fails(self):
+        self.assertFalse(charvis.strict_pass_n([0.1, 0.09, -0.05, -0.05, 0.1], 0.08, 4, 4))
+
+    def test_unreadable_counts_against_readable_minimum(self):
+        self.assertTrue(charvis.strict_pass_n([0.1, 0.09, 0.12, 0.1, None], 0.08, 4, 4))
+        self.assertFalse(charvis.strict_pass_n([0.1, 0.09, 0.12, None, None], 0.08, 4, 4))
+
+
 class TestPresentGrouped(unittest.TestCase):
     def _scorer_with_rels(self, rels):
         sc = charvis.Scorer.__new__(charvis.Scorer)
