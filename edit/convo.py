@@ -1259,6 +1259,8 @@ if os.environ.get('CHAR_LOCK', '') == '1' and lines:
     # No keeping a segment on weak evidence: an unidentified speaker rotates to another episode.
     if _main_char is None:
         next_episode('CHAR_LOCK speaker check: main speaker unidentified (talk and edit must match)')
+    if _main_char not in present_chars:
+        next_episode(f'CHAR_LOCK speaker check: main speaker {_main_char} not among characters detected in the scene {present_chars}')
     if PICK_NAME and _main_char != topic_name:
         next_episode(f'CHAR_LOCK speaker check: main speaker is {_main_char}, not {topic_name}')
     if _main_char != topic_name:
