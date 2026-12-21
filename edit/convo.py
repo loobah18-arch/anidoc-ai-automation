@@ -368,16 +368,21 @@ if PICK_NAME and _cands and os.environ.get('CONVO_IDENT_PICK', '1') == '1':
     try:
         import charvis
         _top = []
+        _n_check = int(os.environ.get('CONVO_IDENT_PICK_N', '10' if os.environ.get('CHAR_LOCK', '') == '1' else '5'))
         for sc_, t_ in sorted(_cands, reverse=True):
             if all(abs(t_ - u) >= 30 for _, u in _top):
                 _top.append((sc_, t_))
-            if len(_top) >= 5:
+            if len(_top) >= _n_check:
                 break
+        _best_votes = (-1.0, None, None)                                       # (share, score, t): most topic votes seen
         for sc_, t_ in _top:
             r_ = charvis.identify(src, t_, t_ + 24, EPISODES[conv_ep]['series'], lo, hi, skip=_SKIP_SONG,
                                   expected=(PICK_NAME,), target=PICK_NAME, log=lambda m: print('identify:', m, flush=True))
-            print(f'talk candidate {t_}s (score {sc_:.2f}): {PICK_NAME} votes {r_.get("target_share", 0):.0%}, '
+            _share = float(r_.get('target_share', 0))
+            print(f'talk candidate {t_}s (score {sc_:.2f}): {PICK_NAME} votes {_share:.0%}, '
                   f'clearly them {"yes" if r_.get("target_clear") else "no"}', flush=True)
+            if _share > _best_votes[0]:
+                _best_votes = (_share, sc_, t_)
             if r_.get('target_clear'):
                 if t_ != bt:
                     print(f'talk moment {bt}s -> {t_}s: {PICK_NAME} is on screen there', flush=True)
@@ -389,7 +394,11 @@ if PICK_NAME and _cands and os.environ.get('CONVO_IDENT_PICK', '1') == '1':
                 print(f'no talk candidate in {conv_ep} is clearly {PICK_NAME}; trying the next episode {left}', flush=True)
                 os.environ['CONVO_EP_EXCLUDE'] = ','.join(EP_EXCLUDE + [conv_ep]); os.environ.pop('CONVO_SKIP', None)
                 os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)])
-            print(f'no talk candidate is clearly {PICK_NAME}; keeping the best-scoring moment {bt}s', flush=True)
+            if _best_votes[2] is not None and _best_votes[0] > 0 and os.environ.get('CHAR_LOCK', '') == '1':
+                bs, bt = _best_votes[1], _best_votes[2]                            # the moment with the most votes beats a higher talk score
+                print(f'no talk candidate is clearly {PICK_NAME}; using the one with the most votes {bt}s ({_best_votes[0]:.0%})', flush=True)
+            else:
+                print(f'no talk candidate is clearly {PICK_NAME}; keeping the best-scoring moment {bt}s', flush=True)
     except Exception as ex:
         print('talk candidate identification skipped:', ex, flush=True)
 fight = bt
