@@ -1255,21 +1255,15 @@ if not spk_char and len(order) == 1 and present_chars and os.environ.get('CHAR_L
 if os.environ.get('CHAR_LOCK', '') == '1' and lines:
     _main_sid = max(order, key=lambda s_: sum(len(lines[_i]) for _i in range(len(lines)) if spk[_i] == s_))
     _main_char = spk_char.get(_main_sid)
-    if PICK_NAME:
-        import charvis as _cv
-        _mv = _vmap.get(_main_sid, {}) if '_vmap' in locals() else {}
-        _main_votes = _mv.get(_main_char, 0) if _main_char else 0
-        _topic_votes = _mv.get(topic_name, 0)
-        if _cv.speaker_is_confident_other(_mv, _main_char, topic_name):
-            next_episode(f'CHAR_LOCK speaker check: main speaker confidently {_main_char} ({_main_votes} votes vs {topic_name} {_topic_votes}), not {topic_name}')
-        elif _main_char != topic_name:
-            print(f'CHAR_LOCK speaker check: main speaker only weakly identified as {_main_char or "unidentified"} ({_main_votes} vs {_topic_votes} votes) - keeping segment', flush=True)
-    elif _main_char:
-        if _main_char != topic_name:
-            print(f'CHAR_LOCK speaker rule: topic follows main speaker {topic_name} -> {_main_char}', flush=True)
-            topic_name = _main_char; topic_slug = char_slug(_main_char, series_key); TOPIC_GUESS = False
-    else:
-        next_episode('CHAR_LOCK speaker check: main speaker unidentified')
+    # STRICT: the talk character must be identified, and the edit character is that same one.
+    # No keeping a segment on weak evidence: an unidentified speaker rotates to another episode.
+    if _main_char is None:
+        next_episode('CHAR_LOCK speaker check: main speaker unidentified (talk and edit must match)')
+    if PICK_NAME and _main_char != topic_name:
+        next_episode(f'CHAR_LOCK speaker check: main speaker is {_main_char}, not {topic_name}')
+    if _main_char != topic_name:
+        print(f'CHAR_LOCK speaker rule: topic follows main speaker {topic_name} -> {_main_char}', flush=True)
+        topic_name = _main_char; topic_slug = char_slug(_main_char, series_key); TOPIC_GUESS = False
 
 
 def speaker_at(t_src):
