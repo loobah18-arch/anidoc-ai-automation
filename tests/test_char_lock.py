@@ -38,6 +38,19 @@ class TestStrictPassN(unittest.TestCase):
         self.assertFalse(charvis.strict_pass_n([0.1, 0.09, 0.12, None, None], 0.08, 4, 4))
 
 
+class TestSpeakerConfidentOther(unittest.TestCase):
+    def test_confident_other_rejects(self):
+        self.assertTrue(charvis.speaker_is_confident_other({"Megumi Fushiguro": 12, "Satoru Gojo": 2}, "Megumi Fushiguro", "Satoru Gojo"))
+
+    def test_weak_votes_keep_segment(self):
+        self.assertFalse(charvis.speaker_is_confident_other({"Megumi Fushiguro": 3, "Satoru Gojo": 0}, "Megumi Fushiguro", "Satoru Gojo"))
+        self.assertFalse(charvis.speaker_is_confident_other({"Megumi Fushiguro": 5, "Satoru Gojo": 4}, "Megumi Fushiguro", "Satoru Gojo"))
+
+    def test_topic_or_unidentified_never_confident_other(self):
+        self.assertFalse(charvis.speaker_is_confident_other({"Satoru Gojo": 9}, "Satoru Gojo", "Satoru Gojo"))
+        self.assertFalse(charvis.speaker_is_confident_other({}, None, "Satoru Gojo"))
+
+
 class TestPresentGrouped(unittest.TestCase):
     def _scorer_with_rels(self, rels):
         sc = charvis.Scorer.__new__(charvis.Scorer)

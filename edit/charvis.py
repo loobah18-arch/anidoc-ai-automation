@@ -177,6 +177,18 @@ def strict_pass_n(rels, margin, need_pass, min_readable):
     return len(vals) >= min_readable and sum(1 for r in vals if r >= margin) >= need_pass
 
 
+def speaker_is_confident_other(votes, main_char, topic_name, min_votes=4, factor=2):
+    """CHAR_LOCK speaker rule helper: True only when the mapped main speaker is someone else AND
+    their per-frame votes during their lines are strong in absolute terms and dominate the topic's
+    votes. Weak/diffuse identification (e.g. blindfolded Gojo, near-zero votes) returns False so the
+    segment is kept instead of failing the run. Pure helper (unit-tested)."""
+    if not main_char or main_char == topic_name:
+        return False
+    mv = (votes or {}).get(main_char, 0)
+    tv = (votes or {}).get(topic_name, 0)
+    return mv >= min_votes and mv >= factor * tv
+
+
 def pick_face_center(scored):
     """scored: [(topic_match_score, cx), ...] for the faces in one frame. Returns the best face's cx,
     or None when two faces match the topic almost equally (ambiguous: caller falls back to action centre)."""
