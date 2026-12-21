@@ -114,7 +114,8 @@ if SONG and SONG != 'auto':
     match_song = [s for s in songs if s.lower() == SONG or SONG in s.lower() or s.lower().startswith(SONG)]
     song = match_song[0] if match_song else (least_used(songs, hist['songs'], 1, PERF.get('song'))[0])
 else:
-    song = least_used(songs, hist['songs'], 1, PERF.get('song'))[0]
+    _song_pool = [s for s in songs if s != hist.get('last_song')] if len(songs) > 1 else songs   # new edit every time: never the previous song back-to-back
+    song = least_used(_song_pool, hist['songs'], 1, PERF.get('song'))[0]
     if PERF.get('song'):
         print('song pick weighted by past performance:', {k: round(v, 2) for k, v in PERF['song'].items()}, flush=True)
 if FORCE_EPS:
@@ -2053,6 +2054,7 @@ print('wrote', f'out/{name}.mp4', flush=True)
 
 # ---------------------------------------------------------------- history
 hist['songs'][song] = hist['songs'].get(song, 0) + 1
+hist['last_song'] = song
 for e in eps:
     hist['episodes'][e] = hist['episodes'].get(e, 0) + 1
 hist['series'][series] = hist['series'].get(series, 0) + 1

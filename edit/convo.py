@@ -271,7 +271,7 @@ for ep in eps:
     lo_, hi_ = 150, int(d_) - 150                                        # skip openings and the ending/preview
     prev = [(c['s'], c['e']) for c in hist.get('convos', []) if c['ep'] == ep]
     for t in range(lo_, hi_ - FW, 5):
-        if any(a_ - FW < t < b_ for a_, b_ in prev) or SONGS[ep][t:t + FW].mean() > 0.2:
+        if any(a_ - FW < t < b_ + FW for a_, b_ in prev) or SONGS[ep][t:t + FW].mean() > 0.2:
             continue
         v = ps[t:t + FW].mean()
         if best_all is None or v > best_all[0]:
@@ -334,7 +334,7 @@ prevc = [(c['s'], c['e']) for c in hist.get('convos', []) if c['ep'] == conv_ep]
 bs, bt = -1, fight
 _cands = []
 for t in range(lo, hi - 40, 2):
-    if any(a_ - 40 < t < b_ for a_, b_ in prevc) or any(abs(t - k) < 40 for k in SKIP) or SONG[max(0, t - 2):t + 27].any():
+    if any(a_ - 90 < t < b_ + 90 for a_, b_ in prevc) or any(abs(t - k) < 40 for k in SKIP) or SONG[max(0, t - 2):t + 27].any():
         continue
     talk = speech[t:t + 24].mean()
     if talk < 0.45:
@@ -1506,8 +1506,7 @@ def _video_face_box(t_vid):
 
 
 _line_meta = []
-_tag_prev_spk = None
-for _cl_i, cl in enumerate(clamped):
+for cl in clamped:
     li = cl['line_idx']
     ln = lines[li]
     col = colour_of[spk[li]]
@@ -1536,18 +1535,6 @@ for _cl_i, cl in enumerate(clamped):
     cap_h = len(rows_) * fs_px * 1.15
     fbox = _video_face_box(0.5 * (cl['start'] + cl['end']) - HOOK)
     cap_y = CAP_Y if FIT else mu.choose_caption_y(H, cap_h, face_box=fbox, default_frac=0.72, question_bottom=_q_bot)
-    if os.environ.get('BEAT_FIX', '') == '1' and spk[li] != _tag_prev_spk and spk_char.get(spk[li]):
-        _tag_end = cl['end']
-        for _nx in clamped[_cl_i + 1:]:
-            if spk[_nx['line_idx']] == spk[li]:
-                _tag_end = _nx['end']
-            else:
-                break
-        _tag_name = re.sub(r'[^A-Za-z0-9 ]', '', spk_char[spk[li]]).upper().strip()
-        if _tag_name:
-            _ty = max(80, int(cap_y - cap_h / 2) - 58)   # above the caption block, never inside it
-            ass.append(f"Dialogue: 3,{ts(cl['start'])},{ts(min(_tag_end + 0.3, cl['end'] + 2.5))},Cap,,0,0,0,,{{\\an7\\move(30,{_ty},70,{_ty},0,160)\\fad(120,180)\\fs40\\1c{ass_col(col)}\\bord10\\blur2\\3c&H000000&\\3a&H30&\\shad2}}{_tag_name}")
-    _tag_prev_spk = spk[li]
     ends = set()
     n_ = 0
     for r in rows_[:-1]:
