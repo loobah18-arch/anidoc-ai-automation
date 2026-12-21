@@ -1217,15 +1217,17 @@ order = list(dict.fromkeys(spk))                                     # first spe
 pal = COLORS[:]; rng.shuffle(pal[2:])
 colour_of = {s: pal[order.index(s) % len(pal)] for s in order}
 
-# Map speaker cluster IDs to present characters from charvis per-frame detections
+# Map speaker cluster IDs to characters from charvis per-frame detections. ALL detected names vote
+# (not only pre-detected present characters): otherwise a speaker outside the present list (e.g. Geto
+# talking about Gojo) gets misattributed to the closest present character and passes the speaker rule.
 spk_char = {}
-if present_chars and IDENT.get('per_frame'):
+if IDENT.get('per_frame'):
     _vmap = {sid: {} for sid in order}
     for _li, _ln in enumerate(lines):
         _sid = spk[_li]
         _la, _lb = _ln[0]['s'] - 0.15, _ln[-1]['e'] + 0.15
         for _tf, _nf in IDENT['per_frame']:
-            if _la <= _tf <= _lb and _nf in present_chars:
+            if _la <= _tf <= _lb:
                 _vmap[_sid][_nf] = _vmap[_sid].get(_nf, 0) + 1
     _used_ch = set()
     for _sid in sorted(_vmap, key=lambda k_: -sum(_vmap[k_].values())):
@@ -1235,7 +1237,7 @@ if present_chars and IDENT.get('per_frame'):
                 spk_char[_sid] = _cnm
                 _used_ch.add(_cnm)
                 break
-if not spk_char and len(order) == 1 and present_chars:    # one voice + known on-screen character: attribute it anyway
+if not spk_char and len(order) == 1 and present_chars and os.environ.get('CHAR_LOCK', '') != '1':    # one voice + known on-screen character: attribute it anyway (never under CHAR_LOCK: unverified stays unidentified)
     spk_char[order[0]] = present_chars[0]
 
 # CHAR_LOCK speaker rule: the topic character must be the MAIN speaker (most words), not just present in the scene.
