@@ -1235,8 +1235,24 @@ if present_chars and IDENT.get('per_frame'):
                 spk_char[_sid] = _cnm
                 _used_ch.add(_cnm)
                 break
-if not spk_char and len(order) == 1 and present_chars:    # one voice + known on-screen character: tag it anyway
+if not spk_char and len(order) == 1 and present_chars:    # one voice + known on-screen character: attribute it anyway
     spk_char[order[0]] = present_chars[0]
+
+# CHAR_LOCK speaker rule: the topic character must be the MAIN speaker (most words), not just present in the scene.
+# Named pick: wrong/unidentified main speaker -> try another episode (never keep the best wrong moment).
+# Auto pick: the topic follows the identified main speaker, so the edit lock targets who actually talks.
+if os.environ.get('CHAR_LOCK', '') == '1' and lines:
+    _main_sid = max(order, key=lambda s_: sum(len(lines[_i]) for _i in range(len(lines)) if spk[_i] == s_))
+    _main_char = spk_char.get(_main_sid)
+    if PICK_NAME:
+        if _main_char != topic_name:
+            next_episode(f'CHAR_LOCK speaker check: main speaker is {_main_char or "unidentified"}, not {topic_name}')
+    elif _main_char:
+        if _main_char != topic_name:
+            print(f'CHAR_LOCK speaker rule: topic follows main speaker {topic_name} -> {_main_char}', flush=True)
+            topic_name = _main_char; topic_slug = char_slug(_main_char, series_key); TOPIC_GUESS = False
+    else:
+        next_episode('CHAR_LOCK speaker check: main speaker unidentified')
 
 
 def speaker_at(t_src):
