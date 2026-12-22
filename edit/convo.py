@@ -1174,17 +1174,26 @@ def make_question():
     return q_fb
 
 
-QUESTION_TXT = make_question()
-print('top question:', QUESTION_TXT, flush=True)
-
 _qrows, _q_ass, _qfs, _qy, _q_bot = [], '', int(os.environ.get('QUESTION_SIZE', 74)), int(H * float(os.environ.get('QUESTION_Y', 0.11 if H >= 1800 else 0.06))), 0.0
-if QUESTION_TXT:
-    _q_ass, _qrows = mu.style_question_ass(
-        QUESTION_TXT,
-        wrap_chars=int(os.environ.get('QUESTION_WRAP', 18)),
-        accent_bgr=os.environ.get('QUESTION_ACCENT_BGR', '&H002626FF&'),
-    )
-    _q_bot = _qy + len(_qrows) * (_qfs * 1.15) + 12.0
+
+
+def build_question_block():
+    """(Re)build the top question from the current talk and who is on screen. Called again when the
+    CHAR_LOCK speaker rule changes the topic, so the question never names a replaced character."""
+    global QUESTION_TXT, _q_ass, _qrows, _q_bot
+    QUESTION_TXT = make_question()
+    print('top question:', QUESTION_TXT, flush=True)
+    _q_ass, _qrows = '', []
+    if QUESTION_TXT:
+        _q_ass, _qrows = mu.style_question_ass(
+            QUESTION_TXT,
+            wrap_chars=int(os.environ.get('QUESTION_WRAP', 18)),
+            accent_bgr=os.environ.get('QUESTION_ACCENT_BGR', '&H002626FF&'),
+        )
+        _q_bot = _qy + len(_qrows) * (_qfs * 1.15) + 12.0
+
+
+build_question_block()
 
 # ------------------------------------------------------------------ 4. sentence-level speaker diarization on clean vocals (VOICE) + line wrap
 sents = mu.group_sentences(cw)
@@ -1266,6 +1275,8 @@ if os.environ.get('CHAR_LOCK', '') == '1' and lines:
     if _main_char != topic_name:
         print(f'CHAR_LOCK speaker rule: topic follows main speaker {topic_name} -> {_main_char}', flush=True)
         topic_name = _main_char; topic_slug = char_slug(_main_char, series_key); TOPIC_GUESS = False
+        present_chars[:] = [_main_char]; present_display[:] = [_main_char]
+        build_question_block()                          # the question must name the final character, not the replaced one
 
 
 def speaker_at(t_src):
