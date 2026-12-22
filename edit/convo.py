@@ -331,6 +331,7 @@ def next_episode(why):
     raise SystemExit(why)
 
 prevc = [(c['s'], c['e']) for c in hist.get('convos', []) if c['ep'] == conv_ep]
+TALK_FIGHT_ACT = float(os.environ.get('TALK_FIGHT_ACT', '0.035'))     # action level that counts as a fight
 bs, bt = -1, fight
 _cands = []
 for t in range(lo, hi - 40, 2):
@@ -340,6 +341,8 @@ for t in range(lo, hi - 40, 2):
     if talk < 0.45:
         continue
     act = per_s[t:t + 24].mean() / mref
+    if os.environ.get('CHAR_LOCK', '') == '1' and act < TALK_FIGHT_ACT:
+        continue                                                        # talk must sit inside action / a fight, never a calm scene
     sc = 0.6 * talk + 1.5 * min(act, 1.3)
     _cands.append((sc, t))
     if sc > bs:
@@ -403,7 +406,6 @@ if PICK_NAME and _cands and os.environ.get('CONVO_IDENT_PICK', '1') == '1':
         print('talk candidate identification skipped:', ex, flush=True)
 fight = bt
 win0, win1 = max(lo, bt - 12), min(hi, bt + int(os.environ.get('CONVO_WIN_AFTER', 72)))   # wide enough for the payoff to finish
-TALK_FIGHT_ACT = float(os.environ.get('TALK_FIGHT_ACT', '0.035'))
 _talk_act_bt = -1.0
 if action_check.is_enabled():
     try:
@@ -415,6 +417,8 @@ if action_check.is_enabled():
     except Exception as ex:
         print('talk action_check skipped:', ex, flush=True)
 _talk_kind_bt = 'talking fight' if (action_check.is_enabled() and _talk_act_bt >= TALK_FIGHT_ACT) else 'calm talk'
+if os.environ.get('CHAR_LOCK', '') == '1' and _talk_kind_bt != 'talking fight':
+    next_episode(f'CHAR_LOCK: the talk at {bt}s is not surrounded by action (act {_talk_act_bt:+.4f} < {TALK_FIGHT_ACT})')
 print(f'conversation from {conv_ep} | {_talk_kind_bt} at {bt}s (score {bs:.2f}, act {_talk_act_bt:+.4f}), transcribing {win0}-{win1}s', flush=True)
 sh(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', str(win0), '-t', str(win1 - win0), '-i', src, '-vn', '-af', 'aresample=async=1:first_pts=0', '-ac', '1', '-ar', '16000', 'work/convo/win.wav'])
 
