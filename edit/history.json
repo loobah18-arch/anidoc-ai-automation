@@ -2,7 +2,7 @@
  "songs": {
   "andromeda_no_fear_phonk": 6,
   "glxxmstrider_dont_stop_slowed": 5,
-  "andromeda_montagem_coma": 5,
+  "andromeda_montagem_coma": 6,
   "mvsterious_slava_funk": 5,
   "lonown_avangard_phonk": 5,
   "trashxrl_deus_do_olimpo": 5,
@@ -89,7 +89,7 @@
   "demon-slayer-kimetsu-no-yaiba:S4E01": 2,
   "demon-slayer-kimetsu-no-yaiba:S5E04": 1,
   "demon-slayer-kimetsu-no-yaiba:S5E05": 1,
-  "demon-slayer-kimetsu-no-yaiba:S1E04": 1,
+  "demon-slayer-kimetsu-no-yaiba:S1E04": 2,
   "demon-slayer-kimetsu-no-yaiba:S1E07": 2,
   "demon-slayer-kimetsu-no-yaiba:S1E18": 2,
   "demon-slayer-kimetsu-no-yaiba:S1E02": 1,
@@ -128,182 +128,6 @@
   "jujutsu-kaisen:S2E13": 1
  },
  "shots": [
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 288.04
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 289.617
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 292.591
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 295.408
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 299.783
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 302.267
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 304.975
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 309.367
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 313.29
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 314.242
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 317.175
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 318.683
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 320.1
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 321.207
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 325.725
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 330.6
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 332.533
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 334.825
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 336.707
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 340.2
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 345.342
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 347.617
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 348.908
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 350.35
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 352.808
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 362.95
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S2E05",
-   "s": 302.033
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 858.283
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 840.373
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 720.975
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 832.992
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 842.533
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 552.95
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 555.867
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 561.142
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 564.475
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 565.207
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 566.373
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 575.95
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 587.508
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 590.373
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 593.559
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 614.642
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 624.408
-  },
   {
    "ep": "jujutsu-kaisen:S1E16",
    "s": 649.033
@@ -12127,6 +11951,182 @@
   {
    "ep": "jujutsu-kaisen:S2E13",
    "s": 387.593
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 406.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 174.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 513.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 315.17
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1174.01
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1147.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 444.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 483.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 867.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 963.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 186.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1061.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1109.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1170.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 406.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1242.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1148.623
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 480.707
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 845.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1039.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 971.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 312.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 447.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1059.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 31.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1151.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 485.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 189.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1036.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 966.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 842.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 177.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1056.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1183.717
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1149.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 509.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 570.503
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 682.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1040.467
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 407.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 29.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1145.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 969.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 495.92
   }
  ],
  "runs": [
@@ -13155,6 +13155,16 @@
    "song": "ncts_next_phonk",
    "episodes": [
     "jujutsu-kaisen:S2E13"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-22 21:19 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "andromeda_montagem_coma",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S1E04"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14327,7 +14337,7 @@
  },
  "series": {
   "jujutsu-kaisen": 46,
-  "demon-slayer-kimetsu-no-yaiba": 45
+  "demon-slayer-kimetsu-no-yaiba": 46
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -15196,6 +15206,15 @@
    "question": "Is Nobara truly unstoppable now?",
    "file": "Jujutsu_Kaisen_convo_ncts_next_phonk.mp4",
    "time": "2026-12-21 21:22 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "s": 1155.6,
+   "e": 1167.8666666666666,
+   "topic": "tanjiro",
+   "question": "Is Tanjiro\u2019s sacrifice justified?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_andromeda_montagem_coma.mp4",
+   "time": "2026-12-22 21:19 UTC"
   }
  ],
  "styles": [
@@ -15504,6 +15523,12 @@
    "ep": "jujutsu-kaisen:S2E13",
    "file": "Jujutsu_Kaisen_convo_ncts_next_phonk.mp4",
    "time": "2026-12-21 21:22 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_andromeda_montagem_coma.mp4",
+   "time": "2026-12-22 21:19 UTC"
   }
  ],
  "narr_chars": {

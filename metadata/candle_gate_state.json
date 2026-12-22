@@ -7,7 +7,7 @@
     "requires_spacing_sleep": false,
     "spacing_sleep_seconds": 0,
     "active_layer": "All Layers Cleared",
-    "recommendation": "Active video velocity (65 views/hr, peak: 67/hr) is below 2,500 views/hr threshold. Cleared to upload next video.",
+    "recommendation": "Active video velocity (36 views/hr, peak: 67/hr) is below 2,500 views/hr threshold. Cleared to upload next video.",
     "layer0": {
       "layer": 0,
       "decision": "SPACING_CLEARED",
@@ -25,20 +25,20 @@
       "can_upload": true,
       "requires_timer": false,
       "timer_seconds": 3600,
-      "total_views": 1562,
+      "total_views": 873,
       "elapsed_hours": 23.99,
-      "recommendation": "Video has 1,562 views in 24.0h (< 2,000 threshold). Layer 1 cleared; evaluating under Layer 2."
+      "recommendation": "Video has 873 views in 24.0h (< 2,000 threshold). Layer 1 cleared; evaluating under Layer 2."
     },
     "layer2": {
       "decision": "UPLOAD_CLEARED",
       "can_upload": true,
-      "consecutive_hours_below": 46,
+      "consecutive_hours_below": 47,
       "required_hours": 24,
       "threshold": 2500,
-      "current_hourly_rate": 65,
+      "current_hourly_rate": 36,
       "peak_hourly_rate": 67,
-      "total_candles": 46,
-      "recommendation": "Active video velocity (65 views/hr, peak: 67/hr) is below 2,500 views/hr threshold. Cleared to upload next video."
+      "total_candles": 47,
+      "recommendation": "Active video velocity (36 views/hr, peak: 67/hr) is below 2,500 views/hr threshold. Cleared to upload next video."
     }
   },
   "hourly_candles": [
@@ -87,14 +87,15 @@
     0,
     39,
     42,
-    65
+    65,
+    36
   ],
   "last_snapshot": {
-    "video_id": "TWHR9gYuVTY",
-    "title": "Mahito Unlocks His True Essence? #shorts",
-    "total_views": 1562,
-    "timestamp": "2026-12-21T23:00:00.669656+00:00",
-    "hourly_velocity": 65,
+    "video_id": "T0qZcryAaDw",
+    "title": "Nobara's Left Fist Awakens! #shorts",
+    "total_views": 873,
+    "timestamp": "2026-12-22T23:00:00.909803+00:00",
+    "hourly_velocity": 36,
     "elapsed_hours": 23.99
   }
 }
