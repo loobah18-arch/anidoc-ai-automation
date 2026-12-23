@@ -13,7 +13,7 @@
   "nxxkz_loucura_letal_funk_slowed": 5,
   "montagem_vozes_profundas": 6,
   "cotneus_stereo_love_funk": 6,
-  "zxvren_montagem_delirio_slowed": 5,
+  "zxvren_montagem_delirio_slowed": 6,
   "poker_face": 5,
   "atlxs_passo_bem_solto_slowed": 5,
   "ashreveal_manasha_phonk": 5,
@@ -125,133 +125,10 @@
   "jujutsu-kaisen:S1E15": 1,
   "jujutsu-kaisen:S3E07": 1,
   "jujutsu-kaisen:S2E20": 1,
-  "jujutsu-kaisen:S2E13": 1
+  "jujutsu-kaisen:S2E13": 1,
+  "jujutsu-kaisen:S3E06": 1
  },
  "shots": [
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 649.033
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 674.908
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 684.95
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 691.675
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 725.533
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 729.491
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 734.85
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 749.975
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 752.2
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 754.867
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 761.033
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 763.008
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 766.85
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 771.517
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 774.207
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 775.35
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 776.35
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 777.867
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 780.123
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 787.867
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 792.95
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 796.592
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 800.533
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 802.991
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 808.225
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 814.517
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 821.283
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 837.957
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 846.075
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 848.884
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 852.367
-  },
   {
    "ep": "jujutsu-kaisen:S1E16",
    "s": 855.367
@@ -12127,6 +12004,130 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
    "s": 495.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 705.543
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 739.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 149.29
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 752.16
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 500.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 761.16
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 593.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 676.577
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 648.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 688.327
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 1022.46
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 715.253
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 150.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 503.707
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 809.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 825.457
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 855.293
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 1106.827
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 689.126
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 1033.327
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 1095.837
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 1216.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 1194.883
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 734.383
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 887.827
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 801.837
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 153.577
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 856.243
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 133.587
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 1107.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 919.42
   }
  ],
  "runs": [
@@ -13165,6 +13166,16 @@
    "song": "andromeda_montagem_coma",
    "episodes": [
     "demon-slayer-kimetsu-no-yaiba:S1E04"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-23 21:17 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "zxvren_montagem_delirio_slowed",
+   "episodes": [
+    "jujutsu-kaisen:S3E06"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14333,10 +14344,20 @@
     1354.0,
     1429.0
    ]
+  ],
+  "jujutsu-kaisen:S3E06": [
+   [
+    194.0,
+    295.0
+   ],
+   [
+    1334.0,
+    1424.0
+   ]
   ]
  },
  "series": {
-  "jujutsu-kaisen": 46,
+  "jujutsu-kaisen": 47,
   "demon-slayer-kimetsu-no-yaiba": 46
  },
  "known": [
@@ -15215,6 +15236,15 @@
    "question": "Is Tanjiro\u2019s sacrifice justified?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_andromeda_montagem_coma.mp4",
    "time": "2026-12-22 21:19 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S3E06",
+   "s": 765.1,
+   "e": 779.8666666666667,
+   "topic": "megumi",
+   "question": "Is this cursed technique truly unstoppable?",
+   "file": "Jujutsu_Kaisen_convo_zxvren_montagem_delirio_slowed.mp4",
+   "time": "2026-12-23 21:18 UTC"
   }
  ],
  "styles": [
@@ -15529,6 +15559,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S1E04",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_andromeda_montagem_coma.mp4",
    "time": "2026-12-22 21:19 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S3E06",
+   "file": "Jujutsu_Kaisen_convo_zxvren_montagem_delirio_slowed.mp4",
+   "time": "2026-12-23 21:18 UTC"
   }
  ],
  "narr_chars": {
