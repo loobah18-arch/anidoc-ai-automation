@@ -7,7 +7,7 @@
   "lonown_avangard_phonk": 5,
   "trashxrl_deus_do_olimpo": 5,
   "montagem_zora": 5,
-  "rayelo_ultraslowed": 5,
+  "rayelo_ultraslowed": 6,
   "rubikdice_montagem_pegadora_slowed": 5,
   "ncts_next_phonk": 6,
   "nxxkz_loucura_letal_funk_slowed": 5,
@@ -16,7 +16,7 @@
   "zxvren_montagem_delirio_slowed": 6,
   "poker_face": 5,
   "atlxs_passo_bem_solto_slowed": 5,
-  "ashreveal_manasha_phonk": 5,
+  "ashreveal_manasha_phonk": 6,
   "dygo_funk_infernal": 5
  },
  "episodes": {
@@ -62,7 +62,7 @@
   "demon-slayer-kimetsu-no-yaiba:S3E07": 4,
   "demon-slayer-kimetsu-no-yaiba:S5E08": 2,
   "demon-slayer-kimetsu-no-yaiba:S3E10": 2,
-  "demon-slayer-kimetsu-no-yaiba:S3E09": 1,
+  "demon-slayer-kimetsu-no-yaiba:S3E09": 2,
   "demon-slayer-kimetsu-no-yaiba:S4E05": 1,
   "demon-slayer-kimetsu-no-yaiba:S1E26": 2,
   "jujutsu-kaisen:S1E24": 1,
@@ -79,7 +79,7 @@
   "demon-slayer-kimetsu-no-yaiba:S3E04": 2,
   "jujutsu-kaisen:S2E09": 9,
   "demon-slayer-kimetsu-no-yaiba:S1E16": 1,
-  "demon-slayer-kimetsu-no-yaiba:S4E06": 1,
+  "demon-slayer-kimetsu-no-yaiba:S4E06": 2,
   "demon-slayer-kimetsu-no-yaiba:S5E07": 2,
   "demon-slayer-kimetsu-no-yaiba:S2E02": 1,
   "demon-slayer-kimetsu-no-yaiba:S5E03": 2,
@@ -129,358 +129,6 @@
   "jujutsu-kaisen:S3E06": 1
  },
  "shots": [
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 855.367
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E16",
-   "s": 863.6
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 695.917
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 717.108
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 586.125
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 550.733
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 790.833
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 489.067
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 492.692
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 496.167
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 503.75
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 510.9
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 514.483
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 520.167
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 531.816
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 534.125
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 537.691
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 545.0
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 552.983
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 565.75
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 567.108
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 591.108
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 596.457
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 600.623
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 601.441
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 605.792
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 609.667
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 656.192
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 658.108
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 660.375
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 669.4
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 683.957
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 685.4
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 688.667
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 697.858
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 707.625
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 714.983
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 719.375
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 724.233
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 726.79
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 754.54
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 757.358
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 765.208
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 778.525
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 788.292
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E24",
-   "s": 794.0
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1040.292
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1047.108
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 872.25
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 883.025
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 957.208
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 854.483
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 858.608
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 862.0
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 864.625
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 892.692
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 896.067
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 900.042
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 905.373
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 908.625
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 916.942
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 922.958
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 925.025
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 936.375
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 944.275
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 950.65
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 952.292
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 954.442
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 959.29
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 966.833
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 979.375
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1026.9
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1032.608
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1049.458
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1054.441
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1064.625
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1074.108
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1078.208
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1081.4
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1084.417
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1111.316
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1116.79
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1118.858
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1138.373
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1141.15
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1148.65
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1157.083
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1160.4
-  },
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
    "s": 1165.625
@@ -12128,6 +11776,358 @@
   {
    "ep": "jujutsu-kaisen:S3E06",
    "s": 919.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 265.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 131.16
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 599.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 467.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 290.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 348.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 515.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 366.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 402.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 419.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 1196.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 427.087
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 263.16
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 477.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 349.837
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 531.753
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 596.753
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 511.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 146.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 1160.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 368.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 1200.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 260.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 417.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 128.623
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 1197.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 615.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 264.707
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 598.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 268.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 509.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 473.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 1167.79
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 422.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 472.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 529.67
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 365.36
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 266.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 407.194
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 358.623
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1089.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1058.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 688.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 728.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 997.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 805.753
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 822.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1077.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1135.707
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 835.493
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1055.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 926.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1212.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 736.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1048.743
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1067.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 853.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 827.16
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1099.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1138.337
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 929.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1256.587
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 399.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 473.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 392.54
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1073.003
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 827.707
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 863.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 803.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1209.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1252.29
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 694.503
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1060.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 402.04
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 875.253
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 730.873
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1140.957
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 589.92
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1215.123
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 832.194
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1207.373
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 367.607
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 395.107
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1076.42
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1062.01
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1143.457
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 471.207
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1087.79
   }
  ],
  "runs": [
@@ -13176,6 +13176,26 @@
    "song": "zxvren_montagem_delirio_slowed",
    "episodes": [
     "jujutsu-kaisen:S3E06"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-24 21:18 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "rayelo_ultraslowed",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S4E06"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-24 21:28 UTC",
+   "pick": "auto",
+   "series": "demon-slayer-kimetsu-no-yaiba",
+   "song": "ashreveal_manasha_phonk",
+   "episodes": [
+    "demon-slayer-kimetsu-no-yaiba:S3E09"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14358,7 +14378,7 @@
  },
  "series": {
   "jujutsu-kaisen": 47,
-  "demon-slayer-kimetsu-no-yaiba": 46
+  "demon-slayer-kimetsu-no-yaiba": 48
  },
  "known": [
   "demon-slayer-kimetsu-no-yaiba:S1E01",
@@ -15245,6 +15265,24 @@
    "question": "Is this cursed technique truly unstoppable?",
    "file": "Jujutsu_Kaisen_convo_zxvren_montagem_delirio_slowed.mp4",
    "time": "2026-12-23 21:18 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "s": 481.8666666666667,
+   "e": 503.29999999999995,
+   "topic": "gyokko",
+   "question": "Is Gyokko the strongest Upper Rank?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_rayelo_ultraslowed.mp4",
+   "time": "2026-12-24 21:19 UTC"
+  },
+  {
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "s": 1117.0333333333333,
+   "e": 1130.8333333333335,
+   "topic": "inosuke",
+   "question": "Is Inosuke truly unstoppable?",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_ashreveal_manasha_phonk.mp4",
+   "time": "2026-12-24 21:29 UTC"
   }
  ],
  "styles": [
@@ -15565,6 +15603,18 @@
    "ep": "jujutsu-kaisen:S3E06",
    "file": "Jujutsu_Kaisen_convo_zxvren_montagem_delirio_slowed.mp4",
    "time": "2026-12-23 21:18 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S4E06",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_rayelo_ultraslowed.mp4",
+   "time": "2026-12-24 21:19 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
+   "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_ashreveal_manasha_phonk.mp4",
+   "time": "2026-12-24 21:29 UTC"
   }
  ],
  "narr_chars": {
