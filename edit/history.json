@@ -1,7 +1,7 @@
 {
  "songs": {
   "andromeda_no_fear_phonk": 6,
-  "glxxmstrider_dont_stop_slowed": 5,
+  "glxxmstrider_dont_stop_slowed": 6,
   "andromeda_montagem_coma": 6,
   "mvsterious_slava_funk": 5,
   "lonown_avangard_phonk": 5,
@@ -126,161 +126,10 @@
   "jujutsu-kaisen:S3E07": 1,
   "jujutsu-kaisen:S2E20": 1,
   "jujutsu-kaisen:S2E13": 1,
-  "jujutsu-kaisen:S3E06": 1
+  "jujutsu-kaisen:S3E06": 1,
+  "jujutsu-kaisen:S2E23": 1
  },
  "shots": [
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1165.625
-  },
-  {
-   "ep": "demon-slayer-kimetsu-no-yaiba:S4E10",
-   "s": 1168.042
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 766.45
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 660.2
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 668.975
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 625.283
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 621.117
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 590.242
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 596.95
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 605.684
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 613.434
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 615.825
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 617.7
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 627.373
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 629.05
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 630.457
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 632.392
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 634.683
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 636.783
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 639.283
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 642.033
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 644.742
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 650.717
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 657.033
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 663.7
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 672.017
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 675.267
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 678.033
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 680.533
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 683.283
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 686.008
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 693.6
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 695.6
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 700.658
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 773.225
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 777.475
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 779.367
-  },
-  {
-   "ep": "jujutsu-kaisen:S1E14",
-   "s": 784.908
-  },
   {
    "ep": "jujutsu-kaisen:S1E14",
    "s": 790.242
@@ -12128,6 +11977,158 @@
   {
    "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
    "s": 1087.79
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 225.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 163.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 214.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 257.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 239.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 299.207
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 345.67
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 355.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 394.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 457.873
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 229.877
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 1046.753
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 1146.337
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 212.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 1143.42
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 170.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 302.99
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 236.54
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 147.92
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 262.623
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 255.54
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 460.373
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 353.54
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 396.573
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 310.99
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 343.99
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 1144.753
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 350.54
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 298.21
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 166.99
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 260.087
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 232.907
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 222.99
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 306.99
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 249.593
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 464.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 348.04
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 304.457
   }
  ],
  "runs": [
@@ -13196,6 +13197,16 @@
    "song": "ashreveal_manasha_phonk",
    "episodes": [
     "demon-slayer-kimetsu-no-yaiba:S3E09"
+   ],
+   "file": "_amv_part.mp4"
+  },
+  {
+   "time": "2026-12-25 21:15 UTC",
+   "pick": "auto",
+   "series": "jujutsu-kaisen",
+   "song": "glxxmstrider_dont_stop_slowed",
+   "episodes": [
+    "jujutsu-kaisen:S2E23"
    ],
    "file": "_amv_part.mp4"
   }
@@ -14377,7 +14388,7 @@
   ]
  },
  "series": {
-  "jujutsu-kaisen": 47,
+  "jujutsu-kaisen": 48,
   "demon-slayer-kimetsu-no-yaiba": 48
  },
  "known": [
@@ -15283,6 +15294,15 @@
    "question": "Is Inosuke truly unstoppable?",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_ashreveal_manasha_phonk.mp4",
    "time": "2026-12-24 21:29 UTC"
+  },
+  {
+   "ep": "jujutsu-kaisen:S2E23",
+   "s": 269.0,
+   "e": 294.6666666666667,
+   "topic": "geto",
+   "question": "Was the chaos truly justified?",
+   "file": "Jujutsu_Kaisen_convo_glxxmstrider_dont_stop_slowed.mp4",
+   "time": "2026-12-25 21:15 UTC"
   }
  ],
  "styles": [
@@ -15615,6 +15635,12 @@
    "ep": "demon-slayer-kimetsu-no-yaiba:S3E09",
    "file": "Demon_Slayer_Kimetsu_No_Yaiba_convo_ashreveal_manasha_phonk.mp4",
    "time": "2026-12-24 21:29 UTC"
+  },
+  {
+   "style": "convo",
+   "ep": "jujutsu-kaisen:S2E23",
+   "file": "Jujutsu_Kaisen_convo_glxxmstrider_dont_stop_slowed.mp4",
+   "time": "2026-12-25 21:15 UTC"
   }
  ],
  "narr_chars": {
